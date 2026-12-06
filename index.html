@@ -50,6 +50,36 @@
     }
     .screen.active { display: flex; }
 
+    /* SIDEWAYS SHAKE + RED BLINK ANIMATION (ACCESS DENIED EFFECT) */
+    @keyframes denyShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-14px); }
+      30% { transform: translateX(14px); }
+      45% { transform: translateX(-10px); }
+      60% { transform: translateX(10px); }
+      75% { transform: translateX(-5px); }
+      90% { transform: translateX(5px); }
+    }
+    @keyframes redBlinkFlash {
+      0% { opacity: 0.75; }
+      50% { opacity: 0.25; }
+      100% { opacity: 0; }
+    }
+    .shake-denied {
+      animation: denyShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    #redBlinkOverlay {
+      position: fixed; inset: 0; z-index: 4000;
+      background: rgba(220, 38, 38, 0.45);
+      box-shadow: inset 0 0 70px rgba(239, 68, 68, 0.95);
+      pointer-events: none;
+      display: none;
+    }
+    #redBlinkOverlay.flash {
+      display: block;
+      animation: redBlinkFlash 0.48s ease-out forwards;
+    }
+
     .scroll-area { flex: 1; overflow-y: auto; padding: 20px 16px 36px; display: flex; flex-direction: column; gap: 14px; }
 
     /* DOWNLOAD AS APP BANNER */
@@ -290,7 +320,7 @@
       background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
-    /* FULL RED CAUGHT OVERLAY SCREEN */
+    /* FULL RED CAUGHT OVERLAY SCREEN (FOR RUNNER) */
     #caughtRedScreen {
       position: fixed; inset: 0; z-index: 3200;
       background: radial-gradient(circle at center, #b91c1c 0%, #450a0a 75%, #1a0303 100%);
@@ -298,6 +328,15 @@
       padding: 24px; text-align: center;
     }
     #caughtRedScreen.active { display: flex; }
+
+    /* FULL GREEN HUNTER CATCH SUCCESS SCREEN */
+    #hunterGotGreenScreen {
+      position: fixed; inset: 0; z-index: 3250;
+      background: radial-gradient(circle at center, #059669 0%, #064e3b 75%, #022c22 100%);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+    }
+    #hunterGotGreenScreen.active { display: flex; }
 
     /* WINNER OVERLAY SCREEN */
     #winnerScreen {
@@ -380,6 +419,9 @@
   </style>
 </head>
 <body>
+
+  <!-- RED BLINK FLASH OVERLAY FOR ACCESS DENIED / MISSED CATCH -->
+  <div id="redBlinkOverlay"></div>
 
   <!-- ==================== 1. HOME SCREEN ==================== -->
   <div id="homeScreen" class="screen active">
@@ -654,8 +696,8 @@
       <div class="dock-row" id="activePlayerDockRow">
         <!-- Saved Codes Button (Includes Chest Codes + Host Secret Codes) -->
         <button class="dock-btn" id="savedCodesBtn" onclick="openSavedCodesModal()">🎒 Saved Codes (0)</button>
-        <!-- Catch Runner Button (Visible ONLY to HUNTERS; Runners cannot select anyone!) -->
-        <button class="dock-btn" id="hunterCatchPlaceBtn" style="background:linear-gradient(90deg,#9333ea,#6b21a8); border-color:#c084fc; display:none;" onclick="openCatchSelectScreen()">🎯 Catch Runner (30m)</button>
+        <!-- Catch Runner Button (Visible ONLY to HUNTERS; 15m range) -->
+        <button class="dock-btn" id="hunterCatchPlaceBtn" style="background:linear-gradient(90deg,#9333ea,#6b21a8); border-color:#c084fc; display:none;" onclick="openCatchSelectScreen()">🎯 Catch Runner (15m)</button>
       </div>
 
       <div style="text-align:center; font-size:10px; color:var(--muted); padding-top:2px;">
@@ -667,7 +709,7 @@
     <button id="bottomLeftSpyTrigger" onclick="openSpyCodePrompt()" aria-label="Hidden"></button>
   </div>
 
-  <!-- ==================== 5. RED CAUGHT SCREEN (FOR CAUGHT RUNNER) ==================== -->
+  <!-- ==================== 5A. RED CAUGHT SCREEN (FOR CAUGHT RUNNER) ==================== -->
   <div id="caughtRedScreen">
     <div style="font-size:64px; margin-bottom:12px;">🚨</div>
     <div style="font-size:32px; font-weight:900; color:#fff; letter-spacing:1px; text-shadow:0 4px 20px rgba(0,0,0,0.6);">
@@ -690,6 +732,26 @@
     </div>
   </div>
 
+  <!-- ==================== 5B. GREEN CATCH SUCCESS SCREEN (FOR HUNTER) ==================== -->
+  <div id="hunterGotGreenScreen">
+    <div style="font-size:68px; margin-bottom:12px;">🎯</div>
+    <div id="hunterGotTitle" style="font-size:30px; font-weight:900; color:#fff; letter-spacing:0.8px; text-shadow:0 4px 20px rgba(0,0,0,0.5);">
+      YOU CAUGHT RUNNER!
+    </div>
+    <p style="font-size:14px; color:#d1fae5; margin:10px 0 28px; font-weight:700;">
+      Announce your catch on the All-Player Walkie-Talkie or continue the hunt!
+    </p>
+
+    <div style="width:100%; max-width:330px; display:flex; flex-direction:column; gap:14px;">
+      <button id="hunterWinWalkieBtn" class="ptt-btn" style="padding:18px; border-radius:16px; border:2px solid #ecfdf5; background:#047857; color:#fff; font-size:16px; font-weight:900; box-shadow:0 8px 24px rgba(0,0,0,0.4);">
+        🎙️ Hold: Tell Everyone on Walkie-Talkie
+      </button>
+      <button onclick="continueHunterGame()" style="padding:16px; border-radius:16px; border:none; background:#ffffff; color:#064e3b; font-size:16px; font-weight:900; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.35);">
+        ▶ Continue Game
+      </button>
+    </div>
+  </div>
+
   <!-- ==================== 6. RUNNER VICTORY SCREEN ==================== -->
   <div id="winnerScreen">
     <div style="font-size:68px; margin-bottom:12px;">🏆</div>
@@ -702,12 +764,12 @@
     <button onclick="leaveLobby()" class="btn-main" style="max-width:260px;">Back to Home</button>
   </div>
 
-  <!-- ==================== 7. SELECT RUNNER'S PLACE TO CATCH SCREEN (30m HUNTER + 5m TAP) ==================== -->
+  <!-- ==================== 7. SELECT RUNNER'S PLACE TO CATCH SCREEN (15m HUNTER + 5m TAP) ==================== -->
   <div id="catchSelectScreen" class="screen">
     <div class="spy-top-bar">
       <div style="display:flex; align-items:center; gap:8px;">
         <span style="background:var(--purple); color:#fff; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:900;">CATCH MODE</span>
-        <span style="font-size:12px; font-weight:800; color:#f3e8ff;">Tap Runner's spot (within 30m)</span>
+        <span style="font-size:12px; font-weight:800; color:#f3e8ff;">Tap Runner's spot (within 15m)</span>
       </div>
       <button onclick="closeCatchSelectScreen()" style="background:var(--surface-2); color:#fff; border:1px solid var(--border); border-radius:10px; padding:7px 14px; font-size:12px; font-weight:900; cursor:pointer;">
         Cancel
@@ -717,8 +779,8 @@
     <div id="catchSelectMap"></div>
 
     <div class="spy-roster-drawer" style="text-align:center;">
-      <div style="font-size:13px; font-weight:800; color:#f3e8ff;">Tap where the Runner is standing on the map.</div>
-      <div style="font-size:11px; color:var(--muted); margin-top:4px;">The Runner must be within 30m of you, and your tap within 5m of the Runner.</div>
+      <div id="catchSelectStatusMsg" style="font-size:13px; font-weight:800; color:#f3e8ff;">Tap where the Runner is standing on the map.</div>
+      <div style="font-size:11px; color:var(--muted); margin-top:4px;">The Runner must be within 15m of you, and your tap within 5m of the Runner.</div>
     </div>
   </div>
 
@@ -893,6 +955,31 @@
       }
     });
 
+    // --- SIDEWAYS SHAKE + RED BLINK DENIED EFFECT ---
+    function triggerDeniedShakeAndRedBlink(screenId, statusMessage) {
+      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+
+      const overlay = document.getElementById('redBlinkOverlay');
+      overlay.classList.remove('flash');
+      void overlay.offsetWidth; // trigger reflow
+      overlay.classList.add('flash');
+
+      const targetScreen = document.getElementById(screenId);
+      if (targetScreen) {
+        targetScreen.classList.remove('shake-denied');
+        void targetScreen.offsetWidth;
+        targetScreen.classList.add('shake-denied');
+      }
+
+      if (statusMessage) {
+        const statusEl = document.getElementById('catchSelectStatusMsg');
+        if (statusEl) {
+          statusEl.innerText = statusMessage;
+          statusEl.style.color = '#fca5a5';
+        }
+      }
+    }
+
     // --- 1. FIREBASE INIT ---
     firebase.initializeApp({
       apiKey: "AIzaSyAwkLGyGXid2sBnYVzVmtQ6ms5rV8LqTNY",
@@ -958,8 +1045,8 @@
     // --- 3. STATE & PURE REAL GPS ---
     let roomCode = "";
     let isHost = false;
-    let myRole = "RUNNER"; // HUNTER | RUNNER | SPECTATOR
-    let myStatus = "ALIVE"; // ALIVE | CAUGHT
+    let myRole = "RUNNER";
+    let myStatus = "ALIVE";
     let myCoords = null;
     let matchStartTime = 0;
     let pingTimerInterval = null;
@@ -972,13 +1059,11 @@
     let lastVoiceId = null;
     let lastSirenId = null;
 
-    // Saved 4-Digit Random Chest Codes (Single-use)
     let mySavedCodes = [];
     const HOST_SECRET_CODES = ['1010', '2020', '3030', '4040', '5050', '6060', '7070', '8080', '9090'];
 
-    // Runner 2 Sequential Green Checkpoints (Invisible to Hunters!)
-    let runnerCheckpoints = []; // [ {lat, lng}, {lat, lng} ]
-    let currentCheckpointIdx = 0; // 0 = first green checkpoint, 1 = second green checkpoint
+    let runnerCheckpoints = [];
+    let currentCheckpointIdx = 0;
     let checkpointMarker = null;
 
     let settings = {
@@ -1076,7 +1161,7 @@
     }, 4000);
 
     function recenterToMyGps() {
-      if (!myCoords) return alert("Still locking onto your GPS signal... Make sure Location is enabled.");
+      if (!myCoords) return;
       if (gameMap) gameMap.flyTo(myCoords, 18);
     }
 
@@ -1304,6 +1389,7 @@
       if (roomCode) db.ref(`rooms/${roomCode}/players/${playerId}`).remove();
       roomCode = "";
       document.getElementById('caughtRedScreen').classList.remove('active');
+      document.getElementById('hunterGotGreenScreen').classList.remove('active');
       document.getElementById('winnerScreen').classList.remove('active');
       showScreen('homeScreen');
     }
@@ -1460,7 +1546,7 @@
       return { lat: pt.lat, lng: pt.lng, openedBy: null };
     }
 
-    // --- 6. RUNNER 2 SEQUENTIAL GREEN CHECKPOINTS (INVISIBLE TO HUNTERS) ---
+    // --- 6. RUNNER 2 SEQUENTIAL GREEN CHECKPOINTS ---
     function initRunnerTwoCheckpoints() {
       if (myRole !== 'RUNNER' || myStatus !== 'ALIVE') return;
       const cp1 = generateRandomPointInZone(40, 95);
@@ -1516,9 +1602,8 @@
         if (currentCheckpointIdx === 0) {
           currentCheckpointIdx = 1;
           renderCurrentCheckpointOnMap();
-          alert("✅ Checkpoint 1/2 Reached! Now run to Green Checkpoint 2/2 to win!");
+          document.getElementById('feedPill').innerText = "✅ Checkpoint 1/2 Reached! Run to Green Checkpoint 2/2!";
         } else {
-          // Reached both checkpoints without getting caught -> WIN!
           db.ref(`rooms/${roomCode}/winner`).set({
             winnerId: playerId,
             winnerName: getDisplayName(),
@@ -1722,7 +1807,7 @@
 
       document.getElementById('pttTeamBtn').innerText = `🎙️ Hold: ${myRole}S`;
 
-      // Only alive HUNTERS see "Catch Runner (30m)". Runners CANNOT select anyone!
+      // Only alive HUNTERS see "Catch Runner (15m)".
       document.getElementById('hunterCatchPlaceBtn').style.display = (myRole === 'HUNTER' && myStatus === 'ALIVE') ? 'block' : 'none';
       document.getElementById('activePlayerDockRow').style.display = (myRole === 'SPECTATOR') ? 'none' : 'flex';
     }
@@ -1801,15 +1886,24 @@
       }
     }
 
-    // --- 8. SELECT RUNNER'S PLACE TO CATCH (HUNTER <= 30m FROM RUNNER + TAP <= 5m) ---
+    // Continue Game button on the Green Hunter Catch Screen
+    function continueHunterGame() {
+      document.getElementById('hunterGotGreenScreen').classList.remove('active');
+      closeCatchSelectScreen();
+    }
+
+    // --- 8. SELECT RUNNER'S PLACE TO CATCH (HUNTER <= 15m FROM RUNNER + TAP <= 5m) ---
     function openCatchSelectScreen() {
       if (myRole !== 'HUNTER' || myStatus !== 'ALIVE') return;
       if (isHeadstartPhase) {
-        return alert("⏳ Wait for Hide Time to finish before catching Runners!");
+        triggerDeniedShakeAndRedBlink('mapScreen', null);
+        document.getElementById('feedPill').innerText = "⏳ Wait for Hide Time to finish before catching!";
+        return;
       }
-      if (!myCoords) {
-        return alert("Waiting for your GPS signal...");
-      }
+      if (!myCoords) return;
+
+      document.getElementById('catchSelectStatusMsg').innerText = "Tap where the Runner is standing on the map.";
+      document.getElementById('catchSelectStatusMsg').style.color = "#f3e8ff";
 
       showScreen('catchSelectScreen');
       setTimeout(() => {
@@ -1824,7 +1918,7 @@
         catchSelectMap.invalidateSize();
         catchSelectMap.setView(myCoords, 19);
 
-        // Draw ONLY Hunter's marker, 30m catch range ring, & play zone
+        // Draw ONLY Hunter's marker, 15m catch range ring, & play zone
         if (catchSelfMarker) catchSelectMap.removeLayer(catchSelfMarker);
         catchSelfMarker = L.marker(myCoords, {
           icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData)
@@ -1832,11 +1926,11 @@
 
         if (catchRangeRing) catchSelectMap.removeLayer(catchRangeRing);
         catchRangeRing = L.circle(myCoords, {
-          radius: 30,
+          radius: 15,
           color: '#c084fc',
           dashArray: '6,6',
           fillColor: '#a855f7',
-          fillOpacity: 0.08
+          fillOpacity: 0.1
         }).addTo(catchSelectMap);
 
         if (catchZoneShape) { catchSelectMap.removeLayer(catchZoneShape); catchZoneShape = null; }
@@ -1871,7 +1965,7 @@
           const distTapToRunner = getDist(tapLat, tapLng, p.lat, p.lng);
 
           if (distTapToRunner <= 5) {
-            if (distHunterToRunner <= 30) {
+            if (distHunterToRunner <= 15) {
               caughtNames.push(p.name);
               db.ref(`rooms/${roomCode}/players/${pid}`).update({
                 status: 'CAUGHT',
@@ -1887,12 +1981,14 @@
 
       if (caughtNames.length > 0) {
         if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
-        alert(`🎯 You caught ${caughtNames.join(', ')}!`);
-        closeCatchSelectScreen();
+        document.getElementById('hunterGotTitle').innerText = `YOU CAUGHT ${caughtNames.join(' & ').toUpperCase()}!`;
+        document.getElementById('hunterGotGreenScreen').classList.add('active');
       } else if (tooFarWarning) {
-        alert("⚠️ Too far! You must be within 30 meters of the Runner to catch them.");
+        // Sideways shake + red blink instead of popup!
+        triggerDeniedShakeAndRedBlink('catchSelectScreen', "❌ Too far! Get within 15m of the Runner.");
       } else {
-        alert("❌ Missed! No Runner is within 5 meters of that spot.");
+        // Sideways shake + red blink instead of popup!
+        triggerDeniedShakeAndRedBlink('catchSelectScreen', "❌ Missed! No Runner within 5m of your tap.");
       }
     }
 
@@ -1931,10 +2027,8 @@
         updateSavedCodesBadge();
 
         db.ref(`rooms/${roomCode}/chest/openedBy`).set(getDisplayName());
-        db.ref(`rooms/${roomCode}/feed`).set(`📦 ${getDisplayName()} opened the Mystery Chest!`);
+        db.ref(`rooms/${roomCode}/feed`).set(`📦 ${getDisplayName()} unlocked Chest Code ${random4Digit}!`);
         if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-
-        alert(`📦 CHEST UNLOCKED!\n\nCode ${random4Digit} has been saved in your "Saved Codes" button!`);
       }
     }
 
@@ -1946,7 +2040,6 @@
       const box = document.getElementById('savedCodesListContainer');
       box.innerHTML = '';
 
-      // Show Host Special Code input box inside Saved Codes if player is Host
       document.getElementById('hostSecretCodeBox').style.display = isHost ? 'block' : 'none';
 
       if (mySavedCodes.length === 0) {
@@ -1992,7 +2085,8 @@
       if (!isHost) return;
       const code = document.getElementById('hostSecretInput').value.trim();
       if (!HOST_SECRET_CODES.includes(code)) {
-        return alert("Invalid code! Use 1010, 2020, 3030, 4040, 5050, 6060, 7070, 8080, or 9090.");
+        triggerDeniedShakeAndRedBlink('savedCodesModal', null);
+        return;
       }
       document.getElementById('hostSecretInput').value = '';
       closeModal('savedCodesModal');
@@ -2119,10 +2213,14 @@
       }, 100);
     }
 
-    // --- 11. 3-CHANNEL WALKIE-TALKIE ---
-    let mediaRec = null, audioChunks = [], voiceChannel = null;
+    // --- 11. 3-CHANNEL WALKIE-TALKIE (INCLUDING HUNTER WIN SCREEN WALKIE) ---
+    let mediaRec = null, audioChunks = [], voiceChannel = null, walkieBound = false;
     function initWalkieTalkie() {
+      if (walkieBound) return;
+      walkieBound = true;
+
       const bind = (btn, chanFn) => {
+        if (!btn) return;
         const start = async (e) => {
           e.preventDefault();
           try {
@@ -2160,8 +2258,11 @@
         btn.addEventListener('pointerup', stop);
         btn.addEventListener('pointerleave', stop);
       };
+
       bind(document.getElementById('pttTeamBtn'), () => myRole);
       bind(document.getElementById('pttAllBtn'), () => 'ALL');
+      // Hunter Catch Success Screen Walkie-Talkie button (broadcasts to ALL players)
+      bind(document.getElementById('hunterWinWalkieBtn'), () => 'ALL');
     }
 
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
