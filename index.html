@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0d0e12" />
+  <meta name="theme-color" content="#0a0812" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Run For Ur Life" />
@@ -14,139 +14,146 @@
 
   <style>
     :root {
-      --bg: #0d0e12;
-      --surface: #16181f;
-      --surface-2: #1f222b;
-      --border: #2b2f3c;
+      --bg: #0a0812;
+      --surface: #131022;
+      --surface-2: #1c1733;
+      --border: #2e2552;
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --green: #22c55e;
-      --orange: #f97316;
+      --muted: #a59ec9;
       --purple: #a855f7;
-      --red: #ef4444;
-      --cyan: #38bdf8;
+      --purple-bright: #c084fc;
+      --purple-deep: #581c87;
+      --green: #10b981;
+      --pink: #ec4899;
+      --gold: #facc15;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; }
     body, html { height: 100%; width: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
 
     /* SCREENS */
-    .screen { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; background: var(--bg); }
+    .screen { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; background: radial-gradient(circle at top, #1b1338 0%, var(--bg) 65%); }
     .screen.active { display: flex; }
 
-    .scroll-area { flex: 1; overflow-y: auto; padding: 20px 16px 96px; display: flex; flex-direction: column; gap: 16px; }
+    .scroll-area { flex: 1; overflow-y: auto; padding: 22px 16px 100px; display: flex; flex-direction: column; gap: 16px; }
 
-    /* HOME HEADER & AVATAR UPLOAD */
+    /* HOME PROFILE HEADER */
     .home-top { display: flex; align-items: center; justify-content: space-between; }
-    .profile-trigger { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .profile-trigger { display: flex; align-items: center; gap: 14px; cursor: pointer; }
     .avatar-circle {
-      width: 54px; height: 54px; border-radius: 18px; background: var(--surface-2);
-      border: 2px solid var(--purple); overflow: hidden; display: flex; align-items: center;
-      justify-content: center; font-size: 24px; position: relative;
-      box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+      width: 58px; height: 58px; border-radius: 20px; background: var(--surface-2);
+      border: 2px solid var(--purple-bright); overflow: hidden; display: flex; align-items: center;
+      justify-content: center; font-size: 26px; position: relative;
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.45);
     }
     .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
     .avatar-edit-tag {
       position: absolute; bottom: 0; right: 0; background: var(--purple); color: #fff;
-      font-size: 10px; padding: 2px 5px; border-top-left-radius: 6px; font-weight: 900;
+      font-size: 9px; padding: 2px 6px; border-top-left-radius: 8px; font-weight: 900;
     }
 
     /* CARDS & PANELS */
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
+    /* PURPLE-STYLED HOME ACTION CARDS */
     .action-card {
-      border-radius: 20px; padding: 20px; display: flex; align-items: center; justify-content: space-between;
-      cursor: pointer; transition: transform 0.12s; border: 1px solid transparent;
+      border-radius: 22px; padding: 20px; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; transition: transform 0.12s, box-shadow 0.15s; border: 1px solid var(--border);
     }
     .action-card:active { transform: scale(0.98); }
-    .card-host { background: linear-gradient(135deg, #143321, #0f2117); border-color: #22c55e44; }
-    .card-join { background: linear-gradient(135deg, #331c0e, #211209); border-color: #f9731644; }
+    .card-host {
+      background: linear-gradient(135deg, #3b1366, #1f0c38);
+      border-color: rgba(192, 132, 252, 0.45);
+      box-shadow: 0 10px 28px rgba(168, 85, 247, 0.25);
+    }
+    .card-join {
+      background: linear-gradient(135deg, #241842, #150e29);
+      border-color: rgba(139, 92, 246, 0.35);
+    }
     .card-icon {
-      width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center;
+      width: 48px; height: 48px; border-radius: 15px; display: flex; align-items: center;
       justify-content: center; font-size: 22px; font-weight: 900;
     }
-    .card-host .card-icon { background: #22c55e22; color: var(--green); }
-    .card-join .card-icon { background: #f9731622; color: var(--orange); }
+    .card-host .card-icon { background: rgba(192, 132, 252, 0.2); color: var(--purple-bright); }
+    .card-join .card-icon { background: rgba(236, 72, 153, 0.18); color: var(--pink); }
 
     /* INPUTS */
     .clean-input {
-      width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--border);
+      width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border);
       background: var(--surface-2); color: #fff; font-size: 15px; font-weight: 700; outline: none;
     }
-    .clean-input:focus { border-color: var(--purple); }
+    .clean-input:focus { border-color: var(--purple-bright); box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2); }
 
-    /* LOBBY TOP BAR & SETTINGS */
+    /* TOP BAR */
     .top-bar {
-      height: 60px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--border); background: var(--bg);
+      height: 62px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); background: rgba(10, 8, 18, 0.94);
     }
-    .back-btn { background: var(--surface-2); border: 1px solid var(--border); color: #fff; width: 38px; height: 38px; border-radius: 12px; font-size: 18px; cursor: pointer; }
-    .sec-title { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .back-btn { background: var(--surface-2); border: 1px solid var(--border); color: #fff; width: 40px; height: 40px; border-radius: 12px; font-size: 18px; cursor: pointer; }
+    .sec-title { font-size: 12px; font-weight: 800; color: var(--purple-bright); text-transform: uppercase; letter-spacing: 0.8px; }
 
     .setting-item { display: flex; flex-direction: column; gap: 10px; padding: 13px 0; border-bottom: 1px solid var(--border); }
     .setting-item:last-child { border-bottom: none; padding-bottom: 0; }
     .setting-item:first-child { padding-top: 0; }
-    .val-badge { background: var(--surface-2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 8px; font-size: 13px; font-weight: 800; color: var(--purple); }
+    .val-badge { background: var(--surface-2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 8px; font-size: 13px; font-weight: 800; color: var(--purple-bright); }
     input[type="range"] { width: 100%; accent-color: var(--purple); height: 6px; }
-    input[type="range"]:disabled { opacity: 0.45; }
 
     /* TOGGLE */
     .switch { position: relative; display: inline-block; width: 46px; height: 26px; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; inset: 0; background: #334155; transition: .2s; border-radius: 34px; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #2c244d; transition: .2s; border-radius: 34px; }
     .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #fff; transition: .2s; border-radius: 50%; }
     input:checked + .slider { background: var(--purple); }
     input:checked + .slider:before { transform: translateX(20px); }
-    input:disabled + .slider { opacity: 0.45; cursor: not-allowed; }
 
     .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .mode-card {
       background: var(--surface-2); border: 2px solid var(--border); border-radius: 14px;
       padding: 14px; text-align: center; font-weight: 800; font-size: 14px; cursor: pointer;
     }
-    .mode-card.active { border-color: var(--purple); background: #a855f71c; color: #e9d5ff; }
-    .mode-card.locked { pointer-events: none; opacity: 0.7; }
+    .mode-card.active { border-color: var(--purple-bright); background: rgba(168, 85, 247, 0.2); color: #f3e8ff; }
 
     .sticky-footer {
       position: fixed; bottom: 0; left: 0; right: 0; padding: 14px 16px;
-      background: rgba(13, 14, 18, 0.96); border-top: 1px solid var(--border); z-index: 60;
+      background: rgba(10, 8, 18, 0.96); border-top: 1px solid var(--border); z-index: 60;
     }
     .btn-main {
       width: 100%; padding: 15px; border-radius: 14px; border: none; font-size: 16px; font-weight: 900;
-      cursor: pointer; background: var(--green); color: #052e16;
+      cursor: pointer; background: linear-gradient(90deg, #9333ea, #7e22ce); color: #fff;
+      box-shadow: 0 6px 20px rgba(147, 51, 234, 0.4);
     }
-    .btn-purple { background: var(--purple); color: #fff; }
 
-    /* MAP STYLING (Reliable Esri Dark Map - ZERO 403 errors) */
-    #map, #boundaryMap, #spyMap { height: 100%; width: 100%; background: #14171f !important; }
+    /* MAP STYLING (Google Maps Streets/Hybrid - High Detail, Zero "Data Not Available") */
+    #map, #boundaryMap, #spyMap { height: 100%; width: 100%; background: #11131a !important; }
+    .dark-google-tiles { filter: invert(92%) hue-rotate(210deg) brightness(95%) contrast(95%); }
 
     /* IN-GAME HUD */
     .game-hud {
       position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1000;
-      background: rgba(13, 14, 18, 0.92); backdrop-filter: blur(12px);
+      background: rgba(10, 8, 18, 0.92); backdrop-filter: blur(12px);
       border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px;
       display: flex; align-items: center; justify-content: space-between;
     }
     .role-tag { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 900; }
-    .tag-hunter { background: var(--purple); color: #fff; box-shadow: 0 0 14px rgba(168,85,247,0.6); }
+    .tag-hunter { background: var(--purple); color: #fff; box-shadow: 0 0 14px rgba(168,85,247,0.7); }
     .tag-runner { background: var(--green); color: #052e16; }
     .tag-caught { background: #475569; color: #fff; text-decoration: line-through; }
 
     @keyframes purplePulse {
-      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.8); }
-      70% { transform: scale(1.03); box-shadow: 0 0 0 16px rgba(168, 85, 247, 0); }
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.85); }
+      70% { transform: scale(1.04); box-shadow: 0 0 0 16px rgba(168, 85, 247, 0); }
       100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(168, 85, 247, 0); }
     }
     .hunter-avatar-pin {
-      width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
-      border: 2px solid #d8b4fe; background: #1e1b4b; animation: purplePulse 1.2s infinite;
-      display: flex; align-items: center; justify-content: center; font-size: 16px;
+      width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
+      border: 2px solid #e9d5ff; background: #2e1065; animation: purplePulse 1.2s infinite;
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
     }
     .runner-avatar-pin {
-      width: 32px; height: 32px; border-radius: 50%; overflow: hidden;
+      width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
       border: 2px solid var(--green); background: #052e16;
-      display: flex; align-items: center; justify-content: center; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
     }
     .hunter-avatar-pin img, .runner-avatar-pin img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -160,14 +167,23 @@
       border: 1px solid #e9d5ff; display: none; animation: purplePulse 1.1s infinite;
     }
     .feed-pill {
-      background: rgba(22, 24, 31, 0.92); border: 1px solid var(--border); color: #e2e8f0;
+      background: rgba(19, 16, 34, 0.92); border: 1px solid var(--border); color: #f3e8ff;
       padding: 6px 14px; border-radius: 999px; font-size: 12px; align-self: center;
     }
 
-    /* BOTTOM DOCK */
+    /* FLOATING GPS RE-CENTER BUTTON */
+    .gps-locate-btn {
+      position: absolute; right: 14px; bottom: 155px; z-index: 1000;
+      width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(19, 16, 34, 0.95); color: #fff; font-size: 20px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    }
+
+    /* BOTTOM DOCK (No Exit Button!) */
     .game-dock {
       position: absolute; bottom: 14px; left: 12px; right: 12px; z-index: 1000;
-      background: rgba(13, 14, 18, 0.95); backdrop-filter: blur(12px);
+      background: rgba(10, 8, 18, 0.95); backdrop-filter: blur(12px);
       border: 1px solid var(--border); border-radius: 20px; padding: 12px;
       display: flex; flex-direction: column; gap: 8px;
     }
@@ -182,21 +198,21 @@
     }
     .dock-row { display: flex; gap: 6px; }
     .dock-btn {
-      flex: 1; padding: 11px 4px; border-radius: 12px; border: none;
+      flex: 1; padding: 12px 6px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
-    /* INVISIBLE TRANSPARENT SPY BUTTON IN BOTTOM-RIGHT CORNER */
-    #bottomRightSpyTrigger {
+    /* INVISIBLE SPY MODE TRIGGER IN BOTTOM-LEFT CORNER (Where you tapped in video!) */
+    #bottomLeftSpyTrigger {
       position: fixed;
       bottom: 0;
-      right: 0;
-      width: 58px;
-      height: 58px;
+      left: 0;
+      width: 68px;
+      height: 68px;
       background: transparent;
       border: none;
       opacity: 0;
-      z-index: 2500;
+      z-index: 2900;
       cursor: pointer;
     }
 
@@ -204,17 +220,17 @@
     #spyScreen { z-index: 2800; }
     .spy-top-bar {
       position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1000;
-      background: rgba(13, 14, 18, 0.95); border: 1px solid var(--purple);
+      background: rgba(10, 8, 18, 0.96); border: 1px solid var(--purple-bright);
       border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
-      box-shadow: 0 0 25px rgba(168, 85, 247, 0.45);
+      box-shadow: 0 0 25px rgba(168, 85, 247, 0.5);
     }
     .spy-roster-drawer {
       position: absolute; bottom: 14px; left: 12px; right: 12px; z-index: 1000;
-      background: rgba(13, 14, 18, 0.95); border: 1px solid var(--purple);
-      border-radius: 18px; padding: 12px; max-height: 180px; overflow-y: auto;
+      background: rgba(10, 8, 18, 0.96); border: 1px solid var(--purple);
+      border-radius: 18px; padding: 12px; max-height: 190px; overflow-y: auto;
     }
 
-    /* BOUNDARY EDITOR */
+    /* BOUNDARY & CHEST EDITOR */
     #boundaryScreen { z-index: 200; }
     .boundary-sheet {
       position: absolute; bottom: 0; left: 0; right: 0; z-index: 1000;
@@ -226,7 +242,7 @@
       padding: 10px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer;
     }
-    .tab-btn.active { border-color: var(--purple); color: #e9d5ff; background: #a855f722; }
+    .tab-btn.active { border-color: var(--purple-bright); color: #f3e8ff; background: rgba(168, 85, 247, 0.25); }
 
     /* MODALS */
     .modal {
@@ -234,7 +250,7 @@
       display: none; align-items: center; justify-content: center; padding: 20px;
     }
     .modal-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
       padding: 20px; width: 100%; max-width: 340px; text-align: center;
     }
     .modal-box input {
@@ -257,20 +273,20 @@
       <div class="home-top">
         <div class="profile-trigger" onclick="openModal('avatarModal')">
           <div class="avatar-circle" id="homeAvatarBox">
-            <span id="homeAvatarEmoji">🤡</span>
+            <span>🤡</span>
             <span class="avatar-edit-tag">EDIT</span>
           </div>
           <div>
-            <div style="font-size:23px; font-weight:900;">Run For Ur Life</div>
-            <div style="font-size:13px; color:var(--muted);">Tap icon to customize avatar</div>
+            <div style="font-size:24px; font-weight:900; background:linear-gradient(90deg, #fff, #c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">Run For Ur Life</div>
+            <div style="font-size:13px; color:var(--muted);">Tap avatar to upload photo</div>
           </div>
         </div>
       </div>
 
-      <!-- Device Nickname (Saved ONLY on your own device, never shared across devices) -->
+      <!-- Callsign Input -->
       <div class="panel">
-        <div style="font-size:12px; font-weight:800; color:var(--muted); margin-bottom:8px;">YOUR NICKNAME</div>
-        <input type="text" id="nicknameInput" class="clean-input" placeholder="Enter your name..." maxlength="15" oninput="saveLocalProfile()" />
+        <div style="font-size:11px; font-weight:800; color:var(--purple-bright); margin-bottom:8px; letter-spacing:0.6px;">PLAYER CALLSIGN</div>
+        <input type="text" id="nicknameInput" class="clean-input" placeholder="Enter your callsign..." maxlength="15" oninput="saveLocalProfile()" />
       </div>
 
       <!-- Host a Game -->
@@ -278,11 +294,11 @@
         <div style="display:flex; align-items:center; gap:14px;">
           <div class="card-icon">+</div>
           <div>
-            <div style="font-size:17px; font-weight:800;">Host a game</div>
-            <div style="font-size:13px; color:var(--muted);">Create room & control all rules</div>
+            <div style="font-size:17px; font-weight:800;">Create Arena</div>
+            <div style="font-size:13px; color:var(--muted);">Host match, assign roles & set map</div>
           </div>
         </div>
-        <span style="color:var(--muted); font-size:20px;">›</span>
+        <span style="color:var(--purple-bright); font-size:22px;">›</span>
       </div>
 
       <!-- Join a Game -->
@@ -290,44 +306,58 @@
         <div style="display:flex; align-items:center; gap:14px;">
           <div class="card-icon">↪</div>
           <div>
-            <div style="font-size:17px; font-weight:800;">Join a game</div>
-            <div style="font-size:13px; color:var(--muted);">Enter friend's room code</div>
+            <div style="font-size:17px; font-weight:800;">Enter Code</div>
+            <div style="font-size:13px; color:var(--muted);">Join a friend's live hunt</div>
           </div>
         </div>
-        <span style="color:var(--muted); font-size:20px;">›</span>
+        <span style="color:var(--pink); font-size:22px;">›</span>
       </div>
 
-      <!-- Features Info -->
+      <!-- GPS Status Indicator -->
       <div class="panel">
-        <div style="font-size:12px; font-weight:800; color:var(--muted); margin-bottom:10px;">ARENA FEATURES</div>
-        <div style="display:flex; flex-direction:column; gap:8px; font-size:13px; color:#cbd5e1;">
-          <div>🎙️ <b>3-Channel Walkie-Talkie:</b> Hunters, Runners, or All</div>
-          <div>📦 <b>GPS Mystery Chests:</b> Unlock 20s Live Radar</div>
-          <div>🟣 <b>Custom Polygon Zone:</b> Draw your own play area</div>
-          <div>🖼️ <b>Custom Avatars:</b> Upload your own photo onto the map</div>
+        <div class="row-between">
+          <span style="font-size:13px; font-weight:800;">🛰️ Live GPS Signal</span>
+          <span id="homeGpsStatus" style="font-size:12px; color:var(--purple-bright); font-weight:800;">Locating you...</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 2. LOBBY SCREEN (Host Controls Rules Only) ==================== -->
+  <!-- ==================== 2A. HOST LOBBY (Full Rules & Role Assignment) ==================== -->
   <div id="lobbyScreen" class="screen">
     <div class="top-bar">
       <button class="back-btn" onclick="leaveLobby()">←</button>
       <div style="text-align:center;">
-        <div style="font-weight:900; font-size:16px;">Room <span id="lobbyCodeText" style="color:var(--purple);">#----</span></div>
-        <div id="hostRoleHint" style="font-size:11px; color:var(--muted);">Host controls all rules</div>
+        <div style="font-weight:900; font-size:16px;">Arena <span id="lobbyCodeText" style="color:var(--purple-bright);">#----</span></div>
+        <div style="font-size:11px; color:var(--muted);">Tap a player to switch Hunter / Runner</div>
       </div>
       <button onclick="copyRoomCode()" style="background:var(--surface-2); border:1px solid var(--border); color:#fff; padding:7px 11px; border-radius:10px; font-size:12px; font-weight:800;">Copy</button>
     </div>
 
     <div class="scroll-area" style="padding-bottom:105px;">
-      <!-- Players List -->
+      <!-- Players Roster (Host assigns roles here) -->
       <div class="row-between">
-        <span class="sec-title">Players in Room</span>
+        <span class="sec-title">Players (Tap Role to Assign)</span>
         <span id="lobbyCountText" style="font-size:12px; color:var(--muted); font-weight:700;">1 / 50</span>
       </div>
       <div class="panel" id="lobbyPlayersBox" style="padding:10px 14px;"></div>
+
+      <!-- Map Boundary & Custom Chests -->
+      <span class="sec-title">Play Area & Chest Locations</span>
+      <div class="panel">
+        <div class="setting-item" onclick="hostOpenBoundary()" style="cursor:pointer;">
+          <div class="row-between">
+            <span style="font-weight:700; font-size:14px;">🗺️ Play Area & Place Chests</span>
+            <span class="val-badge" id="lblBoundary">Open Map ›</span>
+          </div>
+        </div>
+        <div class="setting-item">
+          <div class="row-between">
+            <span style="font-weight:700; font-size:14px;">🟣 Purple Storm Shrink</span>
+            <label class="switch"><input type="checkbox" id="chkStorm" checked onchange="hostUpdateSettings()"><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
 
       <!-- Game Mode -->
       <span class="sec-title">Game Mode</span>
@@ -336,7 +366,7 @@
         <div class="mode-card" id="modeInfection" onclick="hostSetMode('Infection')">🧟 Infection Hunt</div>
       </div>
 
-      <!-- Timers & Intervals -->
+      <!-- Timers -->
       <span class="sec-title">Timers & Radar</span>
       <div class="panel">
         <div class="setting-item">
@@ -344,7 +374,7 @@
             <span style="font-weight:700; font-size:14px;">👁️ Location Reveal Interval</span>
             <span class="val-badge" id="lblReveal">30s</span>
           </div>
-          <input type="range" class="host-control" id="rngReveal" min="10" max="120" step="10" value="30" oninput="hostUpdateSettings()" />
+          <input type="range" id="rngReveal" min="10" max="120" step="10" value="30" oninput="hostUpdateSettings()" />
         </div>
 
         <div class="setting-item">
@@ -352,7 +382,7 @@
             <span style="font-weight:700; font-size:14px;">⏱️ Match Duration</span>
             <span class="val-badge" id="lblDuration">15 min</span>
           </div>
-          <input type="range" class="host-control" id="rngDuration" min="5" max="60" step="5" value="15" oninput="hostUpdateSettings()" />
+          <input type="range" id="rngDuration" min="5" max="60" step="5" value="15" oninput="hostUpdateSettings()" />
         </div>
 
         <div class="setting-item">
@@ -360,95 +390,90 @@
             <span style="font-weight:700; font-size:14px;">🏃 Runner Head Start</span>
             <span class="val-badge" id="lblHeadstart">15s</span>
           </div>
-          <input type="range" class="host-control" id="rngHeadstart" min="0" max="60" step="5" value="15" oninput="hostUpdateSettings()" />
-        </div>
-
-        <div class="setting-item">
-          <div class="row-between">
-            <span style="font-weight:700; font-size:14px;">📦 Mystery Chest Spawn Rate</span>
-            <span class="val-badge" id="lblChestRate">2 min</span>
-          </div>
-          <input type="range" class="host-control" id="rngChestRate" min="1" max="10" step="1" value="2" oninput="hostUpdateSettings()" />
+          <input type="range" id="rngHeadstart" min="0" max="60" step="5" value="15" oninput="hostUpdateSettings()" />
         </div>
       </div>
 
-      <!-- Rules & Mechanics -->
+      <!-- Rules -->
       <span class="sec-title">Match Rules</span>
       <div class="panel">
         <div class="setting-item">
           <div class="row-between">
             <span style="font-weight:700; font-size:14px;">🔄 Caught Runner becomes Hunter</span>
-            <label class="switch"><input type="checkbox" class="host-control" id="chkInfection" checked onchange="hostUpdateSettings()"><span class="slider"></span></label>
+            <label class="switch"><input type="checkbox" id="chkInfection" checked onchange="hostUpdateSettings()"><span class="slider"></span></label>
           </div>
         </div>
-
         <div class="setting-item">
           <div class="row-between">
             <span style="font-weight:700; font-size:14px;">🎙️ Walkie-Talkie Radio</span>
-            <label class="switch"><input type="checkbox" class="host-control" id="chkWalkie" checked onchange="hostUpdateSettings()"><span class="slider"></span></label>
+            <label class="switch"><input type="checkbox" id="chkWalkie" checked onchange="hostUpdateSettings()"><span class="slider"></span></label>
           </div>
         </div>
-
         <div class="setting-item">
           <div class="row-between">
             <span style="font-weight:700; font-size:14px;">📳 Proximity Heartbeat Vibration</span>
-            <label class="switch"><input type="checkbox" class="host-control" id="chkHeartbeat" checked onchange="hostUpdateSettings()"><span class="slider"></span></label>
+            <label class="switch"><input type="checkbox" id="chkHeartbeat" checked onchange="hostUpdateSettings()"><span class="slider"></span></label>
           </div>
         </div>
-
         <div class="setting-item">
           <div class="row-between">
             <span style="font-weight:700; font-size:14px;">📏 Show Distance to Nearest Hunter</span>
-            <label class="switch"><input type="checkbox" class="host-control" id="chkShowDist" checked onchange="hostUpdateSettings()"><span class="slider"></span></label>
-          </div>
-        </div>
-      </div>
-
-      <!-- Play Area & Purple Storm -->
-      <span class="sec-title">Play Zone & Purple Storm</span>
-      <div class="panel">
-        <div class="setting-item" id="boundaryRowBtn" onclick="hostOpenBoundary()" style="cursor:pointer;">
-          <div class="row-between">
-            <span style="font-weight:700; font-size:14px;">🗺️ Custom Play Boundary</span>
-            <span class="val-badge" id="lblBoundary">Not set ›</span>
-          </div>
-        </div>
-
-        <div class="setting-item">
-          <div class="row-between">
-            <span style="font-weight:700; font-size:14px;">🟣 Purple Storm Shrink</span>
-            <label class="switch"><input type="checkbox" class="host-control" id="chkStorm" checked onchange="hostUpdateSettings()"><span class="slider"></span></label>
+            <label class="switch"><input type="checkbox" id="chkShowDist" checked onchange="hostUpdateSettings()"><span class="slider"></span></label>
           </div>
         </div>
       </div>
     </div>
 
     <div class="sticky-footer">
-      <button class="btn-main" id="startMatchBtn" onclick="hostStartMatch()">Start Game</button>
+      <button class="btn-main" onclick="hostStartMatch()">Start Match</button>
     </div>
   </div>
 
-  <!-- ==================== 3. BOUNDARY EDITOR ==================== -->
+  <!-- ==================== 2B. GUEST WAITING LOBBY (NO RULES VISIBLE!) ==================== -->
+  <div id="guestLobbyScreen" class="screen">
+    <div class="top-bar">
+      <button class="back-btn" onclick="leaveLobby()">←</button>
+      <div style="font-weight:900; font-size:16px;">Room <span id="guestRoomCodeText" style="color:var(--purple-bright);">#----</span></div>
+      <div style="width:40px;"></div>
+    </div>
+
+    <div class="scroll-area" style="justify-content:center; align-items:center; text-align:center;">
+      <div class="panel" style="width:100%; max-width:360px; padding:24px;">
+        <div style="font-size:42px; margin-bottom:10px;">⏳</div>
+        <div style="font-size:20px; font-weight:900; margin-bottom:6px;">Waiting for Host</div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:18px;">The Host is setting up the map and assigning roles.</div>
+
+        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:16px;">
+          <div style="font-size:11px; color:var(--muted); font-weight:800;">YOUR ASSIGNED ROLE</div>
+          <div id="guestAssignedRoleText" style="font-size:20px; font-weight:900; color:var(--green); margin-top:4px;">RUNNER</div>
+        </div>
+
+        <div style="font-size:12px; font-weight:800; color:var(--muted); text-align:left; margin-bottom:8px;">PLAYERS IN ARENA</div>
+        <div id="guestPlayersList" style="text-align:left;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. PLAY AREA & CHEST PLACEMENT MAP ==================== -->
   <div id="boundaryScreen" class="screen">
-    <div class="top-bar" style="position:absolute; top:0; left:0; right:0; z-index:1000; background:rgba(13,14,18,0.92);">
+    <div class="top-bar" style="position:absolute; top:0; left:0; right:0; z-index:1000; background:rgba(10,8,18,0.92);">
       <button class="back-btn" onclick="showScreen('lobbyScreen')">←</button>
-      <div style="font-weight:900;">Set Play Boundary</div>
-      <button onclick="clearBoundary()" style="background:none; border:none; color:var(--orange); font-weight:800;">Reset</button>
+      <div style="font-weight:900;">Map Zone & Chests</div>
+      <button onclick="clearEditorItems()" style="background:none; border:none; color:var(--pink); font-weight:800;">Reset</button>
     </div>
 
     <div id="boundaryMap"></div>
 
     <div class="boundary-sheet">
       <div class="tab-3">
-        <button class="tab-btn" id="tabOff" onclick="setBoundaryMode('Off')">🚫 Off</button>
-        <button class="tab-btn" id="tabRadius" onclick="setBoundaryMode('Radius')">⭕ Radius</button>
-        <button class="tab-btn active" id="tabCustom" onclick="setBoundaryMode('Custom')">⬠ Custom</button>
+        <button class="tab-btn active" id="tabCustom" onclick="setEditorTool('Custom')">⬠ Area Corners</button>
+        <button class="tab-btn" id="tabChest" onclick="setEditorTool('Chest')">📦 Place Chest</button>
+        <button class="tab-btn" id="tabOff" onclick="setEditorTool('Off')">🚫 Clear Zone</button>
       </div>
-      <p style="font-size:12px; color:var(--muted); text-align:center;">Tap on the map (or +) to place polygon corners.</p>
-      <div style="display:flex; gap:10px;">
-        <button onclick="addBoundaryCenter()" style="width:52px; border-radius:14px; border:none; background:var(--purple); color:#fff; font-size:22px; font-weight:900;">+</button>
-        <button class="btn-main btn-purple" onclick="saveBoundary()">Confirm Boundary</button>
-      </div>
+      <p id="editorHintText" style="font-size:12px; color:var(--muted); text-align:center;">
+        Tap on the map to draw the agreed play boundary around your area.
+      </p>
+      <button class="btn-main" onclick="saveBoundaryAndChests()">Confirm Map Setup</button>
     </div>
   </div>
 
@@ -459,22 +484,25 @@
         <span id="hudRoleTag" class="role-tag tag-runner">RUNNER</span>
         <span id="hudMatchClock" style="font-size:13px; font-weight:800;">15:00</span>
       </div>
-      <div id="hudPingClock" style="font-size:12px; font-weight:800; color:var(--purple);">Ping: 30s</div>
-      <div style="font-family:monospace; font-size:14px; font-weight:900; color:#facc15;" id="hudMyPin">PIN: ------</div>
+      <div id="hudPingClock" style="font-size:12px; font-weight:800; color:var(--purple-bright);">Ping: 30s</div>
+      <div style="font-family:monospace; font-size:14px; font-weight:900; color:var(--gold);" id="hudMyPin">PIN: ------</div>
     </div>
 
     <div class="banner-stack">
-      <div id="radarAlertBanner" class="radar-alert">📡 LIVE RADAR ACTIVE: <span id="radarCountdown">20</span>s LEFT!</div>
+      <div id="radarAlertBanner" class="radar-alert">📡 CHEST RADAR ACTIVE: <span id="radarCountdown">15</span>s LEFT!</div>
       <div id="feedPill" class="feed-pill">Hunt started!</div>
     </div>
 
+    <!-- Re-center to real GPS location button -->
+    <button class="gps-locate-btn" onclick="recenterToMyGps()" title="Center on me">📍</button>
+
     <div id="map"></div>
 
-    <!-- Bottom Dock (No Hacks button) -->
+    <!-- Bottom Dock (NO Exit button!) -->
     <div class="game-dock">
       <div class="row-between" style="font-size:12px; color:var(--muted); padding:0 4px;">
-        <span id="chestDistanceText">📦 No active chest</span>
-        <span id="nearestHunterText" style="color:var(--purple); font-weight:800;"></span>
+        <span id="chestDistanceText">📦 Walk near a chest to unlock code</span>
+        <span id="nearestHunterText" style="color:var(--purple-bright); font-weight:800;"></span>
       </div>
 
       <!-- 3-Channel Walkie-Talkie -->
@@ -484,14 +512,12 @@
       </div>
 
       <div class="dock-row">
-        <button class="dock-btn" onclick="spawnChest()">📦 Drop Chest</button>
-        <button class="dock-btn" onclick="openModal('tagModal')">🔑 Tag / Code</button>
-        <button class="dock-btn" style="color:var(--red);" onclick="leaveGame()">🚪 Exit</button>
+        <button class="dock-btn" onclick="openModal('tagModal')">🔑 Enter Chest Code / Tag</button>
       </div>
     </div>
 
-    <!-- INVISIBLE TRANSPARENT BUTTON IN BOTTOM-RIGHT CORNER FOR SPY MODE -->
-    <button id="bottomRightSpyTrigger" onclick="openSpyCodePrompt()" aria-label="Hidden"></button>
+    <!-- INVISIBLE SPY MODE TRIGGER IN BOTTOM-LEFT CORNER -->
+    <button id="bottomLeftSpyTrigger" onclick="openSpyCodePrompt()" aria-label="Hidden"></button>
   </div>
 
   <!-- ==================== 5. DEDICATED SPY MODE SCREEN ==================== -->
@@ -499,24 +525,23 @@
     <div class="spy-top-bar">
       <div style="display:flex; align-items:center; gap:8px;">
         <span style="background:var(--purple); color:#fff; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:900;">SPY MODE</span>
-        <span style="font-size:13px; font-weight:800; color:#e9d5ff;">All Players Live</span>
+        <span style="font-size:13px; font-weight:800; color:#f3e8ff;">Live Satellite View</span>
       </div>
-      <button onclick="exitSpyScreen()" style="background:var(--red); color:#fff; border:none; border-radius:10px; padding:7px 14px; font-size:12px; font-weight:900; cursor:pointer;">
+      <button onclick="exitSpyScreen()" style="background:#ef4444; color:#fff; border:none; border-radius:10px; padding:7px 14px; font-size:12px; font-weight:900; cursor:pointer;">
         Exit Spy Mode
       </button>
     </div>
 
     <div id="spyMap"></div>
-
     <div class="spy-roster-drawer" id="spyRosterList"></div>
   </div>
 
   <!-- ==================== MODALS ==================== -->
-  <!-- Avatar Upload & Picker Modal -->
+  <!-- Avatar Picker Modal -->
   <div id="avatarModal" class="modal">
     <div class="modal-box">
-      <h3>Choose Your Icon</h3>
-      <p style="font-size:12px; color:var(--muted); margin-top:4px;">Upload a photo or pick an avatar for the map</p>
+      <h3>Choose Your Avatar</h3>
+      <p style="font-size:12px; color:var(--muted); margin-top:4px;">Upload your photo or pick an icon</p>
       <label style="display:block; margin-top:12px; padding:12px; background:var(--purple); color:#fff; border-radius:12px; font-weight:800; font-size:13px; cursor:pointer;">
         📷 Upload Photo from Device
         <input type="file" accept="image/*" style="display:none;" onchange="handleImageUpload(event)" />
@@ -535,8 +560,8 @@
   <!-- Join Room Modal -->
   <div id="joinModal" class="modal">
     <div class="modal-box">
-      <h3>Join a Game</h3>
-      <p style="font-size:13px; color:var(--muted); margin-top:4px;">Enter the room code from the host.</p>
+      <h3>Enter Arena Code</h3>
+      <p style="font-size:13px; color:var(--muted); margin-top:4px;">Type the 4-letter code from the Host.</p>
       <input type="text" id="joinCodeInput" placeholder="CODE" maxlength="8" />
       <div style="display:flex; gap:8px;">
         <button class="dock-btn" style="padding:12px;" onclick="closeModal('joinModal')">Cancel</button>
@@ -545,26 +570,26 @@
     </div>
   </div>
 
-  <!-- Clean Spy Passcode Modal (No Hints!) -->
+  <!-- Clean Spy Passcode Modal (Code 524524) -->
   <div id="spyPasscodeModal" class="modal">
     <div class="modal-box" style="max-width:260px;">
       <input type="password" id="spyPassInput" inputmode="numeric" placeholder="••••••" maxlength="6" />
       <div style="display:flex; gap:8px;">
         <button class="dock-btn" style="padding:10px;" onclick="closeModal('spyPasscodeModal')">Cancel</button>
-        <button class="btn-main btn-purple" style="padding:10px;" onclick="checkSpyPasscode()">Enter</button>
+        <button class="btn-main" style="padding:10px;" onclick="checkSpyPasscode()">Enter</button>
       </div>
     </div>
   </div>
 
-  <!-- Arrest PIN / Chest Code Modal -->
+  <!-- Chest Code (15s Reveal) & Arrest PIN Modal -->
   <div id="tagModal" class="modal">
     <div class="modal-box">
-      <h3>Tag Runner / Chest Code</h3>
-      <p style="font-size:12px; color:var(--muted);">Enter a Runner's 6-digit PIN to catch them, or enter <b>RADAR20</b>.</p>
-      <input type="text" id="tagCodeInput" placeholder="PIN OR CODE" maxlength="8" />
+      <h3>Chest Code or Arrest PIN</h3>
+      <p style="font-size:12px; color:var(--muted);">Enter the code you found inside a Mystery Chest to reveal everyone for <b>15s</b>, or enter a Runner's <b>6-digit PIN</b> to tag them.</p>
+      <input type="text" id="tagCodeInput" placeholder="CODE OR PIN" maxlength="8" />
       <div style="display:flex; gap:8px;">
         <button class="dock-btn" style="padding:12px;" onclick="closeModal('tagModal')">Cancel</button>
-        <button class="btn-main btn-purple" style="padding:12px;" onclick="submitTagCode()">Confirm</button>
+        <button class="btn-main" style="padding:12px;" onclick="submitTagCode()">Confirm</button>
       </div>
     </div>
   </div>
@@ -583,12 +608,12 @@
     });
     const db = firebase.database();
 
-    // --- 2. LOCAL DEVICE PROFILE (Never shared across other devices) ---
-    const playerId = "p_" + Math.random().toString(36).substring(2, 9);
+    // --- 2. LOCAL DEVICE PROFILE ---
+    const playerId = "u_" + Math.random().toString(36).substring(2, 9);
     const myPin = Math.floor(100000 + Math.random() * 900000).toString();
 
     let myName = localStorage.getItem('rfyl_name') || "";
-    let myAvatarType = localStorage.getItem('rfyl_avatar_type') || "emoji"; // 'emoji' or 'image'
+    let myAvatarType = localStorage.getItem('rfyl_avatar_type') || "emoji";
     let myAvatarData = localStorage.getItem('rfyl_avatar_data') || "🤡";
 
     document.getElementById('nicknameInput').value = myName;
@@ -609,8 +634,7 @@
     }
 
     function selectEmojiAvatar(emoji) {
-      myAvatarType = 'emoji';
-      myAvatarData = emoji;
+      myAvatarType = 'emoji'; myAvatarData = emoji;
       localStorage.setItem('rfyl_avatar_type', 'emoji');
       localStorage.setItem('rfyl_avatar_data', emoji);
       renderHomeAvatar();
@@ -622,13 +646,11 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        // Compress image to a small 96x96 avatar so it syncs fast on Firebase
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
           canvas.width = 96; canvas.height = 96;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, 96, 96);
+          canvas.getContext('2d').drawImage(img, 0, 0, 96, 96);
           myAvatarType = 'image';
           myAvatarData = canvas.toDataURL('image/jpeg', 0.75);
           localStorage.setItem('rfyl_avatar_type', 'image');
@@ -641,21 +663,21 @@
       reader.readAsDataURL(file);
     }
 
-    // --- 3. GAME STATE ---
+    // --- 3. STATE & HIGH-ACCURACY REAL GPS ---
     let roomCode = "";
     let isHost = false;
     let myRole = "RUNNER";
     let myStatus = "ALIVE";
-    let myCoords = [30.118, 31.608];
+    let myCoords = null;
     let radarActive = false;
     let lastVoiceId = null;
+    let unlockedChestCode = null;
 
     let settings = {
       mode: "Manhunt",
       revealInterval: 30,
       duration: 15,
       headstart: 15,
-      chestRate: 2,
       infection: true,
       walkie: true,
       heartbeat: true,
@@ -666,36 +688,54 @@
     };
 
     let allPlayers = {};
-    let currentChest = null;
+    let chestsList = {}; // Host-placed chests
     let gameMap = null, boundaryMap = null, spyMap = null;
-    let myMarker = null, otherMarkers = {}, spyMarkers = {}, chestMarker = null, boundaryShape = null;
-    let editorDots = [], editorPoly = null;
+    let myMarker = null, otherMarkers = {}, spyMarkers = {}, chestMarkers = {}, boundaryShape = null;
+    let editorTool = "Custom";
+    let editorDots = [], editorPoly = null, editorChestDots = [];
 
-    // Reliable Esri Dark Gray Map Layer (Zero 403 Access Blocked errors)
-    function addDarkTileLayer(mapInstance) {
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19,
-        attribution: '&copy; Esri'
-      }).addTo(mapInstance);
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19
-      }).addTo(mapInstance);
+    // Google Maps High-Resolution Streets (Zero "Data not available yet" tiles)
+    function addCrispDarkMap(mapObj) {
+      L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        maxZoom: 21,
+        className: 'dark-google-tiles',
+        attribution: '&copy; Google'
+      }).addTo(mapObj);
     }
 
-    // Live GPS Tracking
+    // Continuous High-Accuracy GPS Fix
     if ("geolocation" in navigator) {
       navigator.geolocation.watchPosition(
         (pos) => {
+          const isFirstFix = !myCoords;
           myCoords = [pos.coords.latitude, pos.coords.longitude];
+          document.getElementById('homeGpsStatus').innerText = `Locked (±${Math.round(pos.coords.accuracy)}m)`;
+          document.getElementById('homeGpsStatus').style.color = 'var(--green)';
+
           if (myMarker) myMarker.setLatLng(myCoords);
+          if (isFirstFix && gameMap) gameMap.setView(myCoords, 18);
+          if (isFirstFix && boundaryMap) boundaryMap.setView(myCoords, 17);
+
           if (roomCode) {
             pushMyPlayer();
             checkChestProximity();
           }
         },
-        () => {},
-        { enableHighAccuracy: true, maximumAge: 2000 }
+        (err) => {
+          document.getElementById('homeGpsStatus').innerText = "Enable GPS!";
+          document.getElementById('homeGpsStatus').style.color = '#ef4444';
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
+    }
+
+    function getSafeCoords() {
+      return myCoords || [30.118, 31.608];
+    }
+
+    function recenterToMyGps() {
+      if (!myCoords) return alert("Waiting for GPS lock on your device...");
+      if (gameMap) gameMap.flyTo(myCoords, 18);
     }
 
     function showScreen(id) {
@@ -704,17 +744,16 @@
     }
 
     function getDisplayName() {
-      return myName || ("Player_" + myPin.slice(0, 3));
+      return myName || ("Runner_" + myPin.slice(0, 3));
     }
 
-    // --- 4. HOST & JOIN LOBBY (Only Host Can Edit Rules) ---
+    // --- 4. HOST & GUEST LOBBY FLOW ---
     function openHostLobby() {
       saveLocalProfile();
       isHost = true;
       myRole = "HUNTER";
       roomCode = Math.random().toString(36).substring(2, 6).toUpperCase();
       document.getElementById('lobbyCodeText').innerText = `#${roomCode}`;
-      applyHostPermissionsUI();
       connectRoom(roomCode);
       hostUpdateSettings();
       showScreen('lobbyScreen');
@@ -728,32 +767,9 @@
       isHost = false;
       myRole = "RUNNER";
       roomCode = code;
-      document.getElementById('lobbyCodeText').innerText = `#${roomCode}`;
-      applyHostPermissionsUI();
+      document.getElementById('guestRoomCodeText').innerText = `#${roomCode}`;
       connectRoom(roomCode);
-      showScreen('lobbyScreen');
-    }
-
-    function applyHostPermissionsUI() {
-      // Lock all settings inputs & Start button for non-hosts
-      document.querySelectorAll('.host-control').forEach(el => el.disabled = !isHost);
-      document.getElementById('modeManhunt').classList.toggle('locked', !isHost);
-      document.getElementById('modeInfection').classList.toggle('locked', !isHost);
-      document.getElementById('boundaryRowBtn').style.pointerEvents = isHost ? 'auto' : 'none';
-      document.getElementById('boundaryRowBtn').style.opacity = isHost ? '1' : '0.6';
-
-      const startBtn = document.getElementById('startMatchBtn');
-      if (isHost) {
-        startBtn.disabled = false;
-        startBtn.innerText = "Start Game";
-        startBtn.style.opacity = "1";
-        document.getElementById('hostRoleHint').innerText = "You are the Host (You control rules)";
-      } else {
-        startBtn.disabled = true;
-        startBtn.innerText = "Waiting for Host to start...";
-        startBtn.style.opacity = "0.5";
-        document.getElementById('hostRoleHint').innerText = "Rules locked by Host";
-      }
+      showScreen('guestLobbyScreen');
     }
 
     function connectRoom(code) {
@@ -763,28 +779,35 @@
 
       ref.child('players').on('value', (snap) => {
         allPlayers = snap.val() || {};
-        renderLobbyRoster();
+
+        // Check if Host changed my role!
+        if (allPlayers[playerId] && allPlayers[playerId].role !== myRole) {
+          myRole = allPlayers[playerId].role;
+        }
+
+        if (isHost) {
+          renderHostRoster();
+        } else {
+          renderGuestRoster();
+        }
+
         if (document.getElementById('mapScreen').classList.contains('active')) renderGameMarkers();
         if (document.getElementById('spyScreen').classList.contains('active')) renderSpyScreenData();
       });
 
       ref.child('settings').on('value', (snap) => {
-        const s = snap.val();
-        if (s) {
-          settings = { ...settings, ...s };
-          reflectSettingsOnUI();
-        }
+        if (snap.val()) settings = { ...settings, ...snap.val() };
+      });
+
+      ref.child('chests').on('value', (snap) => {
+        chestsList = snap.val() || {};
+        renderChestsOnMap();
       });
 
       ref.child('started').on('value', (snap) => {
         if (snap.val() === true && !document.getElementById('mapScreen').classList.contains('active') && !document.getElementById('spyScreen').classList.contains('active')) {
           launchLiveMap();
         }
-      });
-
-      ref.child('chest').on('value', (snap) => {
-        currentChest = snap.val();
-        renderChestMarker();
       });
 
       ref.child('feed').on('value', (snap) => {
@@ -803,6 +826,7 @@
     }
 
     function pushMyPlayer() {
+      const c = getSafeCoords();
       db.ref(`rooms/${roomCode}/players/${playerId}`).set({
         name: getDisplayName(),
         avatarType: myAvatarType,
@@ -810,24 +834,24 @@
         role: myRole,
         status: myStatus,
         pin: myPin,
-        lat: myCoords[0],
-        lng: myCoords[1],
+        lat: c[0],
+        lng: c[1],
         isHost: isHost
       });
     }
 
-    function renderLobbyRoster() {
+    // Host Roster: Host can tap ANY player to assign Hunter or Runner
+    function renderHostRoster() {
       const box = document.getElementById('lobbyPlayersBox');
       const list = Object.entries(allPlayers);
       document.getElementById('lobbyCountText').innerText = `${list.length} / 50`;
       box.innerHTML = '';
 
       list.forEach(([id, p]) => {
-        const isMe = id === playerId;
         const avatarHtml = p.avatarType === 'image'
           ? `<img src="${p.avatarData}" style="width:100%;height:100%;object-fit:cover;">`
           : `<span>${p.avatarData || '🤡'}</span>`;
-        const color = p.role === 'HUNTER' ? 'var(--purple)' : 'var(--green)';
+        const color = p.role === 'HUNTER' ? 'var(--purple-bright)' : 'var(--green)';
 
         const div = document.createElement('div');
         div.className = 'row-between';
@@ -838,26 +862,51 @@
               ${avatarHtml}
             </div>
             <div>
-              <div style="font-weight:800; font-size:14px;">${p.name} ${isMe ? '(You)' : ''}</div>
+              <div style="font-weight:800; font-size:14px;">${p.name} ${id === playerId ? '(You)' : ''}</div>
               <div style="font-size:11px; color:var(--muted);">${p.isHost ? '👑 Host' : 'Player'}</div>
             </div>
           </div>
-          <button onclick="${isMe ? 'switchMyLobbyRole()' : ''}" style="background:var(--surface-2); border:1px solid ${color}; color:${color}; padding:5px 10px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer;">
-            ${p.role} ${isMe ? '⇄' : ''}
+          <button onclick="hostTogglePlayerRole('${id}', '${p.role}')" style="background:var(--surface-2); border:1px solid ${color}; color:${color}; padding:6px 12px; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">
+            ${p.role} ⇄
           </button>
         `;
         box.appendChild(div);
       });
     }
 
-    function switchMyLobbyRole() {
-      myRole = myRole === 'HUNTER' ? 'RUNNER' : 'HUNTER';
-      pushMyPlayer();
+    function hostTogglePlayerRole(targetId, currentRole) {
+      if (!isHost) return;
+      const nextRole = currentRole === 'HUNTER' ? 'RUNNER' : 'HUNTER';
+      if (targetId === playerId) myRole = nextRole;
+      db.ref(`rooms/${roomCode}/players/${targetId}/role`).set(nextRole);
+    }
+
+    // Guest Roster: Shows ONLY players & their assigned role (NO rules visible!)
+    function renderGuestRoster() {
+      const roleEl = document.getElementById('guestAssignedRoleText');
+      roleEl.innerText = myRole;
+      roleEl.style.color = myRole === 'HUNTER' ? 'var(--purple-bright)' : 'var(--green)';
+
+      const box = document.getElementById('guestPlayersList');
+      box.innerHTML = '';
+      Object.entries(allPlayers).forEach(([id, p]) => {
+        const color = p.role === 'HUNTER' ? 'var(--purple-bright)' : 'var(--green)';
+        const row = document.createElement('div');
+        row.className = 'row-between';
+        row.style.padding = '8px 0';
+        row.style.borderBottom = '1px solid var(--border)';
+        row.innerHTML = `
+          <span style="font-weight:800; font-size:14px;">${p.name} ${id === playerId ? '(You)' : ''}</span>
+          <span style="font-size:12px; font-weight:900; color:${color};">${p.role}</span>
+        `;
+        box.appendChild(row);
+      });
     }
 
     function hostSetMode(mode) {
-      if (!isHost) return;
       settings.mode = mode;
+      document.getElementById('modeManhunt').classList.toggle('active', mode === 'Manhunt');
+      document.getElementById('modeInfection').classList.toggle('active', mode === 'Infection');
       hostUpdateSettings();
     }
 
@@ -866,44 +915,22 @@
       settings.revealInterval = parseInt(document.getElementById('rngReveal').value);
       settings.duration = parseInt(document.getElementById('rngDuration').value);
       settings.headstart = parseInt(document.getElementById('rngHeadstart').value);
-      settings.chestRate = parseInt(document.getElementById('rngChestRate').value);
       settings.infection = document.getElementById('chkInfection').checked;
       settings.walkie = document.getElementById('chkWalkie').checked;
       settings.heartbeat = document.getElementById('chkHeartbeat').checked;
       settings.showDist = document.getElementById('chkShowDist').checked;
       settings.storm = document.getElementById('chkStorm').checked;
 
-      reflectSettingsOnUI();
-      db.ref(`rooms/${roomCode}/settings`).set(settings);
-    }
-
-    function reflectSettingsOnUI() {
-      document.getElementById('rngReveal').value = settings.revealInterval;
-      document.getElementById('rngDuration').value = settings.duration;
-      document.getElementById('rngHeadstart').value = settings.headstart;
-      document.getElementById('rngChestRate').value = settings.chestRate;
-      document.getElementById('chkInfection').checked = settings.infection;
-      document.getElementById('chkWalkie').checked = settings.walkie;
-      document.getElementById('chkHeartbeat').checked = settings.heartbeat;
-      document.getElementById('chkShowDist').checked = settings.showDist;
-      document.getElementById('chkStorm').checked = settings.storm;
-
       document.getElementById('lblReveal').innerText = settings.revealInterval + 's';
       document.getElementById('lblDuration').innerText = settings.duration + ' min';
       document.getElementById('lblHeadstart').innerText = settings.headstart + 's';
-      document.getElementById('lblChestRate').innerText = settings.chestRate + ' min';
 
-      document.getElementById('modeManhunt').classList.toggle('active', settings.mode === 'Manhunt');
-      document.getElementById('modeInfection').classList.toggle('active', settings.mode === 'Infection');
-
-      document.getElementById('lblBoundary').innerText =
-        settings.boundaryType === 'Off' ? 'Not set ›' :
-        settings.boundaryType === 'Radius' ? '250m Circle ›' : `${settings.boundaryPoints.length} points ›`;
+      db.ref(`rooms/${roomCode}/settings`).set(settings);
     }
 
     function copyRoomCode() {
       navigator.clipboard?.writeText(roomCode);
-      alert(`Room Code copied: ${roomCode}`);
+      alert(`Arena Code copied: ${roomCode}`);
     }
 
     function leaveLobby() {
@@ -912,75 +939,94 @@
       showScreen('homeScreen');
     }
 
-    // --- 5. HOST BOUNDARY EDITOR ---
+    // --- 5. HOST PLAY AREA & CUSTOM CHEST PLACEMENT ---
     function hostOpenBoundary() {
-      if (!isHost) return;
       showScreen('boundaryScreen');
+      const center = getSafeCoords();
       setTimeout(() => {
         if (!boundaryMap) {
-          boundaryMap = L.map('boundaryMap', { zoomControl: false }).setView(myCoords, 16);
-          addDarkTileLayer(boundaryMap);
+          boundaryMap = L.map('boundaryMap', { zoomControl: false }).setView(center, 17);
+          addCrispDarkMap(boundaryMap);
           boundaryMap.on('click', (e) => {
-            if (settings.boundaryType === 'Custom') {
+            if (editorTool === 'Custom') {
+              settings.boundaryType = 'Custom';
               settings.boundaryPoints.push([e.latlng.lat, e.latlng.lng]);
-              drawEditorShape();
+              drawEditorItems();
+            } else if (editorTool === 'Chest') {
+              const cid = "c_" + Date.now();
+              const randomCode = Math.random().toString(36).substring(2, 7).toUpperCase();
+              chestsList[cid] = { lat: e.latlng.lat, lng: e.latlng.lng, code: randomCode, openedBy: null };
+              drawEditorItems();
             }
           });
         }
         boundaryMap.invalidateSize();
-        boundaryMap.setView(myCoords, 16);
+        boundaryMap.setView(center, 17);
+        drawEditorItems();
       }, 150);
     }
 
-    function setBoundaryMode(mode) {
-      settings.boundaryType = mode;
-      ['Off', 'Radius', 'Custom'].forEach(m => document.getElementById('tab' + m).classList.toggle('active', m === mode));
-      if (mode === 'Radius') settings.boundaryPoints = [myCoords];
-      drawEditorShape();
-    }
-
-    function addBoundaryCenter() {
-      if (!boundaryMap) return;
-      const c = boundaryMap.getCenter();
-      settings.boundaryPoints.push([c.lat, c.lng]);
-      drawEditorShape();
-    }
-
-    function clearBoundary() {
-      settings.boundaryPoints = [];
-      drawEditorShape();
-    }
-
-    function drawEditorShape() {
-      editorDots.forEach(d => boundaryMap.removeLayer(d));
-      editorDots = [];
-      if (editorPoly) boundaryMap.removeLayer(editorPoly);
-
-      if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length > 0) {
-        settings.boundaryPoints.forEach((pt, idx) => {
-          editorDots.push(L.circleMarker(pt, { radius: 6, color: idx === 0 ? '#22c55e' : '#a855f7', fillOpacity: 1 }).addTo(boundaryMap));
-        });
-        editorPoly = L.polygon(settings.boundaryPoints, { color: '#a855f7', fillOpacity: 0.15 }).addTo(boundaryMap);
-      } else if (settings.boundaryType === 'Radius') {
-        editorPoly = L.circle(myCoords, { radius: 250, color: '#a855f7', fillOpacity: 0.15 }).addTo(boundaryMap);
+    function setEditorTool(tool) {
+      editorTool = tool;
+      ['Custom', 'Chest', 'Off'].forEach(t => document.getElementById('tab' + t).classList.toggle('active', t === tool));
+      if (tool === 'Off') {
+        settings.boundaryType = 'Off';
+        settings.boundaryPoints = [];
+        drawEditorItems();
+        document.getElementById('editorHintText').innerText = "Play boundary cleared.";
+      } else if (tool === 'Chest') {
+        document.getElementById('editorHintText').innerText = "Tap anywhere on the map to hide a Mystery Chest at that exact spot.";
+      } else {
+        document.getElementById('editorHintText').innerText = "Tap corners on the map to draw your agreed play boundary.";
       }
     }
 
-    function saveBoundary() {
+    function clearEditorItems() {
+      settings.boundaryType = 'Off';
+      settings.boundaryPoints = [];
+      chestsList = {};
+      drawEditorItems();
+    }
+
+    function drawEditorItems() {
+      editorDots.forEach(d => boundaryMap.removeLayer(d)); editorDots = [];
+      editorChestDots.forEach(c => boundaryMap.removeLayer(c)); editorChestDots = [];
+      if (editorPoly) boundaryMap.removeLayer(editorPoly);
+
+      if (settings.boundaryPoints.length > 0) {
+        settings.boundaryPoints.forEach((pt, idx) => {
+          editorDots.push(L.circleMarker(pt, { radius: 6, color: idx === 0 ? '#10b981' : '#c084fc', fillOpacity: 1 }).addTo(boundaryMap));
+        });
+        editorPoly = L.polygon(settings.boundaryPoints, { color: '#a855f7', fillOpacity: 0.15 }).addTo(boundaryMap);
+      }
+
+      Object.values(chestsList).forEach(ch => {
+        const m = L.marker([ch.lat, ch.lng], {
+          icon: L.divIcon({ html: `<div style="font-size:24px;">📦</div>`, className: '', iconSize: [26,26], iconAnchor: [13,13] })
+        }).addTo(boundaryMap);
+        editorChestDots.push(m);
+      });
+    }
+
+    function saveBoundaryAndChests() {
+      const chestCount = Object.keys(chestsList).length;
+      const ptsCount = settings.boundaryPoints.length;
+      document.getElementById('lblBoundary').innerText = `${ptsCount} corners • ${chestCount} chests ›`;
+      db.ref(`rooms/${roomCode}/chests`).set(chestsList);
       hostUpdateSettings();
       showScreen('lobbyScreen');
     }
 
     // --- 6. LIVE GAMEPLAY MAP ---
     function hostStartMatch() {
-      if (!isHost) return;
       db.ref(`rooms/${roomCode}/started`).set(true);
-      db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} started the match!`);
+      db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} started the hunt!`);
       launchLiveMap();
     }
 
     function launchLiveMap() {
       showScreen('mapScreen');
+      const center = getSafeCoords();
       document.getElementById('hudMyPin').innerText = `PIN: ${myPin}`;
       document.getElementById('walkieContainer').style.display = settings.walkie ? 'flex' : 'none';
       updateGameRoleUI();
@@ -988,23 +1034,22 @@
 
       setTimeout(() => {
         if (!gameMap) {
-          gameMap = L.map('map', { zoomControl: false }).setView(myCoords, 17);
-          addDarkTileLayer(gameMap);
+          gameMap = L.map('map', { zoomControl: false }).setView(center, 18);
+          addCrispDarkMap(gameMap);
         }
         gameMap.invalidateSize();
-        gameMap.setView(myCoords, 17);
+        gameMap.setView(center, 18);
 
         if (!myMarker) {
-          myMarker = L.marker(myCoords, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(gameMap);
+          myMarker = L.marker(center, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(gameMap);
         }
 
         if (boundaryShape) gameMap.removeLayer(boundaryShape);
         if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length >= 3) {
           boundaryShape = L.polygon(settings.boundaryPoints, { color: '#a855f7', fillOpacity: 0.12 }).addTo(gameMap);
-        } else if (settings.boundaryType === 'Radius') {
-          boundaryShape = L.circle(myCoords, { radius: 250, color: '#a855f7', fillOpacity: 0.12 }).addTo(gameMap);
         }
 
+        renderChestsOnMap();
         renderGameMarkers(true);
       }, 150);
 
@@ -1022,7 +1067,7 @@
       }
       const inner = aType === 'image' ? `<img src="${aData}" />` : `<span>${aData || '🤡'}</span>`;
       const cls = role === 'HUNTER' ? 'hunter-avatar-pin' : 'runner-avatar-pin';
-      return L.divIcon({ html: `<div class="${cls}">${inner}</div>`, className: '', iconSize: [34,34], iconAnchor: [17,17] });
+      return L.divIcon({ html: `<div class="${cls}">${inner}</div>`, className: '', iconSize: [36,36], iconAnchor: [18,18] });
     }
 
     function updateGameRoleUI() {
@@ -1051,13 +1096,14 @@
         if (!allPlayers[id]) { gameMap.removeLayer(otherMarkers[id]); delete otherMarkers[id]; }
       });
 
+      const myC = getSafeCoords();
       let nearestHunterDist = Infinity;
 
       Object.entries(allPlayers).forEach(([id, p]) => {
         if (id === playerId || !p.lat || !p.lng) return;
 
         if (p.role === 'HUNTER') {
-          const d = getDist(myCoords[0], myCoords[1], p.lat, p.lng);
+          const d = getDist(myC[0], myC[1], p.lat, p.lng);
           if (d < nearestHunterDist) nearestHunterDist = d;
         }
 
@@ -1083,7 +1129,87 @@
       }
     }
 
-    // --- 7. HIDDEN BOTTOM-RIGHT SPY MODE (CODE 524524) ---
+    // --- 7. HOST-PLACED CHESTS & 15-SECOND CHEAT CODE ---
+    function renderChestsOnMap() {
+      if (!gameMap) return;
+      Object.values(chestMarkers).forEach(m => gameMap.removeLayer(m));
+      chestMarkers = {};
+
+      Object.entries(chestsList).forEach(([cid, ch]) => {
+        if (ch.openedBy) return;
+        chestMarkers[cid] = L.marker([ch.lat, ch.lng], {
+          icon: L.divIcon({ html: `<div style="font-size:26px;">📦</div>`, className: '', iconSize: [28,28], iconAnchor: [14,14] })
+        }).addTo(gameMap);
+      });
+    }
+
+    function checkChestProximity() {
+      if (!myCoords) return;
+      let closestDist = Infinity;
+
+      Object.entries(chestsList).forEach(([cid, ch]) => {
+        if (ch.openedBy) return;
+        const d = getDist(myCoords[0], myCoords[1], ch.lat, ch.lng);
+        if (d < closestDist) closestDist = d;
+
+        if (d <= 25) {
+          unlockedChestCode = ch.code;
+          db.ref(`rooms/${roomCode}/chests/${cid}/openedBy`).set(getDisplayName());
+          db.ref(`rooms/${roomCode}/feed`).set(`📦 ${getDisplayName()} found a Mystery Chest!`);
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          alert(`📦 CHEST UNLOCKED!\n\nYour Chest Cheat Code is: ${ch.code}\nEnter it in "Enter Chest Code / Tag" whenever you want to reveal all players for 15 seconds!`);
+        }
+      });
+
+      if (closestDist < Infinity) {
+        document.getElementById('chestDistanceText').innerText = `📦 Nearest chest: ${Math.round(closestDist)}m`;
+      } else if (unlockedChestCode) {
+        document.getElementById('chestDistanceText').innerText = `🔑 Chest Code ready: ${unlockedChestCode}`;
+      } else {
+        document.getElementById('chestDistanceText').innerText = "📦 No unopened chests left";
+      }
+    }
+
+    function triggerRadar15Seconds() {
+      if (radarActive) return;
+      radarActive = true;
+      const banner = document.getElementById('radarAlertBanner');
+      const sec = document.getElementById('radarCountdown');
+      banner.style.display = 'block';
+      renderGameMarkers(true);
+      let t = 15; sec.innerText = t;
+      const iv = setInterval(() => {
+        t--; sec.innerText = t;
+        if (t <= 0) { clearInterval(iv); radarActive = false; banner.style.display = 'none'; }
+      }, 1000);
+    }
+
+    function submitTagCode() {
+      const val = document.getElementById('tagCodeInput').value.trim().toUpperCase();
+      closeModal('tagModal');
+
+      // Check if it matches an unlocked Chest Code
+      const matchedChest = Object.values(chestsList).find(ch => ch.code === val);
+      if (matchedChest || (unlockedChestCode && val === unlockedChestCode)) {
+        unlockedChestCode = null;
+        return triggerRadar15Seconds();
+      }
+
+      // Check if it matches a Runner's 6-digit Arrest PIN
+      if (/^\d{6}$/.test(val)) {
+        const hit = Object.entries(allPlayers).find(([id, p]) => p.pin === val);
+        if (hit) {
+          db.ref(`rooms/${roomCode}/players/${hit[0]}/status`).set('CAUGHT');
+          db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} CAUGHT ${hit[1].name}!`);
+        } else {
+          alert("Invalid code or PIN.");
+        }
+      } else {
+        alert("Invalid chest code or PIN.");
+      }
+    }
+
+    // --- 8. SEPARATE SPY MODE (Bottom-Left Trigger + Code 524524) ---
     function openSpyCodePrompt() {
       document.getElementById('spyPassInput').value = '';
       openModal('spyPasscodeModal');
@@ -1099,13 +1225,14 @@
 
     function openDedicatedSpyScreen() {
       showScreen('spyScreen');
+      const center = getSafeCoords();
       setTimeout(() => {
         if (!spyMap) {
-          spyMap = L.map('spyMap', { zoomControl: false }).setView(myCoords, 17);
-          addDarkTileLayer(spyMap);
+          spyMap = L.map('spyMap', { zoomControl: false }).setView(center, 18);
+          addCrispDarkMap(spyMap);
         }
         spyMap.invalidateSize();
-        spyMap.setView(myCoords, 17);
+        spyMap.setView(center, 18);
         renderSpyScreenData();
       }, 150);
     }
@@ -1116,6 +1243,7 @@
         if (!allPlayers[id]) { spyMap.removeLayer(spyMarkers[id]); delete spyMarkers[id]; }
       });
 
+      const myC = getSafeCoords();
       const listBox = document.getElementById('spyRosterList');
       listBox.innerHTML = '';
 
@@ -1129,16 +1257,16 @@
           spyMarkers[id].setIcon(icon);
         }
 
-        const dist = id === playerId ? 'You' : `${Math.round(getDist(myCoords[0], myCoords[1], p.lat, p.lng))}m away`;
+        const dist = id === playerId ? 'You' : `${Math.round(getDist(myC[0], myC[1], p.lat, p.lng))}m away`;
         const row = document.createElement('div');
         row.className = 'row-between';
-        row.style.padding = '7px 4px';
+        row.style.padding = '8px 4px';
         row.style.borderBottom = '1px solid var(--border)';
         row.innerHTML = `
-          <span style="font-size:13px; font-weight:800;">${p.name} <span style="color:var(--purple);">(${p.role})</span></span>
-          <span style="font-size:12px; color:#facc15; font-family:monospace;">PIN:${p.pin} • ${dist}</span>
+          <span style="font-size:13px; font-weight:800;">${p.name} <span style="color:var(--purple-bright);">(${p.role})</span></span>
+          <span style="font-size:12px; color:var(--gold); font-family:monospace;">PIN:${p.pin} • ${dist}</span>
         `;
-        row.onclick = () => spyMap.setView([p.lat, p.lng], 18);
+        row.onclick = () => spyMap.flyTo([p.lat, p.lng], 19);
         listBox.appendChild(row);
       });
     }
@@ -1148,7 +1276,7 @@
       setTimeout(() => { if (gameMap) gameMap.invalidateSize(); }, 100);
     }
 
-    // --- 8. 3-CHANNEL WALKIE-TALKIE ---
+    // --- 9. 3-CHANNEL WALKIE-TALKIE ---
     let mediaRec = null, audioChunks = [], voiceChannel = null;
     function initWalkieTalkie() {
       const bind = (btn, chanFn) => {
@@ -1191,72 +1319,6 @@
       };
       bind(document.getElementById('pttTeamBtn'), () => myRole);
       bind(document.getElementById('pttAllBtn'), () => 'ALL');
-    }
-
-    // --- 9. MYSTERY CHESTS & TAGGING ---
-    function spawnChest() {
-      const lat = myCoords[0] + (Math.random() - 0.5) * 0.0009;
-      const lng = myCoords[1] + (Math.random() - 0.5) * 0.0009;
-      db.ref(`rooms/${roomCode}/chest`).set({ lat, lng, claimedBy: null });
-      db.ref(`rooms/${roomCode}/feed`).set(`📦 ${getDisplayName()} spawned a Mystery Chest!`);
-    }
-
-    function renderChestMarker() {
-      if (!gameMap) return;
-      if (chestMarker) gameMap.removeLayer(chestMarker);
-      if (!currentChest || currentChest.claimedBy) {
-        document.getElementById('chestDistanceText').innerText = currentChest?.claimedBy ? `📦 Opened by ${currentChest.claimedBy}` : "📦 No active chest";
-        return;
-      }
-      chestMarker = L.marker([currentChest.lat, currentChest.lng], {
-        icon: L.divIcon({ html: `<div style="font-size:26px;">📦</div>`, className: '', iconSize: [28,28], iconAnchor: [14,14] })
-      }).addTo(gameMap);
-    }
-
-    function checkChestProximity() {
-      if (!currentChest || currentChest.claimedBy) return;
-      const d = getDist(myCoords[0], myCoords[1], currentChest.lat, currentChest.lng);
-      document.getElementById('chestDistanceText').innerText = `📦 Chest: ${Math.round(d)}m away`;
-      if (d <= 25) {
-        db.ref(`rooms/${roomCode}/chest/claimedBy`).set(getDisplayName());
-        db.ref(`rooms/${roomCode}/feed`).set(`🎉 ${getDisplayName()} unlocked RADAR20!`);
-        triggerRadar20();
-      }
-    }
-
-    function triggerRadar20() {
-      if (radarActive) return;
-      radarActive = true;
-      const banner = document.getElementById('radarAlertBanner');
-      const sec = document.getElementById('radarCountdown');
-      banner.style.display = 'block';
-      renderGameMarkers(true);
-      let t = 20; sec.innerText = t;
-      const iv = setInterval(() => {
-        t--; sec.innerText = t;
-        if (t <= 0) { clearInterval(iv); radarActive = false; banner.style.display = 'none'; }
-      }, 1000);
-    }
-
-    function submitTagCode() {
-      const val = document.getElementById('tagCodeInput').value.trim().toUpperCase();
-      closeModal('tagModal');
-      if (val === 'RADAR20') return triggerRadar20();
-      if (/^\d{6}$/.test(val)) {
-        const hit = Object.entries(allPlayers).find(([id, p]) => p.pin === val);
-        if (hit) {
-          db.ref(`rooms/${roomCode}/players/${hit[0]}/status`).set('CAUGHT');
-          db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} CAUGHT ${hit[1].name}!`);
-        } else {
-          alert("No player found with that PIN.");
-        }
-      }
-    }
-
-    function leaveGame() {
-      if (roomCode) db.ref(`rooms/${roomCode}/players/${playerId}`).remove();
-      roomCode = "";
-      showScreen('homeScreen');
     }
 
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
