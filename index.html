@@ -676,16 +676,14 @@
         <span id="nearestHunterText" style="color:var(--purple-bright); font-weight:800;"></span>
       </div>
 
-      <!-- WALKIE TALKIE BAR (DYNAMIALLY ADJUSTED FOR PLAYERS / SPECTATORS) -->
+      <!-- WALKIE TALKIE BAR -->
       <div class="walkie-bar" id="walkieContainer">
         <button id="pttTeamBtn" class="ptt-btn">🎙️ Hold: Team Radio</button>
         <button id="pttAllBtn" class="ptt-btn">📢 Hold: All Radio</button>
       </div>
 
       <div class="dock-row" id="activePlayerDockRow">
-        <!-- Saved Codes Button -->
         <button class="dock-btn" id="savedCodesBtn" onclick="openSavedCodesModal()">🎒 Saved Codes (0)</button>
-        <!-- Catch Runner Button (HUNTERS ONLY; 15m range) -->
         <button class="dock-btn" id="hunterCatchPlaceBtn" style="background:linear-gradient(90deg,#9333ea,#6b21a8); border-color:#c084fc; display:none;" onclick="openCatchSelectScreen()">🎯 Catch Runner (15m)</button>
       </div>
 
@@ -808,7 +806,7 @@
     </div>
   </div>
 
-  <!-- Saved Codes Modal (Complex Teleport / Radar Jamming Codes) -->
+  <!-- Saved Codes Modal -->
   <div id="savedCodesModal" class="modal">
     <div class="modal-box">
       <h3>🎒 Saved Codes</h3>
@@ -871,7 +869,7 @@
   </div>
 
   <!-- Leaflet & Firebase -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
@@ -1043,7 +1041,6 @@
     let lastVoiceId = null;
     let lastSirenId = null;
 
-    // Secret Teleport / Panic Codes for Hunter
     let mySavedCodes = ["7391", "4826", "9154", "2847", "6038"];
     const HOST_SECRET_CODES = ['1010', '2020', '3030', '4040', '5050', '6060', '7070', '8080', '9090'];
 
@@ -1139,7 +1136,6 @@
       );
     }
 
-    // Unified GPS Pushing (Ensures all clients broadcast and sync at once)
     setInterval(() => {
       if (roomCode && myCoords) {
         pushMyPlayer();
@@ -1637,7 +1633,7 @@
         }
 
         drawActiveZoneOnGameMap(1);
-       renderVisibleChestOnMap();
+        renderVisibleChestOnMap();
         renderGameMarkers(false);
       }, 150);
 
@@ -1698,6 +1694,12 @@
     let currentEffectiveRadius = 250;
     function drawActiveZoneOnGameMap(shrinkFactor) {
       if (!gameMap) return;
+      
+      // إصلاح مشكلة عدم ظهور الماب وتحديث أبعاده تلقائياً
+      setTimeout(() => {
+        gameMap.invalidateSize();
+      }, 100);
+
       if (boundaryShape) { gameMap.removeLayer(boundaryShape); boundaryShape = null; }
 
       if (settings.boundaryType === 'Circle' && settings.circleCenter) {
@@ -2253,4 +2255,3 @@
   </script>
 </body>
 </html>
-          
