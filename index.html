@@ -34,7 +34,7 @@
     .screen { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; background: radial-gradient(circle at top, #1b1338 0%, var(--bg) 65%); }
     .screen.active { display: flex; }
 
-    .scroll-area { flex: 1; overflow-y: auto; padding: 22px 16px 100px; display: flex; flex-direction: column; gap: 16px; }
+    .scroll-area { flex: 1; overflow-y: auto; padding: 22px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
 
     /* HOME PROFILE HEADER */
     .home-top { display: flex; align-items: center; justify-content: space-between; }
@@ -83,6 +83,21 @@
     }
     .clean-input:focus { border-color: var(--purple-bright); box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2); }
 
+    /* COPYRIGHT FOOTER */
+    .site-footer {
+      margin-top: auto;
+      padding: 18px 10px 8px;
+      text-align: center;
+      border-top: 1px solid rgba(46, 37, 82, 0.6);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .site-footer strong {
+      color: var(--purple-bright);
+      font-weight: 800;
+    }
+
     /* TOP BAR */
     .top-bar {
       height: 62px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
@@ -125,7 +140,7 @@
     #map, #boundaryMap, #spyMap { height: 100%; width: 100%; background: #11131a !important; }
     .dark-google-tiles { filter: invert(92%) hue-rotate(210deg) brightness(95%) contrast(95%); }
 
-    /* IN-GAME HUD (Clean: Role | Accurate Ping | 4-Digit Room PIN) */
+    /* IN-GAME HUD */
     .game-hud {
       position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1000;
       background: rgba(10, 8, 18, 0.92); backdrop-filter: blur(12px);
@@ -169,7 +184,7 @@
     }
 
     .gps-locate-btn {
-      position: absolute; right: 14px; bottom: 155px; z-index: 1000;
+      position: absolute; right: 14px; bottom: 165px; z-index: 1000;
       width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--border);
       background: rgba(19, 16, 34, 0.95); color: #fff; font-size: 20px;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
@@ -316,6 +331,12 @@
           <span id="homeGpsStatus" style="font-size:12px; color:var(--purple-bright); font-weight:800;">Locating you...</span>
         </div>
       </div>
+
+      <!-- COPYRIGHT FOOTER -->
+      <footer class="site-footer">
+        <div>This website has been coded by <strong>Ali Khaled</strong>.</div>
+        <div>All rights reserved 2026.</div>
+      </footer>
     </div>
   </div>
 
@@ -410,6 +431,11 @@
           </div>
         </div>
       </div>
+
+      <footer class="site-footer">
+        <div>This website has been coded by <strong>Ali Khaled</strong>.</div>
+        <div>All rights reserved 2026.</div>
+      </footer>
     </div>
 
     <div class="sticky-footer">
@@ -417,7 +443,7 @@
     </div>
   </div>
 
-  <!-- ==================== 2B. GUEST WAITING LOBBY (NO RULES VISIBLE!) ==================== -->
+  <!-- ==================== 2B. GUEST WAITING LOBBY ==================== -->
   <div id="guestLobbyScreen" class="screen">
     <div class="top-bar">
       <button class="back-btn" onclick="leaveLobby()">←</button>
@@ -439,6 +465,11 @@
         <div style="font-size:12px; font-weight:800; color:var(--muted); text-align:left; margin-bottom:8px;">PLAYERS IN ARENA</div>
         <div id="guestPlayersList" style="text-align:left;"></div>
       </div>
+
+      <footer class="site-footer" style="width:100%;">
+        <div>This website has been coded by <strong>Ali Khaled</strong>.</div>
+        <div>All rights reserved 2026.</div>
+      </footer>
     </div>
   </div>
 
@@ -467,7 +498,6 @@
 
   <!-- ==================== 4. LIVE GAME MAP SCREEN ==================== -->
   <div id="mapScreen" class="screen">
-    <!-- Clean Top HUD: Role | Accurate Ping Timer | 4-Digit Room PIN -->
     <div class="game-hud">
       <span id="hudRoleTag" class="role-tag tag-runner">RUNNER</span>
       <div id="hudPingClock" style="font-size:13px; font-weight:900; color:var(--purple-bright);">Next Ping: 30s</div>
@@ -479,7 +509,6 @@
       <div id="feedPill" class="feed-pill">Hunt started!</div>
     </div>
 
-    <!-- Re-center to real GPS location button -->
     <button class="gps-locate-btn" onclick="recenterToMyGps()" title="Center on me">📍</button>
 
     <div id="map"></div>
@@ -491,7 +520,6 @@
         <span id="nearestHunterText" style="color:var(--purple-bright); font-weight:800;"></span>
       </div>
 
-      <!-- 3-Channel Walkie-Talkie -->
       <div class="walkie-bar" id="walkieContainer">
         <button id="pttTeamBtn" class="ptt-btn">🎙️ Hold: Team Radio</button>
         <button id="pttAllBtn" class="ptt-btn">📢 Hold: All Radio</button>
@@ -499,6 +527,10 @@
 
       <div class="dock-row">
         <button class="dock-btn" onclick="openModal('tagModal')">🔑 Cheat Code / Catch</button>
+      </div>
+
+      <div style="text-align:center; font-size:10px; color:var(--muted); padding-top:2px;">
+        This website has been coded by <span style="color:var(--purple-bright); font-weight:700;">Ali Khaled</span>. All rights reserved 2026.
       </div>
     </div>
 
@@ -543,7 +575,7 @@
     </div>
   </div>
 
-  <!-- Join Room Modal (4-Digit Numeric PIN) -->
+  <!-- Join Room Modal -->
   <div id="joinModal" class="modal">
     <div class="modal-box">
       <h3>Enter 4-Digit Room PIN</h3>
@@ -556,7 +588,7 @@
     </div>
   </div>
 
-  <!-- Clean Spy Passcode Modal (Code 524524) -->
+  <!-- Clean Spy Passcode Modal -->
   <div id="spyPasscodeModal" class="modal">
     <div class="modal-box" style="max-width:260px;">
       <input type="password" id="spyPassInput" inputmode="numeric" placeholder="••••••" maxlength="6" />
@@ -567,7 +599,7 @@
     </div>
   </div>
 
-  <!-- Cheat Codes (1010..9090) & Catch Runner Modal -->
+  <!-- Cheat Codes & Catch Runner Modal -->
   <div id="tagModal" class="modal">
     <div class="modal-box">
       <h3>Cheat Code or Catch Runner</h3>
@@ -650,7 +682,7 @@
     }
 
     // --- 3. STATE & REAL GPS ---
-    let roomCode = ""; // 4-digit numeric PIN (e.g. "4821")
+    let roomCode = "";
     let isHost = false;
     let myRole = "RUNNER";
     let myStatus = "ALIVE";
@@ -659,7 +691,6 @@
     let pingTimerInterval = null;
     let hideOpponentsTimeout = null;
 
-    // Power-up states
     let radarActive = false;
     let ghostActive = false;
     let superDistanceActive = false;
@@ -667,7 +698,7 @@
 
     // 9 Sequential Cheat Codes: 1010, 2020, 3030, 4040, 5050, 6060, 7070, 8080, 9090
     const ALL_CHEAT_CODES = ['1010', '2020', '3030', '4040', '5050', '6060', '7070', '8080', '9090'];
-    let usedCheatCodes = []; // Tracks codes used in current cycle
+    let usedCheatCodes = [];
 
     let settings = {
       mode: "Manhunt",
@@ -740,12 +771,11 @@
       return myName || ("Runner_" + Math.floor(100 + Math.random() * 899));
     }
 
-    // --- 4. HOST & GUEST LOBBY (4-Digit Numeric Room PIN) ---
+    // --- 4. HOST & GUEST LOBBY ---
     function openHostLobby() {
       saveLocalProfile();
       isHost = true;
       myRole = "HUNTER";
-      // Generate 4-digit numeric Room PIN (1000 - 9999)
       roomCode = Math.floor(1000 + Math.random() * 9000).toString();
       document.getElementById('lobbyCodeText').innerText = roomCode;
       connectRoom(roomCode);
@@ -785,7 +815,6 @@
         }
 
         if (document.getElementById('mapScreen').classList.contains('active')) {
-          // Only update teammates live; opponents stay hidden until Ping or Radar!
           renderGameMarkers(false);
         }
         if (document.getElementById('spyScreen').classList.contains('active')) {
@@ -1018,7 +1047,7 @@
       showScreen('lobbyScreen');
     }
 
-    // --- 6. LIVE GAMEPLAY MAP (Strict Opponent Hiding Between Pings) ---
+    // --- 6. LIVE GAMEPLAY MAP ---
     function hostStartMatch() {
       const now = Date.now();
       matchStartTime = now;
@@ -1030,7 +1059,6 @@
     function launchLiveMap() {
       showScreen('mapScreen');
       const center = getSafeCoords();
-      // Top-right shows the 4-digit Room PIN!
       document.getElementById('hudRoomPin').innerText = `ROOM: ${roomCode}`;
       document.getElementById('walkieContainer').style.display = settings.walkie ? 'flex' : 'none';
       updateGameRoleUI();
@@ -1054,11 +1082,9 @@
         }
 
         renderChestsOnMap();
-        // Start with opponents HIDDEN until the first Ping timer finishes!
         renderGameMarkers(false);
       }, 150);
 
-      // Accurate Ping Countdown synced to matchStartTime
       if (pingTimerInterval) clearInterval(pingTimerInterval);
       pingTimerInterval = setInterval(() => {
         const interval = settings.revealInterval || 30;
@@ -1072,7 +1098,6 @@
       }, 1000);
     }
 
-    // Shows opponents for 4 seconds on Ping, then completely removes them from map!
     function triggerBriefPingFlash() {
       document.getElementById('feedPill').innerText = "📡 Location Ping! Opponents visible for 4s...";
       renderGameMarkers(true);
@@ -1143,7 +1168,6 @@
         }
 
         const isTeammate = (p.role === myRole);
-        // Opponents ONLY render when allowOpponentReveal is true OR radarActive is true (and they aren't Ghosted)
         const shouldShow = isTeammate || ((allowOpponentReveal || radarActive) && !p.ghost);
 
         if (shouldShow) {
@@ -1155,7 +1179,6 @@
             otherMarkers[id].setIcon(icon);
           }
         } else if (!isTeammate && otherMarkers[id]) {
-          // Ensure opponent is NOT left lingering on map
           gameMap.removeLayer(otherMarkers[id]);
           delete otherMarkers[id];
         }
@@ -1185,7 +1208,7 @@
 
     function getNextAvailableCheatCode() {
       if (usedCheatCodes.length >= ALL_CHEAT_CODES.length) {
-        usedCheatCodes = []; // Auto-reset after finishing all 9!
+        usedCheatCodes = [];
       }
       return ALL_CHEAT_CODES.find(c => !usedCheatCodes.includes(c));
     }
@@ -1216,41 +1239,29 @@
     }
 
     function activateCheatPower(code) {
-      const banner = document.getElementById('radarAlertBanner');
-      const secEl = document.getElementById('radarCountdown');
-
       if (code === '1010') {
-        // 1010: 15s Full Live Radar
         startTimedCheat("📡 1010 LIVE RADAR", 15, () => { radarActive = true; renderGameMarkers(true); }, () => { radarActive = false; removeOpponentMarkers(); });
       } else if (code === '2020') {
-        // 2020: 20s Ghost Cloak (Invisible even during Pings!)
         startTimedCheat("👻 2020 GHOST CLOAK", 20, () => { ghostActive = true; pushMyPlayer(); }, () => { ghostActive = false; pushMyPlayer(); });
       } else if (code === '3030') {
-        // 3030: Instant Sonar Ping (4s)
         triggerBriefPingFlash();
         alert("🔊 3030 SONAR: All opponents flashed on your map!");
       } else if (code === '4040') {
-        // 4040: Loud Siren on opponents' phones
         db.ref(`rooms/${roomCode}/alarm`).set({ time: Date.now(), senderId: playerId });
         alert("🚨 4040 ALARM: Opponents' phones are ringing!");
       } else if (code === '5050') {
-        // 5050: 25s Live Radar
         startTimedCheat("🛰️ 5050 SATELLITE SCAN", 25, () => { radarActive = true; renderGameMarkers(true); }, () => { radarActive = false; removeOpponentMarkers(); });
       } else if (code === '6060') {
-        // 6060: 30s Ghost Cloak
         startTimedCheat("🫥 6060 SHADOW MODE", 30, () => { ghostActive = true; pushMyPlayer(); }, () => { ghostActive = false; pushMyPlayer(); });
       } else if (code === '7070') {
-        // 7070: Permanent Hunter Distance Tracker
         superDistanceActive = true;
         renderGameMarkers(false);
         alert("📏 7070 TRACKER: Exact distance to nearest Hunter unlocked!");
       } else if (code === '8080') {
-        // 8080: Instant Sonar + Alarm Combo
         triggerBriefPingFlash();
         db.ref(`rooms/${roomCode}/alarm`).set({ time: Date.now(), senderId: playerId });
         alert("⚡ 8080 SHOCKWAVE: Sonar + Siren activated!");
       } else if (code === '9090') {
-        // 9090: Ultimate 30s Radar + Ghost Combo
         startTimedCheat("👑 9090 GOD EYE + CLOAK", 30,
           () => { radarActive = true; ghostActive = true; pushMyPlayer(); renderGameMarkers(true); },
           () => { radarActive = false; ghostActive = false; pushMyPlayer(); removeOpponentMarkers(); }
@@ -1280,7 +1291,6 @@
       const upper = raw.toUpperCase();
       closeModal('tagModal');
 
-      // Check if it is one of the 9 Cheat Codes (1010 - 9090)
       if (ALL_CHEAT_CODES.includes(upper)) {
         if (usedCheatCodes.includes(upper)) {
           return alert("⚠️ You made it already! Finish all 9 codes first to reuse this one.");
@@ -1288,7 +1298,6 @@
         usedCheatCodes.push(upper);
         activateCheatPower(upper);
 
-        // If all 9 have now been completed, reset cycle for next round!
         if (usedCheatCodes.length === ALL_CHEAT_CODES.length) {
           usedCheatCodes = [];
           setTimeout(() => alert("🎉 All 9 cheat codes completed! The cycle has reset so you can use them again."), 600);
@@ -1296,7 +1305,6 @@
         return;
       }
 
-      // Otherwise check if it matches a Runner's Callsign to catch them
       const hit = Object.entries(allPlayers).find(([id, p]) =>
         id !== playerId && p.role === 'RUNNER' && p.name.toLowerCase() === raw.toLowerCase()
       );
@@ -1319,7 +1327,7 @@
       } catch {}
     }
 
-    // --- 8. SEPARATE SPY MODE (Bottom-Left Trigger + Code 524524) ---
+    // --- 8. SEPARATE SPY MODE ---
     function openSpyCodePrompt() {
       document.getElementById('spyPassInput').value = '';
       openModal('spyPasscodeModal');
@@ -1385,7 +1393,6 @@
       showScreen('mapScreen');
       setTimeout(() => {
         if (gameMap) gameMap.invalidateSize();
-        // Ensure opponents stay hidden on normal map when exiting Spy Mode
         removeOpponentMarkers();
       }, 100);
     }
@@ -1437,7 +1444,6 @@
 
     function openModal(id) {
       if (id === 'tagModal') {
-        // Populate quick catch buttons for nearby Runners (< 20m)
         const quickBox = document.getElementById('catchNearbyQuickBtn');
         quickBox.innerHTML = '';
         if (myRole === 'HUNTER' && myCoords) {
