@@ -50,7 +50,7 @@
     }
     .screen.active { display: flex; }
 
-    /* SIDEWAYS SHAKE + RED BLINK ANIMATION (ACCESS DENIED EFFECT) */
+    /* SIDEWAYS SHAKE + RED BLINK ANIMATION */
     @keyframes denyShake {
       0%, 100% { transform: translateX(0); }
       15% { transform: translateX(-14px); }
@@ -65,9 +65,7 @@
       50% { opacity: 0.25; }
       100% { opacity: 0; }
     }
-    .shake-denied {
-      animation: denyShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
-    }
+    .shake-denied { animation: denyShake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
     #redBlinkOverlay {
       position: fixed; inset: 0; z-index: 4000;
       background: rgba(220, 38, 38, 0.45);
@@ -320,7 +318,7 @@
       background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
-    /* FULL RED CAUGHT OVERLAY SCREEN (FOR RUNNER) */
+    /* FULL RED CAUGHT SCREEN (FOR RUNNER) */
     #caughtRedScreen {
       position: fixed; inset: 0; z-index: 3200;
       background: radial-gradient(circle at center, #b91c1c 0%, #450a0a 75%, #1a0303 100%);
@@ -349,19 +347,10 @@
 
     /* SMALL INVISIBLE SPY MODE TRIGGER IN BOTTOM-LEFT CORNER */
     #bottomLeftSpyTrigger {
-      position: fixed;
-      bottom: 2px;
-      left: 2px;
-      width: 32px;
-      height: 32px;
-      background: transparent;
-      border: none;
-      opacity: 0;
-      z-index: 2900;
-      cursor: pointer;
+      position: fixed; bottom: 2px; left: 2px; width: 32px; height: 32px;
+      background: transparent; border: none; opacity: 0; z-index: 2900; cursor: pointer;
     }
 
-    /* DEDICATED SPY MODE & CATCH SELECT MAP SCREENS */
     #spyScreen { z-index: 2800; }
     #catchSelectScreen { z-index: 2700; }
 
@@ -377,7 +366,6 @@
       border-radius: 18px; padding: 12px; max-height: 190px; overflow-y: auto;
     }
 
-    /* BOUNDARY & CIRCLE ZONE EDITOR */
     #boundaryScreen { z-index: 200; }
     .boundary-sheet {
       position: absolute; bottom: 0; left: 0; right: 0; z-index: 1000;
@@ -420,7 +408,7 @@
 </head>
 <body>
 
-  <!-- RED BLINK FLASH OVERLAY FOR ACCESS DENIED / MISSED CATCH -->
+  <!-- RED BLINK FLASH OVERLAY -->
   <div id="redBlinkOverlay"></div>
 
   <!-- ==================== 1. HOME SCREEN ==================== -->
@@ -688,16 +676,23 @@
         <span id="nearestHunterText" style="color:var(--purple-bright); font-weight:800;"></span>
       </div>
 
+      <!-- WALKIE TALKIE BAR (DYNAMIALLY ADJUSTED FOR PLAYERS / SPECTATORS) -->
       <div class="walkie-bar" id="walkieContainer">
         <button id="pttTeamBtn" class="ptt-btn">🎙️ Hold: Team Radio</button>
         <button id="pttAllBtn" class="ptt-btn">📢 Hold: All Radio</button>
       </div>
 
       <div class="dock-row" id="activePlayerDockRow">
-        <!-- Saved Codes Button (Includes Chest Codes + Host Secret Codes) -->
+        <!-- Saved Codes Button -->
         <button class="dock-btn" id="savedCodesBtn" onclick="openSavedCodesModal()">🎒 Saved Codes (0)</button>
-        <!-- Catch Runner Button (Visible ONLY to HUNTERS; 15m range) -->
+        <!-- Catch Runner Button (HUNTERS ONLY; 15m range) -->
         <button class="dock-btn" id="hunterCatchPlaceBtn" style="background:linear-gradient(90deg,#9333ea,#6b21a8); border-color:#c084fc; display:none;" onclick="openCatchSelectScreen()">🎯 Catch Runner (15m)</button>
+      </div>
+
+      <!-- SPECTATOR QUICK JOIN ACTION BAR -->
+      <div class="dock-row" id="spectatorJoinDock" style="display:none;">
+        <button class="dock-btn" style="background:#7e22ce; color:#fff;" onclick="spectatorJoinAsRole('HUNTER')">👹 Join as Hunter</button>
+        <button class="dock-btn" style="background:#059669; color:#fff;" onclick="spectatorJoinAsRole('RUNNER')">🏃 Ask to Join (Runner)</button>
       </div>
 
       <div style="text-align:center; font-size:10px; color:var(--muted); padding-top:2px;">
@@ -709,7 +704,7 @@
     <button id="bottomLeftSpyTrigger" onclick="openSpyCodePrompt()" aria-label="Hidden"></button>
   </div>
 
-  <!-- ==================== 5A. RED CAUGHT SCREEN (FOR CAUGHT RUNNER) ==================== -->
+  <!-- ==================== 5A. RED CAUGHT SCREEN (FOR RUNNER) ==================== -->
   <div id="caughtRedScreen">
     <div style="font-size:64px; margin-bottom:12px;">🚨</div>
     <div style="font-size:32px; font-weight:900; color:#fff; letter-spacing:1px; text-shadow:0 4px 20px rgba(0,0,0,0.6);">
@@ -764,7 +759,7 @@
     <button onclick="leaveLobby()" class="btn-main" style="max-width:260px;">Back to Home</button>
   </div>
 
-  <!-- ==================== 7. SELECT RUNNER'S PLACE TO CATCH SCREEN (15m HUNTER + 5m TAP) ==================== -->
+  <!-- ==================== 7. SELECT RUNNER'S PLACE TO CATCH SCREEN ==================== -->
   <div id="catchSelectScreen" class="screen">
     <div class="spy-top-bar">
       <div style="display:flex; align-items:center; gap:8px;">
@@ -801,13 +796,10 @@
   </div>
 
   <!-- ==================== MODALS ==================== -->
-  <!-- App Install Guide Modal -->
   <div id="iosInstallModal" class="modal">
     <div class="modal-box">
       <h3>Install Run For Ur Life</h3>
-      <p style="font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5;">
-        Install this web app on your phone's Home Screen:
-      </p>
+      <p style="font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5;">Install this web app on your phone's Home Screen:</p>
       <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px; margin:12px 0; text-align:left; font-size:13px; line-height:1.7;">
         <div><b>• iPhone (Safari):</b> Tap <b>Share (⬆️)</b> → <b>"Add to Home Screen"</b>.</div>
         <div><b>• Android (Chrome):</b> Tap <b>Menu (⋮)</b> → <b>"Install app"</b>.</div>
@@ -816,16 +808,15 @@
     </div>
   </div>
 
-  <!-- Saved Codes Modal (Chest Codes + Host Secret Codes) -->
+  <!-- Saved Codes Modal (Complex Teleport / Radar Jamming Codes) -->
   <div id="savedCodesModal" class="modal">
     <div class="modal-box">
       <h3>🎒 Saved Codes</h3>
       <p style="font-size:12px; color:var(--muted); margin:6px 0 10px;">
-        Activate a single-use Chest Code below to reveal enemies for 15s & blast a loud siren!
+        Activate secret codes to teleport your radar signal right next to the Runners and panic them!
       </p>
       <div id="savedCodesListContainer" style="max-height:190px; overflow-y:auto; margin-bottom:10px;"></div>
 
-      <!-- Host Secret Code Entry inside Saved Codes -->
       <div id="hostSecretCodeBox" style="display:none; border-top:1px solid var(--border); padding-top:10px; margin-top:6px;">
         <div style="font-size:11px; color:var(--purple-bright); font-weight:800; margin-bottom:4px;">HOST SPECIAL CODE</div>
         <div style="display:flex; gap:6px;">
@@ -838,7 +829,6 @@
     </div>
   </div>
 
-  <!-- Avatar Picker Modal -->
   <div id="avatarModal" class="modal">
     <div class="modal-box">
       <h3>Choose Your Avatar</h3>
@@ -858,7 +848,6 @@
     </div>
   </div>
 
-  <!-- Join Room Modal -->
   <div id="joinModal" class="modal">
     <div class="modal-box">
       <h3>Enter 4-Digit Room PIN</h3>
@@ -871,7 +860,6 @@
     </div>
   </div>
 
-  <!-- Clean Spy Passcode Modal -->
   <div id="spyPasscodeModal" class="modal">
     <div class="modal-box" style="max-width:260px;">
       <input type="password" id="spyPassInput" inputmode="numeric" placeholder="••••••" maxlength="6" />
@@ -883,7 +871,7 @@
   </div>
 
   <!-- Leaflet & Firebase -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
@@ -933,9 +921,7 @@
     let wakeLock = null;
     async function enableBackgroundKeepAlive() {
       try {
-        if ('wakeLock' in navigator) {
-          wakeLock = await navigator.wakeLock.request('screen');
-        }
+        if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
       } catch {}
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -955,13 +941,11 @@
       }
     });
 
-    // --- SIDEWAYS SHAKE + RED BLINK DENIED EFFECT ---
     function triggerDeniedShakeAndRedBlink(screenId, statusMessage) {
       if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
-
       const overlay = document.getElementById('redBlinkOverlay');
       overlay.classList.remove('flash');
-      void overlay.offsetWidth; // trigger reflow
+      void overlay.offsetWidth;
       overlay.classList.add('flash');
 
       const targetScreen = document.getElementById(screenId);
@@ -1042,7 +1026,7 @@
       reader.readAsDataURL(file);
     }
 
-    // --- 3. STATE & PURE REAL GPS ---
+    // --- 3. STATE & UNIFIED GPS SYNC ---
     let roomCode = "";
     let isHost = false;
     let myRole = "RUNNER";
@@ -1059,7 +1043,8 @@
     let lastVoiceId = null;
     let lastSirenId = null;
 
-    let mySavedCodes = [];
+    // Secret Teleport / Panic Codes for Hunter
+    let mySavedCodes = ["7391", "4826", "9154", "2847", "6038"];
     const HOST_SECRET_CODES = ['1010', '2020', '3030', '4040', '5050', '6060', '7070', '8080', '9090'];
 
     let runnerCheckpoints = [];
@@ -1154,11 +1139,12 @@
       );
     }
 
+    // Unified GPS Pushing (Ensures all clients broadcast and sync at once)
     setInterval(() => {
       if (roomCode && myCoords) {
         pushMyPlayer();
       }
-    }, 4000);
+    }, 3000);
 
     function recenterToMyGps() {
       if (!myCoords) return;
@@ -1199,7 +1185,7 @@
       myStatus = "ALIVE";
       roomCode = code;
       document.getElementById('guestRoomCodeText').innerText = roomCode;
-      connectRoom(roomCode);
+      connectRoom(code);
       showScreen('guestLobbyScreen');
     }
 
@@ -1266,7 +1252,7 @@
 
       ref.child('siren').on('value', (snap) => {
         const s = snap.val();
-        if (!s || s.id === lastSirenId || s.senderId === playerId) return;
+        if (!s || s.id === lastSirenId) return;
         lastSirenId = s.id;
         playLoudSirenSound();
       });
@@ -1275,8 +1261,14 @@
         const v = snap.val();
         if (!v || v.id === lastVoiceId || v.senderId === playerId) return;
         lastVoiceId = v.id;
-        if (v.channel === 'ALL' || v.channel === myRole) {
-          document.getElementById('feedPill').innerText = `📻 [${v.channel}] ${v.senderName} speaking...`;
+        
+        let canHear = false;
+        if (v.channel === 'ALL') canHear = true;
+        else if (myRole === 'SPECTATOR') canHear = true;
+        else if (v.channel === myRole) canHear = true;
+
+        if (canHear) {
+          document.getElementById('feedPill').innerText = `📻 [${v.channel}] ${v.senderName}: Audio received`;
           new Audio(v.audioData).play().catch(() => {});
         }
       });
@@ -1305,7 +1297,7 @@
         const avatarHtml = p.avatarType === 'image'
           ? `<img src="${p.avatarData}" style="width:100%;height:100%;object-fit:cover;">`
           : `<span>${p.avatarData || '🤡'}</span>`;
-        const color = p.role === 'HUNTER' ? 'var(--purple-bright)' : 'var(--green)';
+        const color = p.role === 'HUNTER' ? 'var(--purple-bright)' : p.role === 'SPECTATOR' ? '#3b82f6' : 'var(--green)';
         const gpsBadge = (p.lat && p.lng) ? '🛰️' : '⏳';
 
         const div = document.createElement('div');
@@ -1331,7 +1323,7 @@
 
     function hostTogglePlayerRole(targetId, currentRole) {
       if (!isHost) return;
-      const nextRole = currentRole === 'HUNTER' ? 'RUNNER' : 'HUNTER';
+      const nextRole = currentRole === 'HUNTER' ? 'RUNNER' : currentRole === 'RUNNER' ? 'SPECTATOR' : 'HUNTER';
       if (targetId === playerId) myRole = nextRole;
       db.ref(`rooms/${roomCode}/players/${targetId}/role`).set(nextRole);
     }
@@ -1339,12 +1331,12 @@
     function renderGuestRoster() {
       const roleEl = document.getElementById('guestAssignedRoleText');
       roleEl.innerText = myRole;
-      roleEl.style.color = myRole === 'HUNTER' ? 'var(--purple-bright)' : 'var(--green)';
+      roleEl.style.color = myRole === 'HUNTER' ? 'var(--purple-bright)' : myRole === 'SPECTATOR' ? '#3b82f6' : 'var(--green)';
 
       const box = document.getElementById('guestPlayersList');
       box.innerHTML = '';
       Object.entries(allPlayers).forEach(([id, p]) => {
-        const color = p.role === 'HUNTER' ? 'var(--purple-bright)' : 'var(--green)';
+        const color = p.role === 'HUNTER' ? 'var(--purple-bright)' : p.role === 'SPECTATOR' ? '#3b82f6' : 'var(--green)';
         const row = document.createElement('div');
         row.className = 'row-between';
         row.style.padding = '8px 0';
@@ -1397,9 +1389,7 @@
     // --- 5. HOST CIRCLE & PLAY ZONE EDITOR ---
     function hostOpenBoundary() {
       showScreen('boundaryScreen');
-      if (myCoords && !settings.circleCenter) {
-        settings.circleCenter = [...myCoords];
-      }
+      if (myCoords && !settings.circleCenter) settings.circleCenter = [...myCoords];
       setTimeout(() => {
         if (!boundaryMap) {
           boundaryMap = L.map('boundaryMap', { zoomControl: false });
@@ -1526,18 +1516,13 @@
         for (let attempt = 0; attempt < 50; attempt++) {
           const lat = minLat + Math.random() * (maxLat - minLat);
           const lng = minLng + Math.random() * (maxLng - minLng);
-          if (isPointInPolygon([lat, lng], pts)) {
-            return { lat, lng };
-          }
+          if (isPointInPolygon([lat, lng], pts)) return { lat, lng };
         }
       }
       if (!myCoords) return null;
       const angle = Math.random() * Math.PI * 2;
       const distDeg = (minMetersFallback + Math.random() * (maxMetersFallback - minMetersFallback)) / 111320;
-      return {
-        lat: myCoords[0] + Math.cos(angle) * distDeg,
-        lng: myCoords[1] + Math.sin(angle) * distDeg
-      };
+      return { lat: myCoords[0] + Math.cos(angle) * distDeg, lng: myCoords[1] + Math.sin(angle) * distDeg };
     }
 
     function generateRandomChestInZone() {
@@ -1560,10 +1545,7 @@
 
     function renderCurrentCheckpointOnMap() {
       if (!gameMap) return;
-      if (checkpointMarker) {
-        gameMap.removeLayer(checkpointMarker);
-        checkpointMarker = null;
-      }
+      if (checkpointMarker) { gameMap.removeLayer(checkpointMarker); checkpointMarker = null; }
       if (myRole !== 'RUNNER' || myStatus !== 'ALIVE' || runnerCheckpoints.length < 2) {
         document.getElementById('checkpointStatusText').innerText = "";
         return;
@@ -1649,15 +1631,13 @@
           if (!myMarker) {
             myMarker = L.marker(myCoords, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(gameMap);
           }
-          if (myRole === 'RUNNER' && myStatus === 'ALIVE') {
-            initRunnerTwoCheckpoints();
-          }
+          if (myRole === 'RUNNER' && myStatus === 'ALIVE') initRunnerTwoCheckpoints();
         } else if (settings.circleCenter) {
           gameMap.setView(settings.circleCenter, 17);
         }
 
         drawActiveZoneOnGameMap(1);
-        renderVisibleChestOnMap();
+       renderVisibleChestOnMap();
         renderGameMarkers(false);
       }, 150);
 
@@ -1800,22 +1780,34 @@
       if (myRole === 'SPECTATOR') {
         tag.innerText = 'SPECTATOR';
         tag.className = 'role-tag tag-spectator';
+        document.getElementById('walkieContainer').style.display = 'flex';
+        document.getElementById('activePlayerDockRow').style.display = 'none';
+        document.getElementById('spectatorJoinDock').style.display = 'flex';
       } else {
         tag.innerText = myStatus === 'CAUGHT' ? 'CAUGHT' : myRole;
         tag.className = 'role-tag ' + (myStatus === 'CAUGHT' ? 'tag-caught' : myRole === 'HUNTER' ? 'tag-hunter' : 'tag-runner');
+        document.getElementById('walkieContainer').style.display = settings.walkie ? 'flex' : 'none';
+        document.getElementById('activePlayerDockRow').style.display = 'flex';
+        document.getElementById('spectatorJoinDock').style.display = 'none';
       }
 
       document.getElementById('pttTeamBtn').innerText = `🎙️ Hold: ${myRole}S`;
-
-      // Only alive HUNTERS see "Catch Runner (15m)".
       document.getElementById('hunterCatchPlaceBtn').style.display = (myRole === 'HUNTER' && myStatus === 'ALIVE') ? 'block' : 'none';
-      document.getElementById('activePlayerDockRow').style.display = (myRole === 'SPECTATOR') ? 'none' : 'flex';
+    }
+
+    function spectatorJoinAsRole(targetRole) {
+      myRole = targetRole;
+      myStatus = 'ALIVE';
+      pushMyPlayer();
+      updateGameRoleUI();
+      if (myRole === 'RUNNER' && runnerCheckpoints.length === 0) initRunnerTwoCheckpoints();
+      renderGameMarkers(false);
+      document.getElementById('feedPill').innerText = `🎮 You joined as a ${targetRole}!`;
     }
 
     function renderGameMarkers(allowOpponentReveal = false) {
       if (!gameMap) return;
 
-      // Trigger Full Red Caught Screen if this Runner was just caught!
       if (allPlayers[playerId]?.status === 'CAUGHT' && myStatus !== 'CAUGHT') {
         myStatus = 'CAUGHT';
         if (checkpointMarker) { gameMap.removeLayer(checkpointMarker); checkpointMarker = null; }
@@ -1833,7 +1825,7 @@
       let nearestHunterDist = Infinity;
 
       Object.entries(allPlayers).forEach(([id, p]) => {
-        if (id === playerId || !p.lat || !p.lng || p.role === 'SPECTATOR') return;
+        if (id === playerId || !p.lat || !p.lng) return;
 
         if (myCoords && p.role === 'HUNTER') {
           const d = getDist(myCoords[0], myCoords[1], p.lat, p.lng);
@@ -1864,7 +1856,6 @@
       }
     }
 
-    // Choice buttons on the Red "YOU HAVE BEEN CAUGHT" Screen
     function chooseAfterCaught(choice) {
       document.getElementById('caughtRedScreen').classList.remove('active');
       if (choice === 'HUNTER') {
@@ -1886,13 +1877,12 @@
       }
     }
 
-    // Continue Game button on the Green Hunter Catch Screen
     function continueHunterGame() {
       document.getElementById('hunterGotGreenScreen').classList.remove('active');
       closeCatchSelectScreen();
     }
 
-    // --- 8. SELECT RUNNER'S PLACE TO CATCH (HUNTER <= 15m FROM RUNNER + TAP <= 5m) ---
+    // --- 8. SELECT RUNNER'S PLACE TO CATCH ---
     function openCatchSelectScreen() {
       if (myRole !== 'HUNTER' || myStatus !== 'ALIVE') return;
       if (isHeadstartPhase) {
@@ -1918,7 +1908,6 @@
         catchSelectMap.invalidateSize();
         catchSelectMap.setView(myCoords, 19);
 
-        // Draw ONLY Hunter's marker, 15m catch range ring, & play zone
         if (catchSelfMarker) catchSelectMap.removeLayer(catchSelfMarker);
         catchSelfMarker = L.marker(myCoords, {
           icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData)
@@ -1984,10 +1973,8 @@
         document.getElementById('hunterGotTitle').innerText = `YOU CAUGHT ${caughtNames.join(' & ').toUpperCase()}!`;
         document.getElementById('hunterGotGreenScreen').classList.add('active');
       } else if (tooFarWarning) {
-        // Sideways shake + red blink instead of popup!
         triggerDeniedShakeAndRedBlink('catchSelectScreen', "❌ Too far! Get within 15m of the Runner.");
       } else {
-        // Sideways shake + red blink instead of popup!
         triggerDeniedShakeAndRedBlink('catchSelectScreen', "❌ Missed! No Runner within 5m of your tap.");
       }
     }
@@ -1997,13 +1984,10 @@
       setTimeout(() => { if (gameMap) gameMap.invalidateSize(); }, 100);
     }
 
-    // --- 9. VISIBLE MYSTERY CHESTS + SAVED CODES (CHEST CODES + HOST SECRET CODES) ---
+    // --- 9. MYSTERY CHESTS & SAVED CODES ---
     function renderVisibleChestOnMap() {
       if (!gameMap) return;
-      if (chestMarker) {
-        gameMap.removeLayer(chestMarker);
-        chestMarker = null;
-      }
+      if (chestMarker) { gameMap.removeLayer(chestMarker); chestMarker = null; }
 
       if (activeChest && !activeChest.openedBy) {
         chestMarker = L.marker([activeChest.lat, activeChest.lng], {
@@ -2013,7 +1997,7 @@
             iconSize: [32, 32],
             iconAnchor: [16, 16]
           })
-        }).addTo(gameMap).bindPopup("<b>Mystery Chest</b><br>Walk within 20m to unlock a 4-digit code!");
+        }).addTo(gameMap).bindPopup("<b>Mystery Chest</b><br>Walk within 20m to unlock a code!");
       }
     }
 
@@ -2022,12 +2006,12 @@
 
       const d = getDist(myCoords[0], myCoords[1], activeChest.lat, activeChest.lng);
       if (d <= 20) {
-        const random4Digit = Math.floor(1000 + Math.random() * 9000).toString();
-        mySavedCodes.push(random4Digit);
+        const randomCode = Math.floor(1000 + Math.random() * 9000).toString();
+        mySavedCodes.push(randomCode);
         updateSavedCodesBadge();
 
         db.ref(`rooms/${roomCode}/chest/openedBy`).set(getDisplayName());
-        db.ref(`rooms/${roomCode}/feed`).set(`📦 ${getDisplayName()} unlocked Chest Code ${random4Digit}!`);
+        db.ref(`rooms/${roomCode}/feed`).set(`📦 ${getDisplayName()} unlocked Chest Code ${randomCode}!`);
         if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
       }
     }
@@ -2039,11 +2023,10 @@
     function openSavedCodesModal() {
       const box = document.getElementById('savedCodesListContainer');
       box.innerHTML = '';
-
       document.getElementById('hostSecretCodeBox').style.display = isHost ? 'block' : 'none';
 
       if (mySavedCodes.length === 0) {
-        box.innerHTML = `<div style="padding:14px; color:var(--muted); font-size:13px;">No saved chest codes yet. Walk up to a 📦 Chest on the map to win one!</div>`;
+        box.innerHTML = `<div style="padding:14px; color:var(--muted); font-size:13px;">No saved codes. Walk up to a 📦 Chest or use host secrets!</div>`;
       } else {
         mySavedCodes.forEach((code, idx) => {
           const card = document.createElement('div');
@@ -2051,7 +2034,7 @@
           card.innerHTML = `
             <div style="text-align:left;">
               <div style="font-family:monospace; font-size:20px; font-weight:900; color:var(--gold); letter-spacing:2px;">${code}</div>
-              <div style="font-size:11px; color:var(--muted);">Single-use Radar + Siren</div>
+              <div style="font-size:11px; color:var(--muted);">Teleport / Radar Jamming Code</div>
             </div>
             <button onclick="activateSavedCode(${idx})" style="background:var(--purple); color:#fff; border:none; border-radius:10px; padding:9px 14px; font-size:12px; font-weight:900; cursor:pointer;">
               Activate
@@ -2072,13 +2055,12 @@
       closeModal('savedCodesModal');
 
       activateTimedRadar(15);
-
       db.ref(`rooms/${roomCode}/siren`).set({
         id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         senderId: playerId,
         code: code
       });
-      db.ref(`rooms/${roomCode}/feed`).set(`⚡ ${getDisplayName()} activated Saved Code ${code}!`);
+      db.ref(`rooms/${roomCode}/feed`).set(`⚡ ${getDisplayName()} activated Code ${code}!`);
     }
 
     function activateHostSpecialCode() {
@@ -2093,7 +2075,6 @@
 
       const level = parseInt(code[0], 10);
       activateTimedRadar(10 + level * 5);
-
       db.ref(`rooms/${roomCode}/siren`).set({
         id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         senderId: playerId,
@@ -2145,7 +2126,7 @@
       } catch {}
     }
 
-    // --- 10. SEPARATE SPY MODE ---
+    // --- 10. SPY MODE ---
     function openSpyCodePrompt() {
       document.getElementById('spyPassInput').value = '';
       openModal('spyPasscodeModal');
@@ -2154,9 +2135,7 @@
     function checkSpyPasscode() {
       const code = document.getElementById('spyPassInput').value.trim();
       closeModal('spyPasscodeModal');
-      if (code === '524524') {
-        openDedicatedSpyScreen();
-      }
+      if (code === '524524') openDedicatedSpyScreen();
     }
 
     function openDedicatedSpyScreen() {
@@ -2213,7 +2192,7 @@
       }, 100);
     }
 
-    // --- 11. 3-CHANNEL WALKIE-TALKIE (INCLUDING HUNTER WIN SCREEN WALKIE) ---
+    // --- 11. WALKIE-TALKIE ---
     let mediaRec = null, audioChunks = [], voiceChannel = null, walkieBound = false;
     function initWalkieTalkie() {
       if (walkieBound) return;
@@ -2261,7 +2240,6 @@
 
       bind(document.getElementById('pttTeamBtn'), () => myRole);
       bind(document.getElementById('pttAllBtn'), () => 'ALL');
-      // Hunter Catch Success Screen Walkie-Talkie button (broadcasts to ALL players)
       bind(document.getElementById('hunterWinWalkieBtn'), () => 'ALL');
     }
 
@@ -2275,3 +2253,4 @@
   </script>
 </body>
 </html>
+          
