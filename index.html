@@ -22,7 +22,6 @@
       --muted: #a59ec9;
       --purple: #a855f7;
       --purple-bright: #c084fc;
-      --purple-deep: #581c87;
       --green: #10b981;
       --pink: #ec4899;
       --gold: #facc15;
@@ -56,10 +55,9 @@
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
-    /* PURPLE-STYLED HOME ACTION CARDS */
     .action-card {
       border-radius: 22px; padding: 20px; display: flex; align-items: center; justify-content: space-between;
-      cursor: pointer; transition: transform 0.12s, box-shadow 0.15s; border: 1px solid var(--border);
+      cursor: pointer; transition: transform 0.12s; border: 1px solid var(--border);
     }
     .action-card:active { transform: scale(0.98); }
     .card-host {
@@ -99,7 +97,6 @@
     .val-badge { background: var(--surface-2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 8px; font-size: 13px; font-weight: 800; color: var(--purple-bright); }
     input[type="range"] { width: 100%; accent-color: var(--purple); height: 6px; }
 
-    /* TOGGLE */
     .switch { position: relative; display: inline-block; width: 46px; height: 26px; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; cursor: pointer; inset: 0; background: #2c244d; transition: .2s; border-radius: 34px; }
@@ -124,18 +121,18 @@
       box-shadow: 0 6px 20px rgba(147, 51, 234, 0.4);
     }
 
-    /* MAP STYLING (Google Maps Streets/Hybrid - High Detail, Zero "Data Not Available") */
+    /* MAP STYLING */
     #map, #boundaryMap, #spyMap { height: 100%; width: 100%; background: #11131a !important; }
     .dark-google-tiles { filter: invert(92%) hue-rotate(210deg) brightness(95%) contrast(95%); }
 
-    /* IN-GAME HUD */
+    /* IN-GAME HUD (Clean: Role | Accurate Ping | 4-Digit Room PIN) */
     .game-hud {
       position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1000;
       background: rgba(10, 8, 18, 0.92); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px;
+      border: 1px solid var(--border); border-radius: 16px; padding: 11px 16px;
       display: flex; align-items: center; justify-content: space-between;
     }
-    .role-tag { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 900; }
+    .role-tag { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; }
     .tag-hunter { background: var(--purple); color: #fff; box-shadow: 0 0 14px rgba(168,85,247,0.7); }
     .tag-runner { background: var(--green); color: #052e16; }
     .tag-caught { background: #475569; color: #fff; text-decoration: line-through; }
@@ -171,7 +168,6 @@
       padding: 6px 14px; border-radius: 999px; font-size: 12px; align-self: center;
     }
 
-    /* FLOATING GPS RE-CENTER BUTTON */
     .gps-locate-btn {
       position: absolute; right: 14px; bottom: 155px; z-index: 1000;
       width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--border);
@@ -180,7 +176,7 @@
       box-shadow: 0 6px 18px rgba(0,0,0,0.5);
     }
 
-    /* BOTTOM DOCK (No Exit Button!) */
+    /* BOTTOM DOCK */
     .game-dock {
       position: absolute; bottom: 14px; left: 12px; right: 12px; z-index: 1000;
       background: rgba(10, 8, 18, 0.95); backdrop-filter: blur(12px);
@@ -202,7 +198,7 @@
       background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
-    /* INVISIBLE SPY MODE TRIGGER IN BOTTOM-LEFT CORNER (Where you tapped in video!) */
+    /* INVISIBLE SPY MODE TRIGGER IN BOTTOM-LEFT CORNER */
     #bottomLeftSpyTrigger {
       position: fixed;
       bottom: 0;
@@ -306,7 +302,7 @@
         <div style="display:flex; align-items:center; gap:14px;">
           <div class="card-icon">↪</div>
           <div>
-            <div style="font-size:17px; font-weight:800;">Enter Code</div>
+            <div style="font-size:17px; font-weight:800;">Enter 4-Digit PIN</div>
             <div style="font-size:13px; color:var(--muted);">Join a friend's live hunt</div>
           </div>
         </div>
@@ -323,19 +319,19 @@
     </div>
   </div>
 
-  <!-- ==================== 2A. HOST LOBBY (Full Rules & Role Assignment) ==================== -->
+  <!-- ==================== 2A. HOST LOBBY ==================== -->
   <div id="lobbyScreen" class="screen">
     <div class="top-bar">
       <button class="back-btn" onclick="leaveLobby()">←</button>
       <div style="text-align:center;">
-        <div style="font-weight:900; font-size:16px;">Arena <span id="lobbyCodeText" style="color:var(--purple-bright);">#----</span></div>
+        <div style="font-weight:900; font-size:16px;">Room PIN: <span id="lobbyCodeText" style="color:var(--gold);">----</span></div>
         <div style="font-size:11px; color:var(--muted);">Tap a player to switch Hunter / Runner</div>
       </div>
       <button onclick="copyRoomCode()" style="background:var(--surface-2); border:1px solid var(--border); color:#fff; padding:7px 11px; border-radius:10px; font-size:12px; font-weight:800;">Copy</button>
     </div>
 
     <div class="scroll-area" style="padding-bottom:105px;">
-      <!-- Players Roster (Host assigns roles here) -->
+      <!-- Players Roster -->
       <div class="row-between">
         <span class="sec-title">Players (Tap Role to Assign)</span>
         <span id="lobbyCountText" style="font-size:12px; color:var(--muted); font-weight:700;">1 / 50</span>
@@ -375,14 +371,6 @@
             <span class="val-badge" id="lblReveal">30s</span>
           </div>
           <input type="range" id="rngReveal" min="10" max="120" step="10" value="30" oninput="hostUpdateSettings()" />
-        </div>
-
-        <div class="setting-item">
-          <div class="row-between">
-            <span style="font-weight:700; font-size:14px;">⏱️ Match Duration</span>
-            <span class="val-badge" id="lblDuration">15 min</span>
-          </div>
-          <input type="range" id="rngDuration" min="5" max="60" step="5" value="15" oninput="hostUpdateSettings()" />
         </div>
 
         <div class="setting-item">
@@ -433,7 +421,7 @@
   <div id="guestLobbyScreen" class="screen">
     <div class="top-bar">
       <button class="back-btn" onclick="leaveLobby()">←</button>
-      <div style="font-weight:900; font-size:16px;">Room <span id="guestRoomCodeText" style="color:var(--purple-bright);">#----</span></div>
+      <div style="font-weight:900; font-size:16px;">Room PIN: <span id="guestRoomCodeText" style="color:var(--gold);">----</span></div>
       <div style="width:40px;"></div>
     </div>
 
@@ -479,17 +467,15 @@
 
   <!-- ==================== 4. LIVE GAME MAP SCREEN ==================== -->
   <div id="mapScreen" class="screen">
+    <!-- Clean Top HUD: Role | Accurate Ping Timer | 4-Digit Room PIN -->
     <div class="game-hud">
-      <div style="display:flex; align-items:center; gap:8px;">
-        <span id="hudRoleTag" class="role-tag tag-runner">RUNNER</span>
-        <span id="hudMatchClock" style="font-size:13px; font-weight:800;">15:00</span>
-      </div>
-      <div id="hudPingClock" style="font-size:12px; font-weight:800; color:var(--purple-bright);">Ping: 30s</div>
-      <div style="font-family:monospace; font-size:14px; font-weight:900; color:var(--gold);" id="hudMyPin">PIN: ------</div>
+      <span id="hudRoleTag" class="role-tag tag-runner">RUNNER</span>
+      <div id="hudPingClock" style="font-size:13px; font-weight:900; color:var(--purple-bright);">Next Ping: 30s</div>
+      <div style="font-family:monospace; font-size:14px; font-weight:900; color:var(--gold);" id="hudRoomPin">ROOM: ----</div>
     </div>
 
     <div class="banner-stack">
-      <div id="radarAlertBanner" class="radar-alert">📡 CHEST RADAR ACTIVE: <span id="radarCountdown">15</span>s LEFT!</div>
+      <div id="radarAlertBanner" class="radar-alert">📡 CHEAT ACTIVE: <span id="radarCountdown">15</span>s LEFT!</div>
       <div id="feedPill" class="feed-pill">Hunt started!</div>
     </div>
 
@@ -498,7 +484,7 @@
 
     <div id="map"></div>
 
-    <!-- Bottom Dock (NO Exit button!) -->
+    <!-- Bottom Dock -->
     <div class="game-dock">
       <div class="row-between" style="font-size:12px; color:var(--muted); padding:0 4px;">
         <span id="chestDistanceText">📦 Walk near a chest to unlock code</span>
@@ -512,7 +498,7 @@
       </div>
 
       <div class="dock-row">
-        <button class="dock-btn" onclick="openModal('tagModal')">🔑 Enter Chest Code / Tag</button>
+        <button class="dock-btn" onclick="openModal('tagModal')">🔑 Cheat Code / Catch</button>
       </div>
     </div>
 
@@ -525,7 +511,7 @@
     <div class="spy-top-bar">
       <div style="display:flex; align-items:center; gap:8px;">
         <span style="background:var(--purple); color:#fff; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:900;">SPY MODE</span>
-        <span style="font-size:13px; font-weight:800; color:#f3e8ff;">Live Satellite View</span>
+        <span style="font-size:13px; font-weight:800; color:#f3e8ff;">All Players Live</span>
       </div>
       <button onclick="exitSpyScreen()" style="background:#ef4444; color:#fff; border:none; border-radius:10px; padding:7px 14px; font-size:12px; font-weight:900; cursor:pointer;">
         Exit Spy Mode
@@ -557,12 +543,12 @@
     </div>
   </div>
 
-  <!-- Join Room Modal -->
+  <!-- Join Room Modal (4-Digit Numeric PIN) -->
   <div id="joinModal" class="modal">
     <div class="modal-box">
-      <h3>Enter Arena Code</h3>
-      <p style="font-size:13px; color:var(--muted); margin-top:4px;">Type the 4-letter code from the Host.</p>
-      <input type="text" id="joinCodeInput" placeholder="CODE" maxlength="8" />
+      <h3>Enter 4-Digit Room PIN</h3>
+      <p style="font-size:13px; color:var(--muted); margin-top:4px;">Type the 4 numbers shown on the Host's screen.</p>
+      <input type="tel" inputmode="numeric" id="joinCodeInput" placeholder="1234" maxlength="4" />
       <div style="display:flex; gap:8px;">
         <button class="dock-btn" style="padding:12px;" onclick="closeModal('joinModal')">Cancel</button>
         <button class="btn-main" style="padding:12px;" onclick="joinRoomByCode()">Join</button>
@@ -581,12 +567,13 @@
     </div>
   </div>
 
-  <!-- Chest Code (15s Reveal) & Arrest PIN Modal -->
+  <!-- Cheat Codes (1010..9090) & Catch Runner Modal -->
   <div id="tagModal" class="modal">
     <div class="modal-box">
-      <h3>Chest Code or Arrest PIN</h3>
-      <p style="font-size:12px; color:var(--muted);">Enter the code you found inside a Mystery Chest to reveal everyone for <b>15s</b>, or enter a Runner's <b>6-digit PIN</b> to tag them.</p>
-      <input type="text" id="tagCodeInput" placeholder="CODE OR PIN" maxlength="8" />
+      <h3>Cheat Code or Catch Runner</h3>
+      <p style="font-size:12px; color:var(--muted);">Enter a 4-digit Cheat Code (<b>1010</b> - <b>9090</b>), or enter a Runner's <b>Callsign</b> to catch them.</p>
+      <input type="text" id="tagCodeInput" placeholder="CODE OR NAME" maxlength="15" />
+      <div id="catchNearbyQuickBtn" style="margin-bottom:8px;"></div>
       <div style="display:flex; gap:8px;">
         <button class="dock-btn" style="padding:12px;" onclick="closeModal('tagModal')">Cancel</button>
         <button class="btn-main" style="padding:12px;" onclick="submitTagCode()">Confirm</button>
@@ -610,7 +597,6 @@
 
     // --- 2. LOCAL DEVICE PROFILE ---
     const playerId = "u_" + Math.random().toString(36).substring(2, 9);
-    const myPin = Math.floor(100000 + Math.random() * 900000).toString();
 
     let myName = localStorage.getItem('rfyl_name') || "";
     let myAvatarType = localStorage.getItem('rfyl_avatar_type') || "emoji";
@@ -663,20 +649,29 @@
       reader.readAsDataURL(file);
     }
 
-    // --- 3. STATE & HIGH-ACCURACY REAL GPS ---
-    let roomCode = "";
+    // --- 3. STATE & REAL GPS ---
+    let roomCode = ""; // 4-digit numeric PIN (e.g. "4821")
     let isHost = false;
     let myRole = "RUNNER";
     let myStatus = "ALIVE";
     let myCoords = null;
+    let matchStartTime = 0;
+    let pingTimerInterval = null;
+    let hideOpponentsTimeout = null;
+
+    // Power-up states
     let radarActive = false;
+    let ghostActive = false;
+    let superDistanceActive = false;
     let lastVoiceId = null;
-    let unlockedChestCode = null;
+
+    // 9 Sequential Cheat Codes: 1010, 2020, 3030, 4040, 5050, 6060, 7070, 8080, 9090
+    const ALL_CHEAT_CODES = ['1010', '2020', '3030', '4040', '5050', '6060', '7070', '8080', '9090'];
+    let usedCheatCodes = []; // Tracks codes used in current cycle
 
     let settings = {
       mode: "Manhunt",
       revealInterval: 30,
-      duration: 15,
       headstart: 15,
       infection: true,
       walkie: true,
@@ -688,13 +683,12 @@
     };
 
     let allPlayers = {};
-    let chestsList = {}; // Host-placed chests
+    let chestsList = {};
     let gameMap = null, boundaryMap = null, spyMap = null;
     let myMarker = null, otherMarkers = {}, spyMarkers = {}, chestMarkers = {}, boundaryShape = null;
     let editorTool = "Custom";
     let editorDots = [], editorPoly = null, editorChestDots = [];
 
-    // Google Maps High-Resolution Streets (Zero "Data not available yet" tiles)
     function addCrispDarkMap(mapObj) {
       L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
         maxZoom: 21,
@@ -703,7 +697,6 @@
       }).addTo(mapObj);
     }
 
-    // Continuous High-Accuracy GPS Fix
     if ("geolocation" in navigator) {
       navigator.geolocation.watchPosition(
         (pos) => {
@@ -721,7 +714,7 @@
             checkChestProximity();
           }
         },
-        (err) => {
+        () => {
           document.getElementById('homeGpsStatus').innerText = "Enable GPS!";
           document.getElementById('homeGpsStatus').style.color = '#ef4444';
         },
@@ -744,16 +737,17 @@
     }
 
     function getDisplayName() {
-      return myName || ("Runner_" + myPin.slice(0, 3));
+      return myName || ("Runner_" + Math.floor(100 + Math.random() * 899));
     }
 
-    // --- 4. HOST & GUEST LOBBY FLOW ---
+    // --- 4. HOST & GUEST LOBBY (4-Digit Numeric Room PIN) ---
     function openHostLobby() {
       saveLocalProfile();
       isHost = true;
       myRole = "HUNTER";
-      roomCode = Math.random().toString(36).substring(2, 6).toUpperCase();
-      document.getElementById('lobbyCodeText').innerText = `#${roomCode}`;
+      // Generate 4-digit numeric Room PIN (1000 - 9999)
+      roomCode = Math.floor(1000 + Math.random() * 9000).toString();
+      document.getElementById('lobbyCodeText').innerText = roomCode;
       connectRoom(roomCode);
       hostUpdateSettings();
       showScreen('lobbyScreen');
@@ -761,13 +755,13 @@
 
     function joinRoomByCode() {
       saveLocalProfile();
-      const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-      if (!code) return alert("Enter a room code!");
+      const code = document.getElementById('joinCodeInput').value.trim();
+      if (!/^\d{4}$/.test(code)) return alert("Please enter the 4-digit numeric Room PIN!");
       closeModal('joinModal');
       isHost = false;
       myRole = "RUNNER";
       roomCode = code;
-      document.getElementById('guestRoomCodeText').innerText = `#${roomCode}`;
+      document.getElementById('guestRoomCodeText').innerText = roomCode;
       connectRoom(roomCode);
       showScreen('guestLobbyScreen');
     }
@@ -780,7 +774,6 @@
       ref.child('players').on('value', (snap) => {
         allPlayers = snap.val() || {};
 
-        // Check if Host changed my role!
         if (allPlayers[playerId] && allPlayers[playerId].role !== myRole) {
           myRole = allPlayers[playerId].role;
         }
@@ -791,8 +784,13 @@
           renderGuestRoster();
         }
 
-        if (document.getElementById('mapScreen').classList.contains('active')) renderGameMarkers();
-        if (document.getElementById('spyScreen').classList.contains('active')) renderSpyScreenData();
+        if (document.getElementById('mapScreen').classList.contains('active')) {
+          // Only update teammates live; opponents stay hidden until Ping or Radar!
+          renderGameMarkers(false);
+        }
+        if (document.getElementById('spyScreen').classList.contains('active')) {
+          renderSpyScreenData();
+        }
       });
 
       ref.child('settings').on('value', (snap) => {
@@ -804,14 +802,23 @@
         renderChestsOnMap();
       });
 
-      ref.child('started').on('value', (snap) => {
-        if (snap.val() === true && !document.getElementById('mapScreen').classList.contains('active') && !document.getElementById('spyScreen').classList.contains('active')) {
+      ref.child('startedAt').on('value', (snap) => {
+        const ts = snap.val();
+        if (ts && !document.getElementById('mapScreen').classList.contains('active') && !document.getElementById('spyScreen').classList.contains('active')) {
+          matchStartTime = ts;
           launchLiveMap();
         }
       });
 
       ref.child('feed').on('value', (snap) => {
         if (snap.val()) document.getElementById('feedPill').innerText = snap.val();
+      });
+
+      ref.child('alarm').on('value', (snap) => {
+        const a = snap.val();
+        if (a && Date.now() - a.time < 5000 && a.senderId !== playerId) {
+          triggerLoudAlarmSound();
+        }
       });
 
       ref.child('voice').on('value', (snap) => {
@@ -833,14 +840,13 @@
         avatarData: myAvatarData,
         role: myRole,
         status: myStatus,
-        pin: myPin,
         lat: c[0],
         lng: c[1],
+        ghost: ghostActive,
         isHost: isHost
       });
     }
 
-    // Host Roster: Host can tap ANY player to assign Hunter or Runner
     function renderHostRoster() {
       const box = document.getElementById('lobbyPlayersBox');
       const list = Object.entries(allPlayers);
@@ -881,7 +887,6 @@
       db.ref(`rooms/${roomCode}/players/${targetId}/role`).set(nextRole);
     }
 
-    // Guest Roster: Shows ONLY players & their assigned role (NO rules visible!)
     function renderGuestRoster() {
       const roleEl = document.getElementById('guestAssignedRoleText');
       roleEl.innerText = myRole;
@@ -913,7 +918,6 @@
     function hostUpdateSettings() {
       if (!isHost) return;
       settings.revealInterval = parseInt(document.getElementById('rngReveal').value);
-      settings.duration = parseInt(document.getElementById('rngDuration').value);
       settings.headstart = parseInt(document.getElementById('rngHeadstart').value);
       settings.infection = document.getElementById('chkInfection').checked;
       settings.walkie = document.getElementById('chkWalkie').checked;
@@ -922,7 +926,6 @@
       settings.storm = document.getElementById('chkStorm').checked;
 
       document.getElementById('lblReveal').innerText = settings.revealInterval + 's';
-      document.getElementById('lblDuration').innerText = settings.duration + ' min';
       document.getElementById('lblHeadstart').innerText = settings.headstart + 's';
 
       db.ref(`rooms/${roomCode}/settings`).set(settings);
@@ -930,7 +933,7 @@
 
     function copyRoomCode() {
       navigator.clipboard?.writeText(roomCode);
-      alert(`Arena Code copied: ${roomCode}`);
+      alert(`Room PIN copied: ${roomCode}`);
     }
 
     function leaveLobby() {
@@ -954,8 +957,7 @@
               drawEditorItems();
             } else if (editorTool === 'Chest') {
               const cid = "c_" + Date.now();
-              const randomCode = Math.random().toString(36).substring(2, 7).toUpperCase();
-              chestsList[cid] = { lat: e.latlng.lat, lng: e.latlng.lng, code: randomCode, openedBy: null };
+              chestsList[cid] = { lat: e.latlng.lat, lng: e.latlng.lng, openedBy: null };
               drawEditorItems();
             }
           });
@@ -973,7 +975,6 @@
         settings.boundaryType = 'Off';
         settings.boundaryPoints = [];
         drawEditorItems();
-        document.getElementById('editorHintText').innerText = "Play boundary cleared.";
       } else if (tool === 'Chest') {
         document.getElementById('editorHintText').innerText = "Tap anywhere on the map to hide a Mystery Chest at that exact spot.";
       } else {
@@ -1017,9 +1018,11 @@
       showScreen('lobbyScreen');
     }
 
-    // --- 6. LIVE GAMEPLAY MAP ---
+    // --- 6. LIVE GAMEPLAY MAP (Strict Opponent Hiding Between Pings) ---
     function hostStartMatch() {
-      db.ref(`rooms/${roomCode}/started`).set(true);
+      const now = Date.now();
+      matchStartTime = now;
+      db.ref(`rooms/${roomCode}/startedAt`).set(now);
       db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} started the hunt!`);
       launchLiveMap();
     }
@@ -1027,7 +1030,8 @@
     function launchLiveMap() {
       showScreen('mapScreen');
       const center = getSafeCoords();
-      document.getElementById('hudMyPin').innerText = `PIN: ${myPin}`;
+      // Top-right shows the 4-digit Room PIN!
+      document.getElementById('hudRoomPin').innerText = `ROOM: ${roomCode}`;
       document.getElementById('walkieContainer').style.display = settings.walkie ? 'flex' : 'none';
       updateGameRoleUI();
       initWalkieTalkie();
@@ -1050,15 +1054,46 @@
         }
 
         renderChestsOnMap();
-        renderGameMarkers(true);
+        // Start with opponents HIDDEN until the first Ping timer finishes!
+        renderGameMarkers(false);
       }, 150);
 
-      setInterval(() => {
+      // Accurate Ping Countdown synced to matchStartTime
+      if (pingTimerInterval) clearInterval(pingTimerInterval);
+      pingTimerInterval = setInterval(() => {
         const interval = settings.revealInterval || 30;
-        const left = interval - (Math.floor(Date.now() / 1000) % interval);
-        document.getElementById('hudPingClock').innerText = `Ping: ${left}s`;
-        if (left === interval) renderGameMarkers(true);
+        const elapsedSec = Math.floor((Date.now() - matchStartTime) / 1000);
+        const rem = interval - (elapsedSec % interval);
+        document.getElementById('hudPingClock').innerText = `Next Ping: ${rem}s`;
+
+        if (rem === interval && elapsedSec > 0) {
+          triggerBriefPingFlash();
+        }
       }, 1000);
+    }
+
+    // Shows opponents for 4 seconds on Ping, then completely removes them from map!
+    function triggerBriefPingFlash() {
+      document.getElementById('feedPill').innerText = "📡 Location Ping! Opponents visible for 4s...";
+      renderGameMarkers(true);
+
+      if (hideOpponentsTimeout) clearTimeout(hideOpponentsTimeout);
+      hideOpponentsTimeout = setTimeout(() => {
+        if (!radarActive) {
+          removeOpponentMarkers();
+          document.getElementById('feedPill').innerText = "Opponents hidden again.";
+        }
+      }, 4000);
+    }
+
+    function removeOpponentMarkers() {
+      if (!gameMap) return;
+      Object.entries(allPlayers).forEach(([id, p]) => {
+        if (id !== playerId && p.role !== myRole && otherMarkers[id]) {
+          gameMap.removeLayer(otherMarkers[id]);
+          delete otherMarkers[id];
+        }
+      });
     }
 
     function createAvatarMarker(role, status, aType, aData) {
@@ -1077,7 +1112,7 @@
       document.getElementById('pttTeamBtn').innerText = `🎙️ Hold: ${myRole}S`;
     }
 
-    function renderGameMarkers(isPeriodicPing = false) {
+    function renderGameMarkers(allowOpponentReveal = false) {
       if (!gameMap) return;
 
       if (allPlayers[playerId]?.status === 'CAUGHT' && myStatus !== 'CAUGHT') {
@@ -1107,10 +1142,11 @@
           if (d < nearestHunterDist) nearestHunterDist = d;
         }
 
-        const isTeammate = p.role === myRole;
-        const canSeeNow = isTeammate || radarActive;
+        const isTeammate = (p.role === myRole);
+        // Opponents ONLY render when allowOpponentReveal is true OR radarActive is true (and they aren't Ghosted)
+        const shouldShow = isTeammate || ((allowOpponentReveal || radarActive) && !p.ghost);
 
-        if (canSeeNow || isPeriodicPing || !otherMarkers[id]) {
+        if (shouldShow) {
           const icon = createAvatarMarker(p.role, p.status, p.avatarType, p.avatarData);
           if (!otherMarkers[id]) {
             otherMarkers[id] = L.marker([p.lat, p.lng], { icon }).addTo(gameMap).bindPopup(`<b>${p.name}</b> (${p.role})`);
@@ -1118,10 +1154,14 @@
             otherMarkers[id].setLatLng([p.lat, p.lng]);
             otherMarkers[id].setIcon(icon);
           }
+        } else if (!isTeammate && otherMarkers[id]) {
+          // Ensure opponent is NOT left lingering on map
+          gameMap.removeLayer(otherMarkers[id]);
+          delete otherMarkers[id];
         }
       });
 
-      if (myRole === 'RUNNER' && settings.showDist && nearestHunterDist < Infinity) {
+      if (myRole === 'RUNNER' && (settings.showDist || superDistanceActive) && nearestHunterDist < Infinity) {
         document.getElementById('nearestHunterText').innerText = `Hunter: ${Math.round(nearestHunterDist)}m`;
         if (settings.heartbeat && nearestHunterDist < 40 && navigator.vibrate) navigator.vibrate(150);
       } else {
@@ -1129,7 +1169,7 @@
       }
     }
 
-    // --- 7. HOST-PLACED CHESTS & 15-SECOND CHEAT CODE ---
+    // --- 7. MYSTERY CHESTS & 9 SEQUENTIAL CHEAT CODES (1010 -> 9090) ---
     function renderChestsOnMap() {
       if (!gameMap) return;
       Object.values(chestMarkers).forEach(m => gameMap.removeLayer(m));
@@ -1143,6 +1183,13 @@
       });
     }
 
+    function getNextAvailableCheatCode() {
+      if (usedCheatCodes.length >= ALL_CHEAT_CODES.length) {
+        usedCheatCodes = []; // Auto-reset after finishing all 9!
+      }
+      return ALL_CHEAT_CODES.find(c => !usedCheatCodes.includes(c));
+    }
+
     function checkChestProximity() {
       if (!myCoords) return;
       let closestDist = Infinity;
@@ -1153,60 +1200,123 @@
         if (d < closestDist) closestDist = d;
 
         if (d <= 25) {
-          unlockedChestCode = ch.code;
+          const nextCode = getNextAvailableCheatCode();
           db.ref(`rooms/${roomCode}/chests/${cid}/openedBy`).set(getDisplayName());
-          db.ref(`rooms/${roomCode}/feed`).set(`📦 ${getDisplayName()} found a Mystery Chest!`);
+          db.ref(`rooms/${roomCode}/feed`).set(`📦 ${getDisplayName()} unlocked a Mystery Chest!`);
           if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-          alert(`📦 CHEST UNLOCKED!\n\nYour Chest Cheat Code is: ${ch.code}\nEnter it in "Enter Chest Code / Tag" whenever you want to reveal all players for 15 seconds!`);
+          alert(`📦 CHEST UNLOCKED!\n\nYour Cheat Code is: ${nextCode}\nEnter it in "Cheat Code / Catch" to activate its power!`);
         }
       });
 
       if (closestDist < Infinity) {
         document.getElementById('chestDistanceText').innerText = `📦 Nearest chest: ${Math.round(closestDist)}m`;
-      } else if (unlockedChestCode) {
-        document.getElementById('chestDistanceText').innerText = `🔑 Chest Code ready: ${unlockedChestCode}`;
       } else {
-        document.getElementById('chestDistanceText').innerText = "📦 No unopened chests left";
+        document.getElementById('chestDistanceText').innerText = `🔑 Codes used: ${usedCheatCodes.length}/9`;
       }
     }
 
-    function triggerRadar15Seconds() {
-      if (radarActive) return;
-      radarActive = true;
+    function activateCheatPower(code) {
       const banner = document.getElementById('radarAlertBanner');
-      const sec = document.getElementById('radarCountdown');
+      const secEl = document.getElementById('radarCountdown');
+
+      if (code === '1010') {
+        // 1010: 15s Full Live Radar
+        startTimedCheat("📡 1010 LIVE RADAR", 15, () => { radarActive = true; renderGameMarkers(true); }, () => { radarActive = false; removeOpponentMarkers(); });
+      } else if (code === '2020') {
+        // 2020: 20s Ghost Cloak (Invisible even during Pings!)
+        startTimedCheat("👻 2020 GHOST CLOAK", 20, () => { ghostActive = true; pushMyPlayer(); }, () => { ghostActive = false; pushMyPlayer(); });
+      } else if (code === '3030') {
+        // 3030: Instant Sonar Ping (4s)
+        triggerBriefPingFlash();
+        alert("🔊 3030 SONAR: All opponents flashed on your map!");
+      } else if (code === '4040') {
+        // 4040: Loud Siren on opponents' phones
+        db.ref(`rooms/${roomCode}/alarm`).set({ time: Date.now(), senderId: playerId });
+        alert("🚨 4040 ALARM: Opponents' phones are ringing!");
+      } else if (code === '5050') {
+        // 5050: 25s Live Radar
+        startTimedCheat("🛰️ 5050 SATELLITE SCAN", 25, () => { radarActive = true; renderGameMarkers(true); }, () => { radarActive = false; removeOpponentMarkers(); });
+      } else if (code === '6060') {
+        // 6060: 30s Ghost Cloak
+        startTimedCheat("🫥 6060 SHADOW MODE", 30, () => { ghostActive = true; pushMyPlayer(); }, () => { ghostActive = false; pushMyPlayer(); });
+      } else if (code === '7070') {
+        // 7070: Permanent Hunter Distance Tracker
+        superDistanceActive = true;
+        renderGameMarkers(false);
+        alert("📏 7070 TRACKER: Exact distance to nearest Hunter unlocked!");
+      } else if (code === '8080') {
+        // 8080: Instant Sonar + Alarm Combo
+        triggerBriefPingFlash();
+        db.ref(`rooms/${roomCode}/alarm`).set({ time: Date.now(), senderId: playerId });
+        alert("⚡ 8080 SHOCKWAVE: Sonar + Siren activated!");
+      } else if (code === '9090') {
+        // 9090: Ultimate 30s Radar + Ghost Combo
+        startTimedCheat("👑 9090 GOD EYE + CLOAK", 30,
+          () => { radarActive = true; ghostActive = true; pushMyPlayer(); renderGameMarkers(true); },
+          () => { radarActive = false; ghostActive = false; pushMyPlayer(); removeOpponentMarkers(); }
+        );
+      }
+    }
+
+    function startTimedCheat(label, seconds, onStart, onEnd) {
+      onStart();
+      const banner = document.getElementById('radarAlertBanner');
       banner.style.display = 'block';
-      renderGameMarkers(true);
-      let t = 15; sec.innerText = t;
+      let t = seconds;
+      banner.innerHTML = `${label}: <span>${t}</span>s LEFT!`;
       const iv = setInterval(() => {
-        t--; sec.innerText = t;
-        if (t <= 0) { clearInterval(iv); radarActive = false; banner.style.display = 'none'; }
+        t--;
+        banner.innerHTML = `${label}: <span>${t}</span>s LEFT!`;
+        if (t <= 0) {
+          clearInterval(iv);
+          banner.style.display = 'none';
+          onEnd();
+        }
       }, 1000);
     }
 
     function submitTagCode() {
-      const val = document.getElementById('tagCodeInput').value.trim().toUpperCase();
+      const raw = document.getElementById('tagCodeInput').value.trim();
+      const upper = raw.toUpperCase();
       closeModal('tagModal');
 
-      // Check if it matches an unlocked Chest Code
-      const matchedChest = Object.values(chestsList).find(ch => ch.code === val);
-      if (matchedChest || (unlockedChestCode && val === unlockedChestCode)) {
-        unlockedChestCode = null;
-        return triggerRadar15Seconds();
+      // Check if it is one of the 9 Cheat Codes (1010 - 9090)
+      if (ALL_CHEAT_CODES.includes(upper)) {
+        if (usedCheatCodes.includes(upper)) {
+          return alert("⚠️ You made it already! Finish all 9 codes first to reuse this one.");
+        }
+        usedCheatCodes.push(upper);
+        activateCheatPower(upper);
+
+        // If all 9 have now been completed, reset cycle for next round!
+        if (usedCheatCodes.length === ALL_CHEAT_CODES.length) {
+          usedCheatCodes = [];
+          setTimeout(() => alert("🎉 All 9 cheat codes completed! The cycle has reset so you can use them again."), 600);
+        }
+        return;
       }
 
-      // Check if it matches a Runner's 6-digit Arrest PIN
-      if (/^\d{6}$/.test(val)) {
-        const hit = Object.entries(allPlayers).find(([id, p]) => p.pin === val);
-        if (hit) {
-          db.ref(`rooms/${roomCode}/players/${hit[0]}/status`).set('CAUGHT');
-          db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} CAUGHT ${hit[1].name}!`);
-        } else {
-          alert("Invalid code or PIN.");
-        }
+      // Otherwise check if it matches a Runner's Callsign to catch them
+      const hit = Object.entries(allPlayers).find(([id, p]) =>
+        id !== playerId && p.role === 'RUNNER' && p.name.toLowerCase() === raw.toLowerCase()
+      );
+      if (hit) {
+        db.ref(`rooms/${roomCode}/players/${hit[0]}/status`).set('CAUGHT');
+        db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} CAUGHT ${hit[1].name}!`);
       } else {
-        alert("Invalid chest code or PIN.");
+        alert("Invalid Cheat Code or Runner Name.");
       }
+    }
+
+    function triggerLoudAlarmSound() {
+      try {
+        if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]);
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth'; osc.frequency.value = 920;
+        osc.connect(ctx.destination); osc.start();
+        setTimeout(() => osc.stop(), 1500);
+      } catch {}
     }
 
     // --- 8. SEPARATE SPY MODE (Bottom-Left Trigger + Code 524524) ---
@@ -1251,7 +1361,7 @@
         if (!p.lat || !p.lng) return;
         const icon = createAvatarMarker(p.role, p.status, p.avatarType, p.avatarData);
         if (!spyMarkers[id]) {
-          spyMarkers[id] = L.marker([p.lat, p.lng], { icon }).addTo(spyMap).bindPopup(`<b>${p.name}</b> (${p.role}) - PIN: ${p.pin}`);
+          spyMarkers[id] = L.marker([p.lat, p.lng], { icon }).addTo(spyMap).bindPopup(`<b>${p.name}</b> (${p.role})`);
         } else {
           spyMarkers[id].setLatLng([p.lat, p.lng]);
           spyMarkers[id].setIcon(icon);
@@ -1264,7 +1374,7 @@
         row.style.borderBottom = '1px solid var(--border)';
         row.innerHTML = `
           <span style="font-size:13px; font-weight:800;">${p.name} <span style="color:var(--purple-bright);">(${p.role})</span></span>
-          <span style="font-size:12px; color:var(--gold); font-family:monospace;">PIN:${p.pin} • ${dist}</span>
+          <span style="font-size:12px; color:var(--gold); font-family:monospace;">${dist}</span>
         `;
         row.onclick = () => spyMap.flyTo([p.lat, p.lng], 19);
         listBox.appendChild(row);
@@ -1273,7 +1383,11 @@
 
     function exitSpyScreen() {
       showScreen('mapScreen');
-      setTimeout(() => { if (gameMap) gameMap.invalidateSize(); }, 100);
+      setTimeout(() => {
+        if (gameMap) gameMap.invalidateSize();
+        // Ensure opponents stay hidden on normal map when exiting Spy Mode
+        removeOpponentMarkers();
+      }, 100);
     }
 
     // --- 9. 3-CHANNEL WALKIE-TALKIE ---
@@ -1321,7 +1435,36 @@
       bind(document.getElementById('pttAllBtn'), () => 'ALL');
     }
 
-    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function openModal(id) {
+      if (id === 'tagModal') {
+        // Populate quick catch buttons for nearby Runners (< 20m)
+        const quickBox = document.getElementById('catchNearbyQuickBtn');
+        quickBox.innerHTML = '';
+        if (myRole === 'HUNTER' && myCoords) {
+          Object.entries(allPlayers).forEach(([pid, p]) => {
+            if (pid !== playerId && p.role === 'RUNNER' && p.status === 'ALIVE') {
+              const d = getDist(myCoords[0], myCoords[1], p.lat, p.lng);
+              if (d <= 25) {
+                const b = document.createElement('button');
+                b.className = 'btn-main';
+                b.style.padding = '10px';
+                b.style.marginBottom = '6px';
+                b.style.background = 'var(--green)';
+                b.style.color = '#052e16';
+                b.innerText = `🎯 Catch ${p.name} (${Math.round(d)}m away)`;
+                b.onclick = () => {
+                  db.ref(`rooms/${roomCode}/players/${pid}/status`).set('CAUGHT');
+                  db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} CAUGHT ${p.name}!`);
+                  closeModal('tagModal');
+                };
+                quickBox.appendChild(b);
+              }
+            }
+          });
+        }
+      }
+      document.getElementById(id).style.display = 'flex';
+    }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
     function getDist(lat1, lon1, lat2, lon2) {
       const R = 6371e3, p1 = lat1 * Math.PI/180, p2 = lat2 * Math.PI/180;
