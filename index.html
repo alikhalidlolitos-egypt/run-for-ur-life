@@ -206,6 +206,16 @@
       border-radius: 12px; font-weight: 900; font-size: 13px; text-align: center;
       border: 1px solid #e9d5ff; display: none; animation: purplePulse 1.1s infinite;
     }
+    .headstart-alert {
+      background: linear-gradient(90deg, #059669, #047857); color: #fff; padding: 10px;
+      border-radius: 12px; font-weight: 900; font-size: 13px; text-align: center;
+      border: 1px solid #6ee7b7; display: none;
+    }
+    .zone-warn-alert {
+      background: #dc2626; color: #fff; padding: 9px;
+      border-radius: 12px; font-weight: 900; font-size: 13px; text-align: center;
+      border: 1px solid #fecaca; display: none;
+    }
     .feed-pill {
       background: rgba(19, 16, 34, 0.92); border: 1px solid var(--border); color: #f3e8ff;
       padding: 6px 14px; border-radius: 999px; font-size: 12px; align-self: center;
@@ -269,14 +279,14 @@
       border-radius: 18px; padding: 12px; max-height: 190px; overflow-y: auto;
     }
 
-    /* BOUNDARY EDITOR */
+    /* BOUNDARY & CIRCLE ZONE EDITOR */
     #boundaryScreen { z-index: 200; }
     .boundary-sheet {
       position: absolute; bottom: 0; left: 0; right: 0; z-index: 1000;
       background: var(--surface); border-top: 1px solid var(--border);
       border-radius: 22px 22px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 12px;
     }
-    .tab-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tab-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .tab-btn {
       padding: 10px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer;
@@ -346,7 +356,7 @@
           <div class="card-icon">+</div>
           <div>
             <div style="font-size:17px; font-weight:800;">Create Arena</div>
-            <div style="font-size:13px; color:var(--muted);">Host match, assign roles & set map</div>
+            <div style="font-size:13px; color:var(--muted);">Host match, assign roles & set zone</div>
           </div>
         </div>
         <span style="color:var(--purple-bright); font-size:22px;">›</span>
@@ -367,8 +377,8 @@
       <!-- GPS Status Indicator -->
       <div class="panel">
         <div class="row-between">
-          <span style="font-size:13px; font-weight:800;">🛰️ Live GPS & Background Sync</span>
-          <span id="homeGpsStatus" style="font-size:12px; color:var(--purple-bright); font-weight:800;">Locating you...</span>
+          <span style="font-size:13px; font-weight:800;">🛰️ Live GPS Location</span>
+          <span id="homeGpsStatus" style="font-size:12px; color:var(--purple-bright); font-weight:800;">Acquiring GPS...</span>
         </div>
       </div>
 
@@ -399,13 +409,19 @@
       </div>
       <div class="panel" id="lobbyPlayersBox" style="padding:10px 14px;"></div>
 
-      <!-- Map Boundary -->
-      <span class="sec-title">Play Area (Spawns Random Chest Inside)</span>
+      <!-- Circle & Play Zone -->
+      <span class="sec-title">Play Zone & Shrinking Circle</span>
       <div class="panel">
         <div class="setting-item" onclick="hostOpenBoundary()" style="cursor:pointer;">
           <div class="row-between">
-            <span style="font-weight:700; font-size:14px;">🗺️ Draw Play Zone on Map</span>
-            <span class="val-badge" id="lblBoundary">Open Map ›</span>
+            <span style="font-weight:700; font-size:14px;">⭕ Circle & Play Zone on Map</span>
+            <span class="val-badge" id="lblBoundary">Set Zone ›</span>
+          </div>
+        </div>
+        <div class="setting-item">
+          <div class="row-between">
+            <span style="font-weight:700; font-size:14px;">🟣 Shrinking Circle (Storm)</span>
+            <label class="switch"><input type="checkbox" id="chkStorm" checked onchange="hostUpdateSettings()"><span class="slider"></span></label>
           </div>
         </div>
         <div class="setting-item">
@@ -423,9 +439,17 @@
         <div class="mode-card" id="modeInfection" onclick="hostSetMode('Infection')">🧟 Infection Hunt</div>
       </div>
 
-      <!-- Timers -->
-      <span class="sec-title">Timers & Radar</span>
+      <!-- Timers (Hiding / Escape Time + Ping Interval) -->
+      <span class="sec-title">Hide Time & Radar Timers</span>
       <div class="panel">
+        <div class="setting-item">
+          <div class="row-between">
+            <span style="font-weight:700; font-size:14px;">🏃 Runner Hide / Escape Time</span>
+            <span class="val-badge" id="lblHeadstart">30s</span>
+          </div>
+          <input type="range" id="rngHeadstart" min="0" max="120" step="10" value="30" oninput="hostUpdateSettings()" />
+        </div>
+
         <div class="setting-item">
           <div class="row-between">
             <span style="font-weight:700; font-size:14px;">👁️ Location Ping Interval</span>
@@ -481,7 +505,7 @@
       <div class="panel" style="width:100%; max-width:360px; padding:24px;">
         <div style="font-size:42px; margin-bottom:10px;">⏳</div>
         <div style="font-size:20px; font-weight:900; margin-bottom:6px;">Waiting for Host</div>
-        <div style="font-size:13px; color:var(--muted); margin-bottom:18px;">The Host is setting up the map and assigning roles.</div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:18px;">The Host is setting up the zone and assigning roles.</div>
 
         <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:16px;">
           <div style="font-size:11px; color:var(--muted); font-weight:800;">YOUR ASSIGNED ROLE</div>
@@ -499,25 +523,35 @@
     </div>
   </div>
 
-  <!-- ==================== 3. PLAY AREA BOUNDARY EDITOR ==================== -->
+  <!-- ==================== 3. CIRCLE & PLAY ZONE EDITOR ==================== -->
   <div id="boundaryScreen" class="screen">
     <div class="top-bar" style="position:absolute; top:0; left:0; right:0; z-index:1000; background:rgba(10,8,18,0.92);">
       <button class="back-btn" onclick="showScreen('lobbyScreen')">←</button>
-      <div style="font-weight:900;">Draw Play Area</div>
+      <div style="font-weight:900;">Set Circle or Zone</div>
       <button onclick="clearEditorItems()" style="background:none; border:none; color:var(--pink); font-weight:800;">Reset</button>
     </div>
 
     <div id="boundaryMap"></div>
 
     <div class="boundary-sheet">
-      <div class="tab-2">
-        <button class="tab-btn active" id="tabCustom" onclick="setEditorTool('Custom')">⬠ Tap Area Corners</button>
-        <button class="tab-btn" id="tabOff" onclick="setEditorTool('Off')">🚫 Clear Zone</button>
+      <div class="tab-3">
+        <button class="tab-btn active" id="tabCircle" onclick="setEditorTool('Circle')">⭕ Circle Zone</button>
+        <button class="tab-btn" id="tabCustom" onclick="setEditorTool('Custom')">⬠ Custom Area</button>
+        <button class="tab-btn" id="tabOff" onclick="setEditorTool('Off')">🚫 No Zone</button>
       </div>
+
+      <div id="circleRadiusBox">
+        <div class="row-between" style="margin-bottom:6px;">
+          <span style="font-size:12px; font-weight:800;">Circle Radius (Tap map to move center)</span>
+          <span class="val-badge" id="lblCircleRadius">250m</span>
+        </div>
+        <input type="range" id="rngCircleRadius" min="50" max="1000" step="25" value="250" oninput="updateCircleRadius()" />
+      </div>
+
       <p id="editorHintText" style="font-size:12px; color:var(--muted); text-align:center;">
-        Tap corners on the map to outline your play zone. A Mystery Chest will spawn randomly inside it!
+        Tap on the map to center the play circle around your location.
       </p>
-      <button class="btn-main" onclick="saveBoundaryZone()">Confirm Play Area</button>
+      <button class="btn-main" onclick="saveBoundaryZone()">Confirm Play Zone</button>
     </div>
   </div>
 
@@ -530,7 +564,9 @@
     </div>
 
     <div class="banner-stack">
+      <div id="headstartBanner" class="headstart-alert">🏃 HIDE TIME: <span id="headstartCountdown">30</span>s - RUNNERS HIDE!</div>
       <div id="radarAlertBanner" class="radar-alert">📡 RADAR ACTIVE: <span id="radarCountdown">15</span>s LEFT!</div>
+      <div id="zoneWarnBanner" class="zone-warn-alert">⚠️ OUTSIDE SAFE ZONE! RETURN TO CIRCLE!</div>
       <div id="feedPill" class="feed-pill">Hunt started!</div>
     </div>
 
@@ -625,11 +661,11 @@
     </div>
   </div>
 
-  <!-- Host Cheat Code Modal (1010 - 9090) -->
+  <!-- Host Cheat Code Modal -->
   <div id="cheatModal" class="modal">
     <div class="modal-box">
       <h3>Host Cheat Code</h3>
-      <p style="font-size:12px; color:var(--muted);">Enter a 4-digit Cheat Code to reveal opponents & blast maximum-volume sirens on their devices.</p>
+      <p style="font-size:12px; color:var(--muted);">Enter a 4-digit Cheat Code to reveal opponents & blast sirens on their devices.</p>
       <input type="tel" inputmode="numeric" id="cheatCodeInput" placeholder="1010" maxlength="4" />
       <div style="display:flex; gap:8px;">
         <button class="dock-btn" style="padding:12px;" onclick="closeModal('cheatModal')">Cancel</button>
@@ -679,7 +715,6 @@
       }
     }
 
-    // Keep screen & GPS alive in background
     let wakeLock = null;
     async function enableBackgroundKeepAlive() {
       try {
@@ -687,7 +722,6 @@
           wakeLock = await navigator.wakeLock.request('screen');
         }
       } catch {}
-      // Silent WebAudio heartbeat prevents mobile browsers from suspending JS timers when locked
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
@@ -702,7 +736,7 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && roomCode) {
         enableBackgroundKeepAlive();
-        pushMyPlayer();
+        if (myCoords) pushMyPlayer();
       }
     });
 
@@ -768,41 +802,45 @@
       reader.readAsDataURL(file);
     }
 
-    // --- 3. STATE & REAL GPS ---
+    // --- 3. STATE & PURE REAL GPS (NO HARDCODED BUE FALLBACK!) ---
     let roomCode = "";
     let isHost = false;
     let myRole = "RUNNER";
     let myStatus = "ALIVE";
-    let myCoords = null;
+    let myCoords = null; // Remains null until REAL device GPS locks!
     let matchStartTime = 0;
     let pingTimerInterval = null;
     let hideOpponentsTimeout = null;
     let lastBeepSecond = -1;
 
     let radarActive = false;
+    let isHeadstartPhase = false;
     let lastVoiceId = null;
     let lastSirenId = null;
 
-    // 9 Host Cheat Codes: 1010 .. 9090 (Unlimited reuse, Host only)
     const HOST_CHEAT_CODES = ['1010', '2020', '3030', '4040', '5050', '6060', '7070', '8080', '9090'];
 
     let settings = {
       mode: "Manhunt",
       revealInterval: 30,
+      headstart: 30,
       infection: true,
       walkie: true,
       showDist: true,
+      storm: true,
       randomChest: true,
       boundaryType: "Off",
-      boundaryPoints: []
+      boundaryPoints: [],
+      circleCenter: null,
+      circleRadius: 250
     };
 
     let allPlayers = {};
-    let activeChest = null; // { lat, lng, openedBy }
+    let activeChest = null;
     let gameMap = null, boundaryMap = null, spyMap = null;
     let myMarker = null, otherMarkers = {}, spyMarkers = {}, chestMarker = null, boundaryShape = null;
-    let editorTool = "Custom";
-    let editorDots = [], editorPoly = null;
+    let editorTool = "Circle";
+    let editorDots = [], editorPoly = null, editorCircle = null;
 
     function addCrispDarkMap(mapObj) {
       L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
@@ -812,47 +850,68 @@
       }).addTo(mapObj);
     }
 
+    function handleNewGpsFix(pos) {
+      const isFirstFix = !myCoords;
+      myCoords = [pos.coords.latitude, pos.coords.longitude];
+
+      document.getElementById('homeGpsStatus').innerText = `Locked (±${Math.round(pos.coords.accuracy)}m)`;
+      document.getElementById('homeGpsStatus').style.color = 'var(--green)';
+
+      // If user hasn't picked a circle center yet, default it to their REAL GPS location
+      if (!settings.circleCenter) {
+        settings.circleCenter = [...myCoords];
+      }
+
+      if (gameMap) {
+        if (!myMarker) {
+          myMarker = L.marker(myCoords, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(gameMap);
+        } else {
+          myMarker.setLatLng(myCoords);
+        }
+        if (isFirstFix) gameMap.setView(myCoords, 18);
+      }
+
+      if (boundaryMap && isFirstFix) {
+        boundaryMap.setView(myCoords, 17);
+        drawEditorItems();
+      }
+
+      if (spyMap && isFirstFix) {
+        spyMap.setView(myCoords, 18);
+      }
+
+      if (roomCode) {
+        pushMyPlayer();
+        if (document.getElementById('mapScreen').classList.contains('active')) {
+          checkChestProximity();
+          checkAutoCatchProximity();
+          checkZoneCompliance();
+        }
+      }
+    }
+
     if ("geolocation" in navigator) {
+      // Immediate fast fix + continuous high-accuracy tracking
+      navigator.geolocation.getCurrentPosition(handleNewGpsFix, () => {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
       navigator.geolocation.watchPosition(
-        (pos) => {
-          const isFirstFix = !myCoords;
-          myCoords = [pos.coords.latitude, pos.coords.longitude];
-          document.getElementById('homeGpsStatus').innerText = `Locked (±${Math.round(pos.coords.accuracy)}m)`;
-          document.getElementById('homeGpsStatus').style.color = 'var(--green)';
-
-          if (myMarker) myMarker.setLatLng(myCoords);
-          if (isFirstFix && gameMap) gameMap.setView(myCoords, 18);
-          if (isFirstFix && boundaryMap) boundaryMap.setView(myCoords, 17);
-
-          if (roomCode) {
-            pushMyPlayer();
-            if (document.getElementById('mapScreen').classList.contains('active')) {
-              checkChestProximity();
-              checkAutoCatchProximity();
-            }
-          }
-        },
+        handleNewGpsFix,
         () => {
-          document.getElementById('homeGpsStatus').innerText = "Enable GPS!";
+          document.getElementById('homeGpsStatus').innerText = "Please turn ON Location/GPS!";
           document.getElementById('homeGpsStatus').style.color = '#ef4444';
         },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
       );
     }
 
-    // Periodic background GPS push every 4 seconds even if stationary
+    // Periodic push ONLY when real myCoords exists
     setInterval(() => {
       if (roomCode && myCoords) {
         pushMyPlayer();
       }
     }, 4000);
 
-    function getSafeCoords() {
-      return myCoords || [30.118, 31.608];
-    }
-
     function recenterToMyGps() {
-      if (!myCoords) return alert("Waiting for GPS lock on your device...");
+      if (!myCoords) return alert("Still locking onto your GPS signal... Make sure Location is enabled.");
       if (gameMap) gameMap.flyTo(myCoords, 18);
     }
 
@@ -920,7 +979,12 @@
       });
 
       ref.child('settings').on('value', (snap) => {
-        if (snap.val()) settings = { ...settings, ...snap.val() };
+        if (snap.val()) {
+          settings = { ...settings, ...snap.val() };
+          if (document.getElementById('mapScreen').classList.contains('active')) {
+            drawActiveZoneOnGameMap(1);
+          }
+        }
       });
 
       ref.child('chest').on('value', (snap) => {
@@ -940,7 +1004,6 @@
         if (snap.val()) document.getElementById('feedPill').innerText = snap.val();
       });
 
-      // Listen for Host Cheat Siren blasts
       ref.child('siren').on('value', (snap) => {
         const s = snap.val();
         if (!s || s.id === lastSirenId || s.senderId === playerId) return;
@@ -960,15 +1023,15 @@
     }
 
     function pushMyPlayer() {
-      const c = getSafeCoords();
+      // Only send lat/lng if we have a REAL GPS fix (never send fake coordinates!)
       db.ref(`rooms/${roomCode}/players/${playerId}`).set({
         name: getDisplayName(),
         avatarType: myAvatarType,
         avatarData: myAvatarData,
         role: myRole,
         status: myStatus,
-        lat: c[0],
-        lng: c[1],
+        lat: myCoords ? myCoords[0] : null,
+        lng: myCoords ? myCoords[1] : null,
         isHost: isHost
       });
     }
@@ -984,6 +1047,7 @@
           ? `<img src="${p.avatarData}" style="width:100%;height:100%;object-fit:cover;">`
           : `<span>${p.avatarData || '🤡'}</span>`;
         const color = p.role === 'HUNTER' ? 'var(--purple-bright)' : 'var(--green)';
+        const gpsBadge = (p.lat && p.lng) ? '🛰️' : '⏳';
 
         const div = document.createElement('div');
         div.className = 'row-between';
@@ -994,7 +1058,7 @@
               ${avatarHtml}
             </div>
             <div>
-              <div style="font-weight:800; font-size:14px;">${p.name} ${id === playerId ? '(You)' : ''}</div>
+              <div style="font-weight:800; font-size:14px;">${p.name} ${id === playerId ? '(You)' : ''} ${gpsBadge}</div>
               <div style="font-size:11px; color:var(--muted);">${p.isHost ? '👑 Host' : 'Player'}</div>
             </div>
           </div>
@@ -1043,12 +1107,15 @@
 
     function hostUpdateSettings() {
       if (!isHost) return;
+      settings.headstart = parseInt(document.getElementById('rngHeadstart').value);
       settings.revealInterval = parseInt(document.getElementById('rngReveal').value);
       settings.infection = document.getElementById('chkInfection').checked;
       settings.walkie = document.getElementById('chkWalkie').checked;
       settings.showDist = document.getElementById('chkShowDist').checked;
+      settings.storm = document.getElementById('chkStorm').checked;
       settings.randomChest = document.getElementById('chkRandomChest').checked;
 
+      document.getElementById('lblHeadstart').innerText = settings.headstart + 's';
       document.getElementById('lblReveal').innerText = settings.revealInterval + 's';
       db.ref(`rooms/${roomCode}/settings`).set(settings);
     }
@@ -1064,16 +1131,22 @@
       showScreen('homeScreen');
     }
 
-    // --- 5. HOST PLAY AREA & RANDOM POINT-IN-POLYGON CHEST SPAWN ---
+    // --- 5. HOST CIRCLE & PLAY ZONE EDITOR ---
     function hostOpenBoundary() {
       showScreen('boundaryScreen');
-      const center = getSafeCoords();
+      if (myCoords && !settings.circleCenter) {
+        settings.circleCenter = [...myCoords];
+      }
       setTimeout(() => {
         if (!boundaryMap) {
-          boundaryMap = L.map('boundaryMap', { zoomControl: false }).setView(center, 17);
+          boundaryMap = L.map('boundaryMap', { zoomControl: false });
           addCrispDarkMap(boundaryMap);
           boundaryMap.on('click', (e) => {
-            if (editorTool === 'Custom') {
+            if (editorTool === 'Circle') {
+              settings.boundaryType = 'Circle';
+              settings.circleCenter = [e.latlng.lat, e.latlng.lng];
+              drawEditorItems();
+            } else if (editorTool === 'Custom') {
               settings.boundaryType = 'Custom';
               settings.boundaryPoints.push([e.latlng.lat, e.latlng.lng]);
               drawEditorItems();
@@ -1081,19 +1154,40 @@
           });
         }
         boundaryMap.invalidateSize();
-        boundaryMap.setView(center, 17);
+        const viewCenter = settings.circleCenter || myCoords || [30.0444, 31.2357];
+        boundaryMap.setView(viewCenter, 17);
         drawEditorItems();
       }, 150);
     }
 
     function setEditorTool(tool) {
       editorTool = tool;
-      ['Custom', 'Off'].forEach(t => document.getElementById('tab' + t).classList.toggle('active', t === tool));
+      ['Circle', 'Custom', 'Off'].forEach(t => document.getElementById('tab' + t).classList.toggle('active', t === tool));
+      document.getElementById('circleRadiusBox').style.display = (tool === 'Circle') ? 'block' : 'none';
+
       if (tool === 'Off') {
         settings.boundaryType = 'Off';
         settings.boundaryPoints = [];
         drawEditorItems();
+        document.getElementById('editorHintText').innerText = "Zone disabled (free roam).";
+      } else if (tool === 'Circle') {
+        settings.boundaryType = 'Circle';
+        if (!settings.circleCenter && myCoords) settings.circleCenter = [...myCoords];
+        drawEditorItems();
+        document.getElementById('editorHintText').innerText = "Tap on the map to move the Circle center, or adjust radius slider.";
+      } else {
+        settings.boundaryType = 'Custom';
+        drawEditorItems();
+        document.getElementById('editorHintText').innerText = "Tap corners on the map to draw a custom polygon play zone.";
       }
+    }
+
+    function updateCircleRadius() {
+      settings.circleRadius = parseInt(document.getElementById('rngCircleRadius').value);
+      document.getElementById('lblCircleRadius').innerText = settings.circleRadius + 'm';
+      settings.boundaryType = 'Circle';
+      if (!settings.circleCenter && myCoords) settings.circleCenter = [...myCoords];
+      drawEditorItems();
     }
 
     function clearEditorItems() {
@@ -1103,10 +1197,19 @@
     }
 
     function drawEditorItems() {
+      if (!boundaryMap) return;
       editorDots.forEach(d => boundaryMap.removeLayer(d)); editorDots = [];
-     if (editorPoly) boundaryMap.removeLayer(editorPoly);
+      if (editorPoly) { boundaryMap.removeLayer(editorPoly); editorPoly = null; }
+      if (editorCircle) { boundaryMap.removeLayer(editorCircle); editorCircle = null; }
 
-      if (settings.boundaryPoints.length > 0) {
+      if (settings.boundaryType === 'Circle' && settings.circleCenter) {
+        editorCircle = L.circle(settings.circleCenter, {
+          radius: settings.circleRadius,
+          color: '#a855f7',
+          fillColor: '#a855f7',
+          fillOpacity: 0.16
+        }).addTo(boundaryMap);
+      } else if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length > 0) {
         settings.boundaryPoints.forEach((pt, idx) => {
           editorDots.push(L.circleMarker(pt, { radius: 6, color: idx === 0 ? '#10b981' : '#c084fc', fillOpacity: 1 }).addTo(boundaryMap));
         });
@@ -1115,8 +1218,13 @@
     }
 
     function saveBoundaryZone() {
-      const ptsCount = settings.boundaryPoints.length;
-      document.getElementById('lblBoundary').innerText = ptsCount >= 3 ? `${ptsCount} corners set ›` : 'Open Map ›';
+      if (settings.boundaryType === 'Circle' && settings.circleCenter) {
+        document.getElementById('lblBoundary').innerText = `Circle (${settings.circleRadius}m) ›`;
+      } else if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length >= 3) {
+        document.getElementById('lblBoundary').innerText = `${settings.boundaryPoints.length} corners ›`;
+      } else {
+        document.getElementById('lblBoundary').innerText = 'Set Zone ›';
+      }
       hostUpdateSettings();
       showScreen('lobbyScreen');
     }
@@ -1134,8 +1242,18 @@
     }
 
     function generateRandomChestInZone() {
+      if (settings.boundaryType === 'Circle' && settings.circleCenter) {
+        const angle = Math.random() * Math.PI * 2;
+        const rMeters = Math.sqrt(Math.random()) * (settings.circleRadius * 0.85);
+        const degOffset = rMeters / 111320;
+        return {
+          lat: settings.circleCenter[0] + Math.cos(angle) * degOffset,
+          lng: settings.circleCenter[1] + Math.sin(angle) * degOffset,
+          openedBy: null
+        };
+      }
       const pts = settings.boundaryPoints;
-      if (pts && pts.length >= 3) {
+      if (settings.boundaryType === 'Custom' && pts && pts.length >= 3) {
         let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
         pts.forEach(p => {
           if (p[0] < minLat) minLat = p[0];
@@ -1151,12 +1269,12 @@
           }
         }
       }
-      const c = getSafeCoords();
+      if (!myCoords) return null;
       const angle = Math.random() * Math.PI * 2;
       const distDeg = (25 + Math.random() * 55) / 111320;
       return {
-        lat: c[0] + Math.cos(angle) * distDeg,
-        lng: c[1] + Math.sin(angle) * distDeg,
+        lat: myCoords[0] + Math.cos(angle) * distDeg,
+        lng: myCoords[1] + Math.sin(angle) * distDeg,
         openedBy: null
       };
     }
@@ -1168,7 +1286,7 @@
 
       if (settings.randomChest) {
         const chest = generateRandomChestInZone();
-        db.ref(`rooms/${roomCode}/chest`).set(chest);
+        if (chest) db.ref(`rooms/${roomCode}/chest`).set(chest);
       } else {
         db.ref(`rooms/${roomCode}/chest`).remove();
       }
@@ -1180,7 +1298,6 @@
 
     function launchLiveMap() {
       showScreen('mapScreen');
-      const center = getSafeCoords();
       document.getElementById('hudRoomPin').innerText = `ROOM: ${roomCode}`;
       document.getElementById('walkieContainer').style.display = settings.walkie ? 'flex' : 'none';
       document.getElementById('hostCheatDockRow').style.display = isHost ? 'flex' : 'none';
@@ -1189,30 +1306,55 @@
 
       setTimeout(() => {
         if (!gameMap) {
-          gameMap = L.map('map', { zoomControl: false }).setView(center, 18);
+          gameMap = L.map('map', { zoomControl: false });
           addCrispDarkMap(gameMap);
         }
         gameMap.invalidateSize();
-        gameMap.setView(center, 18);
 
-        if (!myMarker) {
-          myMarker = L.marker(center, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(gameMap);
+        if (myCoords) {
+          gameMap.setView(myCoords, 18);
+          if (!myMarker) {
+            myMarker = L.marker(myCoords, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(gameMap);
+          }
+        } else if (settings.circleCenter) {
+          gameMap.setView(settings.circleCenter, 17);
         }
 
-        if (boundaryShape) gameMap.removeLayer(boundaryShape);
-        if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length >= 3) {
-          boundaryShape = L.polygon(settings.boundaryPoints, { color: '#a855f7', fillOpacity: 0.12 }).addTo(gameMap);
-        }
-
+        drawActiveZoneOnGameMap(1);
         renderChestOnMap();
         renderGameMarkers(false);
       }, 150);
 
       if (pingTimerInterval) clearInterval(pingTimerInterval);
       pingTimerInterval = setInterval(() => {
-        const interval = settings.revealInterval || 30;
         const elapsedSec = Math.floor((Date.now() - matchStartTime) / 1000);
-        const rem = interval - (elapsedSec % interval);
+        const headstartSec = settings.headstart || 0;
+
+        // 1. Handle Runner Hide / Escape Head Start Phase
+        if (elapsedSec < headstartSec) {
+          isHeadstartPhase = true;
+          const hideLeft = headstartSec - elapsedSec;
+          document.getElementById('headstartBanner').style.display = 'block';
+          document.getElementById('headstartCountdown').innerText = hideLeft;
+          document.getElementById('hudPingClock').innerText = `Hide: ${hideLeft}s`;
+          return;
+        } else if (isHeadstartPhase) {
+          isHeadstartPhase = false;
+          document.getElementById('headstartBanner').style.display = 'none';
+          document.getElementById('feedPill').innerText = "🔥 Hide time over! Hunters unleashed!";
+        }
+
+        // 2. Shrink Circle smoothly over 10 minutes if Storm is enabled
+        if (settings.storm && settings.boundaryType === 'Circle') {
+          const huntElapsed = elapsedSec - headstartSec;
+          const shrinkFactor = Math.max(0.25, 1 - (huntElapsed / 600));
+          drawActiveZoneOnGameMap(shrinkFactor);
+        }
+
+        // 3. Regular Location Ping Countdown
+        const interval = settings.revealInterval || 30;
+        const huntSec = elapsedSec - headstartSec;
+        const rem = interval - (huntSec % interval);
         document.getElementById('hudPingClock').innerText = `Next Ping: ${rem}s`;
 
         if (rem <= 3 && rem > 0 && lastBeepSecond !== rem) {
@@ -1220,11 +1362,44 @@
           playCountdownTick(rem === 1 ? 880 : 520);
         }
 
-        if (rem === interval && elapsedSec > 0) {
+        if (rem === interval && huntSec > 0) {
           lastBeepSecond = -1;
           triggerBriefPingFlash();
         }
       }, 1000);
+    }
+
+    let currentEffectiveRadius = 250;
+    function drawActiveZoneOnGameMap(shrinkFactor) {
+      if (!gameMap) return;
+      if (boundaryShape) { gameMap.removeLayer(boundaryShape); boundaryShape = null; }
+
+      if (settings.boundaryType === 'Circle' && settings.circleCenter) {
+        currentEffectiveRadius = Math.round((settings.circleRadius || 250) * shrinkFactor);
+        boundaryShape = L.circle(settings.circleCenter, {
+          radius: currentEffectiveRadius,
+          color: '#a855f7',
+          fillColor: '#a855f7',
+          fillOpacity: 0.1
+        }).addTo(gameMap);
+      } else if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length >= 3) {
+        boundaryShape = L.polygon(settings.boundaryPoints, { color: '#a855f7', fillOpacity: 0.12 }).addTo(gameMap);
+      }
+      checkZoneCompliance();
+    }
+
+    function checkZoneCompliance() {
+      const warnEl = document.getElementById('zoneWarnBanner');
+      if (!myCoords) { warnEl.style.display = 'none'; return; }
+
+      let outside = false;
+      if (settings.boundaryType === 'Circle' && settings.circleCenter) {
+        const d = getDist(myCoords[0], myCoords[1], settings.circleCenter[0], settings.circleCenter[1]);
+        if (d > currentEffectiveRadius) outside = true;
+      } else if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length >= 3) {
+        if (!isPointInPolygon(myCoords, settings.boundaryPoints)) outside = true;
+      }
+      warnEl.style.display = outside ? 'block' : 'none';
     }
 
     function playCountdownTick(freq) {
@@ -1300,14 +1475,14 @@
         if (!allPlayers[id]) { gameMap.removeLayer(otherMarkers[id]); delete otherMarkers[id]; }
       });
 
-      const myC = getSafeCoords();
       let nearestHunterDist = Infinity;
 
       Object.entries(allPlayers).forEach(([id, p]) => {
+        // Skip players whose real GPS hasn't locked yet
         if (id === playerId || !p.lat || !p.lng) return;
 
-        if (p.role === 'HUNTER') {
-          const d = getDist(myC[0], myC[1], p.lat, p.lng);
+        if (myCoords && p.role === 'HUNTER') {
+          const d = getDist(myCoords[0], myCoords[1], p.lat, p.lng);
           if (d < nearestHunterDist) nearestHunterDist = d;
         }
 
@@ -1335,9 +1510,9 @@
       }
     }
 
-    // --- 7. AUTO-CATCH PROXIMITY (WITHIN 10 METERS) ---
+    // --- 7. AUTO-CATCH PROXIMITY (ACTIVE AFTER HIDE TIME ENDS) ---
     function checkAutoCatchProximity() {
-      if (myRole !== 'HUNTER' || myStatus !== 'ALIVE' || !myCoords) return;
+      if (isHeadstartPhase || myRole !== 'HUNTER' || myStatus !== 'ALIVE' || !myCoords) return;
 
       Object.entries(allPlayers).forEach(([pid, p]) => {
         if (pid !== playerId && p.role === 'RUNNER' && p.status === 'ALIVE' && p.lat && p.lng) {
@@ -1400,7 +1575,7 @@
       }, 1000);
     }
 
-    // --- 9. HOST-ONLY CHEAT CODES (1010..9090: RADAR + LOUD SIREN ON OPPONENTS) ---
+    // --- 9. HOST-ONLY CHEAT CODES ---
     function submitHostCheatCode() {
       if (!isHost) return;
       const code = document.getElementById('cheatCodeInput').value.trim();
@@ -1410,8 +1585,8 @@
         return alert("Invalid Cheat Code! Use 1010, 2020, 3030, 4040, 5050, 6060, 7070, 8080, or 9090.");
       }
 
-      const level = parseInt(code[0], 10); // 1 to 9
-      const radarSeconds = 10 + level * 5; // 15s up to 55s
+      const level = parseInt(code[0], 10);
+      const radarSeconds = 10 + level * 5;
 
       activateTimedRadar(radarSeconds);
 
@@ -1462,14 +1637,13 @@
 
     function openDedicatedSpyScreen() {
       showScreen('spyScreen');
-      const center = getSafeCoords();
       setTimeout(() => {
         if (!spyMap) {
-          spyMap = L.map('spyMap', { zoomControl: false }).setView(center, 18);
+          spyMap = L.map('spyMap', { zoomControl: false });
           addCrispDarkMap(spyMap);
         }
         spyMap.invalidateSize();
-        spyMap.setView(center, 18);
+        if (myCoords) spyMap.setView(myCoords, 18);
         renderSpyScreenData();
       }, 150);
     }
@@ -1480,7 +1654,6 @@
         if (!allPlayers[id]) { spyMap.removeLayer(spyMarkers[id]); delete spyMarkers[id]; }
       });
 
-      const myC = getSafeCoords();
       const listBox = document.getElementById('spyRosterList');
       listBox.innerHTML = '';
 
@@ -1494,7 +1667,7 @@
           spyMarkers[id].setIcon(icon);
         }
 
-        const dist = id === playerId ? 'You' : `${Math.round(getDist(myC[0], myC[1], p.lat, p.lng))}m away`;
+        const dist = (id === playerId) ? 'You' : (myCoords ? `${Math.round(getDist(myCoords[0], myCoords[1], p.lat, p.lng))}m away` : 'Live');
         const row = document.createElement('div');
         row.className = 'row-between';
         row.style.padding = '8px 4px';
