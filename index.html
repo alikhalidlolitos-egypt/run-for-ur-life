@@ -165,7 +165,7 @@
     }
 
     /* MAP STYLING */
-    #map, #boundaryMap, #spyMap { height: 100%; width: 100%; background: #11131a !important; }
+    #map, #boundaryMap, #spyMap, #catchSelectMap { height: 100%; width: 100%; background: #11131a !important; }
     .dark-google-tiles { filter: invert(92%) hue-rotate(210deg) brightness(95%) contrast(95%); }
 
     /* IN-GAME HUD */
@@ -197,6 +197,14 @@
     }
     .hunter-avatar-pin img, .runner-avatar-pin img { width: 100%; height: 100%; object-fit: cover; }
 
+    /* VISIBLE CHEST ICON ON MAP */
+    .chest-map-pin {
+      font-size: 28px;
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.85));
+      animation: purplePulse 1.6s infinite;
+      display: flex; align-items: center; justify-content: center;
+    }
+
     .banner-stack {
       position: absolute; top: 68px; left: 12px; right: 12px; z-index: 1000;
       display: flex; flex-direction: column; gap: 6px; pointer-events: none;
@@ -222,7 +230,7 @@
     }
 
     .gps-locate-btn {
-      position: absolute; right: 14px; bottom: 165px; z-index: 1000;
+      position: absolute; right: 14px; bottom: 175px; z-index: 1000;
       width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--border);
       background: rgba(19, 16, 34, 0.95); color: #fff; font-size: 20px;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
@@ -251,13 +259,13 @@
       background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
-    /* SMALLER INVISIBLE SPY MODE TRIGGER IN BOTTOM-LEFT CORNER */
+    /* SMALL INVISIBLE SPY MODE TRIGGER IN BOTTOM-LEFT CORNER */
     #bottomLeftSpyTrigger {
       position: fixed;
       bottom: 2px;
       left: 2px;
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       background: transparent;
       border: none;
       opacity: 0;
@@ -265,8 +273,10 @@
       cursor: pointer;
     }
 
-    /* DEDICATED SPY MODE SCREEN */
+    /* DEDICATED SPY MODE & CATCH SELECT MAP SCREENS */
     #spyScreen { z-index: 2800; }
+    #catchSelectScreen { z-index: 2700; }
+
     .spy-top-bar {
       position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1000;
       background: rgba(10, 8, 18, 0.96); border: 1px solid var(--purple-bright);
@@ -312,6 +322,11 @@
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
       padding: 10px; font-size: 22px; cursor: pointer;
     }
+    .saved-code-card {
+      background: var(--surface-2); border: 1px solid var(--purple-bright);
+      border-radius: 14px; padding: 12px; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
   </style>
 </head>
 <body>
@@ -324,11 +339,11 @@
         <div style="display:flex; align-items:center; gap:10px;">
           <span style="font-size:24px;">📲</span>
           <div>
-            <div style="font-size:13px; font-weight:900;">Install Run For Ur Life</div>
-            <div style="font-size:11px; color:#e9d5ff;">Play full-screen & keep GPS active</div>
+            <div style="font-size:13px; font-weight:900;">Download as an App</div>
+            <div style="font-size:11px; color:#e9d5ff;">Works on Android & iOS Home Screen</div>
           </div>
         </div>
-        <button class="install-btn" onclick="triggerInstallApp()">Download as an App</button>
+        <button class="install-btn" onclick="triggerInstallApp()">Install App</button>
       </div>
 
       <div class="home-top">
@@ -424,11 +439,23 @@
             <label class="switch"><input type="checkbox" id="chkStorm" checked onchange="hostUpdateSettings()"><span class="slider"></span></label>
           </div>
         </div>
+      </div>
+
+      <!-- Mystery Chests Settings -->
+      <span class="sec-title">Mystery Chests & Spawn Timer</span>
+      <div class="panel">
         <div class="setting-item">
           <div class="row-between">
-            <span style="font-weight:700; font-size:14px;">📦 Random Mystery Chest in Zone</span>
+            <span style="font-weight:700; font-size:14px;">📦 Enable Visible Map Chests</span>
             <label class="switch"><input type="checkbox" id="chkRandomChest" checked onchange="hostUpdateSettings()"><span class="slider"></span></label>
           </div>
+        </div>
+        <div class="setting-item">
+          <div class="row-between">
+            <span style="font-weight:700; font-size:14px;">⏳ New Chest Respawn Time</span>
+            <span class="val-badge" id="lblChestTime">45s</span>
+          </div>
+          <input type="range" id="rngChestTime" min="15" max="180" step="15" value="45" oninput="hostUpdateSettings()" />
         </div>
       </div>
 
@@ -439,8 +466,8 @@
         <div class="mode-card" id="modeInfection" onclick="hostSetMode('Infection')">🧟 Infection Hunt</div>
       </div>
 
-      <!-- Timers (Hiding / Escape Time + Ping Interval) -->
-      <span class="sec-title">Hide Time & Radar Timers</span>
+      <!-- Timers -->
+      <span class="sec-title">Hide Time & Ping Timers</span>
       <div class="panel">
         <div class="setting-item">
           <div class="row-between">
@@ -545,7 +572,7 @@
           <span style="font-size:12px; font-weight:800;">Circle Radius (Tap map to move center)</span>
           <span class="val-badge" id="lblCircleRadius">250m</span>
         </div>
-        <input type="range" id="rngCircleRadius" min="50" max="1000" step="25" value="250" oninput="updateCircleRadius()" />
+        <input type="range" id="rngCircleRadius" min="50" max="2000" step="25" value="250" oninput="updateCircleRadius()" />
       </div>
 
       <p id="editorHintText" style="font-size:12px; color:var(--muted); text-align:center;">
@@ -577,7 +604,7 @@
     <!-- Bottom Dock -->
     <div class="game-dock">
       <div class="row-between" style="font-size:12px; color:var(--muted); padding:0 4px;">
-        <span id="chestDistanceText">📦 Locating Mystery Chest...</span>
+        <span id="chestDistanceText">📦 Chest visible on map</span>
         <span id="nearestHunterText" style="color:var(--purple-bright); font-weight:800;"></span>
       </div>
 
@@ -586,9 +613,11 @@
         <button id="pttAllBtn" class="ptt-btn">📢 Hold: All Radio</button>
       </div>
 
-      <!-- Cheat Code Button (Visible ONLY to Host) -->
-      <div class="dock-row" id="hostCheatDockRow" style="display:none;">
-        <button class="dock-btn" onclick="openModal('cheatModal')">🔑 Enter Cheat Code</button>
+      <div class="dock-row">
+        <!-- Saved Codes Button (Available to ALL players who unlock chests) -->
+        <button class="dock-btn" id="savedCodesBtn" onclick="openSavedCodesModal()">🎒 Saved Codes (0)</button>
+        <!-- Select Runner's Place to Catch (Visible to HUNTERS) -->
+        <button class="dock-btn" id="hunterCatchPlaceBtn" style="background:linear-gradient(90deg,#9333ea,#7e22ce); border-color:#c084fc;" onclick="openCatchSelectScreen()">🎯 Select Runner's Place</button>
       </div>
 
       <div style="text-align:center; font-size:10px; color:var(--muted); padding-top:2px;">
@@ -596,11 +625,31 @@
       </div>
     </div>
 
-    <!-- SMALLER INVISIBLE SPY MODE TRIGGER IN BOTTOM-LEFT CORNER -->
+    <!-- SMALL INVISIBLE SPY MODE TRIGGER IN BOTTOM-LEFT CORNER -->
     <button id="bottomLeftSpyTrigger" onclick="openSpyCodePrompt()" aria-label="Hidden"></button>
   </div>
 
-  <!-- ==================== 5. DEDICATED SPY MODE SCREEN ==================== -->
+  <!-- ==================== 5. SELECT RUNNER'S PLACE TO CATCH SCREEN (5m RANGE) ==================== -->
+  <div id="catchSelectScreen" class="screen">
+    <div class="spy-top-bar">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="background:var(--purple); color:#fff; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:900;">CATCH MODE</span>
+        <span style="font-size:12px; font-weight:800; color:#f3e8ff;">Tap Runner's spot (5m range)</span>
+      </div>
+      <button onclick="closeCatchSelectScreen()" style="background:var(--surface-2); color:#fff; border:1px solid var(--border); border-radius:10px; padding:7px 14px; font-size:12px; font-weight:900; cursor:pointer;">
+        Cancel
+      </button>
+    </div>
+
+    <div id="catchSelectMap"></div>
+
+    <div class="spy-roster-drawer" style="text-align:center;">
+      <div style="font-size:13px; font-weight:800; color:#f3e8ff;">Tap directly on the map where the Runner is standing.</div>
+      <div style="font-size:11px; color:var(--muted); margin-top:4px;">Only your position and the play zone are shown. If a Runner is within 5 meters of your tap, they will be caught!</div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. DEDICATED SPY MODE SCREEN ==================== -->
   <div id="spyScreen" class="screen">
     <div class="spy-top-bar">
       <div style="display:flex; align-items:center; gap:8px;">
@@ -617,6 +666,34 @@
   </div>
 
   <!-- ==================== MODALS ==================== -->
+  <!-- iOS / Manual App Install Guide Modal -->
+  <div id="iosInstallModal" class="modal">
+    <div class="modal-box">
+      <h3>Install Run For Ur Life</h3>
+      <p style="font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5;">
+        Add this game directly to your Home Screen as a full-screen app:
+      </p>
+      <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px; margin:12px 0; text-align:left; font-size:13px; line-height:1.7;">
+        <div><b>1.</b> Tap the <b>Share (⬆️)</b> or <b>Menu (⋮)</b> button in your browser bar.</div>
+        <div><b>2.</b> Tap <b>"Add to Home Screen"</b> (or <b>"Install App"</b>).</div>
+        <div><b>3.</b> Open it from your Home Screen icon!</div>
+      </div>
+      <button class="btn-main" style="padding:12px;" onclick="closeModal('iosInstallModal')">Got It</button>
+    </div>
+  </div>
+
+  <!-- Saved Chest Codes Modal -->
+  <div id="savedCodesModal" class="modal">
+    <div class="modal-box">
+      <h3>🎒 Saved Chest Codes</h3>
+      <p style="font-size:12px; color:var(--muted); margin:6px 0 12px;">
+        Each code is single-use. Activate a code to reveal enemies for 15s & blast a loud siren on the Hunter's phone!
+      </p>
+      <div id="savedCodesListContainer" style="max-height:220px; overflow-y:auto; margin-bottom:12px;"></div>
+      <button class="dock-btn" style="width:100%; padding:12px;" onclick="closeModal('savedCodesModal')">Close</button>
+    </div>
+  </div>
+
   <!-- Avatar Picker Modal -->
   <div id="avatarModal" class="modal">
     <div class="modal-box">
@@ -661,19 +738,6 @@
     </div>
   </div>
 
-  <!-- Host Cheat Code Modal -->
-  <div id="cheatModal" class="modal">
-    <div class="modal-box">
-      <h3>Host Cheat Code</h3>
-      <p style="font-size:12px; color:var(--muted);">Enter a 4-digit Cheat Code to reveal opponents & blast sirens on their devices.</p>
-      <input type="tel" inputmode="numeric" id="cheatCodeInput" placeholder="1010" maxlength="4" />
-      <div style="display:flex; gap:8px;">
-        <button class="dock-btn" style="padding:12px;" onclick="closeModal('cheatModal')">Cancel</button>
-        <button class="btn-main" style="padding:12px;" onclick="submitHostCheatCode()">Activate</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Leaflet & Firebase -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -711,7 +775,7 @@
         }
         deferredInstallPrompt = null;
       } else {
-        alert("To install as an App:\n• Android Chrome: Tap the 3 dots (⋮) → 'Install app' or 'Add to Home screen'.\n• iPhone Safari: Tap Share (↑) → 'Add to Home Screen'.");
+        openModal('iosInstallModal');
       }
     }
 
@@ -802,14 +866,15 @@
       reader.readAsDataURL(file);
     }
 
-    // --- 3. STATE & PURE REAL GPS (NO HARDCODED BUE FALLBACK!) ---
+    // --- 3. STATE & PURE REAL GPS ---
     let roomCode = "";
     let isHost = false;
     let myRole = "RUNNER";
     let myStatus = "ALIVE";
-    let myCoords = null; // Remains null until REAL device GPS locks!
+    let myCoords = null;
     let matchStartTime = 0;
     let pingTimerInterval = null;
+    let chestRespawnInterval = null;
     let hideOpponentsTimeout = null;
     let lastBeepSecond = -1;
 
@@ -818,12 +883,14 @@
     let lastVoiceId = null;
     let lastSirenId = null;
 
-    const HOST_CHEAT_CODES = ['1010', '2020', '3030', '4040', '5050', '6060', '7070', '8080', '9090'];
+    // Player's Saved 4-Digit Random Chest Codes (Single-use)
+    let mySavedCodes = [];
 
     let settings = {
       mode: "Manhunt",
       revealInterval: 30,
       headstart: 30,
+      chestTime: 45,
       infection: true,
       walkie: true,
       showDist: true,
@@ -837,8 +904,9 @@
 
     let allPlayers = {};
     let activeChest = null;
-    let gameMap = null, boundaryMap = null, spyMap = null;
+    let gameMap = null, boundaryMap = null, spyMap = null, catchSelectMap = null;
     let myMarker = null, otherMarkers = {}, spyMarkers = {}, chestMarker = null, boundaryShape = null;
+    let catchSelfMarker = null, catchZoneShape = null, catchTapPulse = null;
     let editorTool = "Circle";
     let editorDots = [], editorPoly = null, editorCircle = null;
 
@@ -857,7 +925,6 @@
       document.getElementById('homeGpsStatus').innerText = `Locked (±${Math.round(pos.coords.accuracy)}m)`;
       document.getElementById('homeGpsStatus').style.color = 'var(--green)';
 
-      // If user hasn't picked a circle center yet, default it to their REAL GPS location
       if (!settings.circleCenter) {
         settings.circleCenter = [...myCoords];
       }
@@ -880,18 +947,20 @@
         spyMap.setView(myCoords, 18);
       }
 
+      if (catchSelfMarker) {
+        catchSelfMarker.setLatLng(myCoords);
+      }
+
       if (roomCode) {
         pushMyPlayer();
         if (document.getElementById('mapScreen').classList.contains('active')) {
           checkChestProximity();
-          checkAutoCatchProximity();
           checkZoneCompliance();
         }
       }
     }
 
     if ("geolocation" in navigator) {
-      // Immediate fast fix + continuous high-accuracy tracking
       navigator.geolocation.getCurrentPosition(handleNewGpsFix, () => {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
       navigator.geolocation.watchPosition(
         handleNewGpsFix,
@@ -903,7 +972,6 @@
       );
     }
 
-    // Periodic push ONLY when real myCoords exists
     setInterval(() => {
       if (roomCode && myCoords) {
         pushMyPlayer();
@@ -970,8 +1038,8 @@
         }
 
         if (document.getElementById('mapScreen').classList.contains('active')) {
+          updateGameRoleUI();
           renderGameMarkers(false);
-          checkAutoCatchProximity();
         }
         if (document.getElementById('spyScreen').classList.contains('active')) {
           renderSpyScreenData();
@@ -989,7 +1057,7 @@
 
       ref.child('chest').on('value', (snap) => {
         activeChest = snap.val();
-        renderChestOnMap();
+        renderVisibleChestOnMap();
       });
 
       ref.child('startedAt').on('value', (snap) => {
@@ -1004,11 +1072,12 @@
         if (snap.val()) document.getElementById('feedPill').innerText = snap.val();
       });
 
+      // Listen for Saved Chest Code Activation Sirens
       ref.child('siren').on('value', (snap) => {
         const s = snap.val();
         if (!s || s.id === lastSirenId || s.senderId === playerId) return;
         lastSirenId = s.id;
-        playCheatSirenByLevel(s.level);
+        playLoudSirenSound();
       });
 
       ref.child('voice').on('value', (snap) => {
@@ -1023,7 +1092,6 @@
     }
 
     function pushMyPlayer() {
-      // Only send lat/lng if we have a REAL GPS fix (never send fake coordinates!)
       db.ref(`rooms/${roomCode}/players/${playerId}`).set({
         name: getDisplayName(),
         avatarType: myAvatarType,
@@ -1109,6 +1177,7 @@
       if (!isHost) return;
       settings.headstart = parseInt(document.getElementById('rngHeadstart').value);
       settings.revealInterval = parseInt(document.getElementById('rngReveal').value);
+      settings.chestTime = parseInt(document.getElementById('rngChestTime').value);
       settings.infection = document.getElementById('chkInfection').checked;
       settings.walkie = document.getElementById('chkWalkie').checked;
       settings.showDist = document.getElementById('chkShowDist').checked;
@@ -1117,6 +1186,7 @@
 
       document.getElementById('lblHeadstart').innerText = settings.headstart + 's';
       document.getElementById('lblReveal').innerText = settings.revealInterval + 's';
+      document.getElementById('lblChestTime').innerText = settings.chestTime + 's';
       db.ref(`rooms/${roomCode}/settings`).set(settings);
     }
 
@@ -1300,7 +1370,6 @@
       showScreen('mapScreen');
       document.getElementById('hudRoomPin').innerText = `ROOM: ${roomCode}`;
       document.getElementById('walkieContainer').style.display = settings.walkie ? 'flex' : 'none';
-      document.getElementById('hostCheatDockRow').style.display = isHost ? 'flex' : 'none';
       updateGameRoleUI();
       initWalkieTalkie();
 
@@ -1321,16 +1390,29 @@
         }
 
         drawActiveZoneOnGameMap(1);
-        renderChestOnMap();
+        renderVisibleChestOnMap();
         renderGameMarkers(false);
       }, 150);
+
+      // Host periodic Chest Respawn Timer
+      if (chestRespawnInterval) clearInterval(chestRespawnInterval);
+      if (isHost && settings.randomChest) {
+        chestRespawnInterval = setInterval(() => {
+          if (!activeChest || activeChest.openedBy) {
+            const nextChest = generateRandomChestInZone();
+            if (nextChest) {
+              db.ref(`rooms/${roomCode}/chest`).set(nextChest);
+              db.ref(`rooms/${roomCode}/feed`).set("📦 A new Mystery Chest appeared on the map!");
+            }
+          }
+        }, (settings.chestTime || 45) * 1000);
+      }
 
       if (pingTimerInterval) clearInterval(pingTimerInterval);
       pingTimerInterval = setInterval(() => {
         const elapsedSec = Math.floor((Date.now() - matchStartTime) / 1000);
         const headstartSec = settings.headstart || 0;
 
-        // 1. Handle Runner Hide / Escape Head Start Phase
         if (elapsedSec < headstartSec) {
           isHeadstartPhase = true;
           const hideLeft = headstartSec - elapsedSec;
@@ -1344,14 +1426,12 @@
           document.getElementById('feedPill').innerText = "🔥 Hide time over! Hunters unleashed!";
         }
 
-        // 2. Shrink Circle smoothly over 10 minutes if Storm is enabled
         if (settings.storm && settings.boundaryType === 'Circle') {
           const huntElapsed = elapsedSec - headstartSec;
           const shrinkFactor = Math.max(0.25, 1 - (huntElapsed / 600));
           drawActiveZoneOnGameMap(shrinkFactor);
         }
 
-        // 3. Regular Location Ping Countdown
         const interval = settings.revealInterval || 30;
         const huntSec = elapsedSec - headstartSec;
         const rem = interval - (huntSec % interval);
@@ -1454,6 +1534,9 @@
       tag.innerText = myStatus === 'CAUGHT' ? 'CAUGHT' : myRole;
       tag.className = 'role-tag ' + (myStatus === 'CAUGHT' ? 'tag-caught' : myRole === 'HUNTER' ? 'tag-hunter' : 'tag-runner');
       document.getElementById('pttTeamBtn').innerText = `🎙️ Hold: ${myRole}S`;
+
+      // Show "Select Runner's Place" button ONLY when player is an alive HUNTER
+      document.getElementById('hunterCatchPlaceBtn').style.display = (myRole === 'HUNTER' && myStatus === 'ALIVE') ? 'block' : 'none';
     }
 
     function renderGameMarkers(allowOpponentReveal = false) {
@@ -1478,7 +1561,6 @@
       let nearestHunterDist = Infinity;
 
       Object.entries(allPlayers).forEach(([id, p]) => {
-        // Skip players whose real GPS hasn't locked yet
         if (id === playerId || !p.lat || !p.lng) return;
 
         if (myCoords && p.role === 'HUNTER') {
@@ -1510,48 +1592,171 @@
       }
     }
 
-    // --- 7. AUTO-CATCH PROXIMITY (ACTIVE AFTER HIDE TIME ENDS) ---
-    function checkAutoCatchProximity() {
-      if (isHeadstartPhase || myRole !== 'HUNTER' || myStatus !== 'ALIVE' || !myCoords) return;
+    // --- 7. SELECT RUNNER'S PLACE ON CLEAN MAP TO CATCH (WITHIN 5 METERS) ---
+    function openCatchSelectScreen() {
+      if (isHeadstartPhase) {
+        return alert("⏳ Wait for Hide Time to finish before catching Runners!");
+      }
+      if (!myCoords) {
+        return alert("Waiting for your GPS signal...");
+      }
 
+      showScreen('catchSelectScreen');
+      setTimeout(() => {
+        if (!catchSelectMap) {
+          catchSelectMap = L.map('catchSelectMap', { zoomControl: false });
+          addCrispDarkMap(catchSelectMap);
+
+          catchSelectMap.on('click', (e) => {
+            handleCatchMapTap(e.latlng.lat, e.latlng.lng);
+          });
+        }
+        catchSelectMap.invalidateSize();
+        catchSelectMap.setView(myCoords, 19);
+
+        // Draw ONLY Hunter's own marker & play zone (NO other player pins!)
+        if (catchSelfMarker) catchSelectMap.removeLayer(catchSelfMarker);
+        catchSelfMarker = L.marker(myCoords, {
+          icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData)
+        }).addTo(catchSelectMap);
+
+        if (catchZoneShape) { catchSelectMap.removeLayer(catchZoneShape); catchZoneShape = null; }
+        if (settings.boundaryType === 'Circle' && settings.circleCenter) {
+          catchZoneShape = L.circle(settings.circleCenter, {
+            radius: currentEffectiveRadius,
+            color: '#a855f7',
+            fillColor: '#a855f7',
+            fillOpacity: 0.1
+          }).addTo(catchSelectMap);
+        } else if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length >= 3) {
+          catchZoneShape = L.polygon(settings.boundaryPoints, { color: '#a855f7', fillOpacity: 0.12 }).addTo(catchSelectMap);
+        }
+      }, 150);
+    }
+
+    function handleCatchMapTap(tapLat, tapLng) {
+      if (catchTapPulse) catchSelectMap.removeLayer(catchTapPulse);
+      catchTapPulse = L.circle([tapLat, tapLng], {
+        radius: 5,
+        color: '#facc15',
+        fillColor: '#facc15',
+        fillOpacity: 0.35
+      }).addTo(catchSelectMap);
+
+      let caughtAny = false;
       Object.entries(allPlayers).forEach(([pid, p]) => {
         if (pid !== playerId && p.role === 'RUNNER' && p.status === 'ALIVE' && p.lat && p.lng) {
-          const d = getDist(myCoords[0], myCoords[1], p.lat, p.lng);
-          if (d <= 10) {
+          const distFromTap = getDist(tapLat, tapLng, p.lat, p.lng);
+          if (distFromTap <= 5) {
+            caughtAny = true;
             db.ref(`rooms/${roomCode}/players/${pid}/status`).set('CAUGHT');
             db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} CAUGHT ${p.name}!`);
-            if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
           }
         }
       });
+
+      if (caughtAny) {
+        if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
+        alert("🎯 DIRECT HIT! Runner caught!");
+        closeCatchSelectScreen();
+      } else {
+        alert("❌ Missed! No Runner is within 5 meters of that spot.");
+      }
     }
 
-    // --- 8. MYSTERY CHEST (HIDDEN ON MAP, DISTANCE ONLY, AUTO-RADAR ON FIND) ---
-    function renderChestOnMap() {
-      if (chestMarker && gameMap) {
+    function closeCatchSelectScreen() {
+      showScreen('mapScreen');
+      setTimeout(() => { if (gameMap) gameMap.invalidateSize(); }, 100);
+    }
+
+    // --- 8. VISIBLE MYSTERY CHESTS + SAVED 4-DIGIT CODES (SINGLE USE) ---
+    function renderVisibleChestOnMap() {
+      if (!gameMap) return;
+      if (chestMarker) {
         gameMap.removeLayer(chestMarker);
         chestMarker = null;
       }
-      if (!activeChest || activeChest.openedBy) {
-        document.getElementById('chestDistanceText').innerText = "📦 No active Mystery Chest";
+
+      if (activeChest && !activeChest.openedBy) {
+        chestMarker = L.marker([activeChest.lat, activeChest.lng], {
+          icon: L.divIcon({
+            html: `<div class="chest-map-pin">📦</div>`,
+            className: '',
+            iconSize: [32, 32],
+            iconAnchor: [16, 16]
+          })
+        }).addTo(gameMap).bindPopup("<b>Mystery Chest</b><br>Walk within 20m to unlock a 4-digit code!");
+      } else {
+        document.getElementById('chestDistanceText').innerText = "📦 Waiting for next chest...";
       }
     }
 
     function checkChestProximity() {
-      if (!myCoords || !activeChest || activeChest.openedBy) {
-        document.getElementById('chestDistanceText').innerText = "📦 No active Mystery Chest";
-        return;
-      }
+      if (!myCoords || !activeChest || activeChest.openedBy) return;
 
       const d = getDist(myCoords[0], myCoords[1], activeChest.lat, activeChest.lng);
-      document.getElementById('chestDistanceText').innerText = `📦 Mystery Chest: ${Math.round(d)}m away`;
+      document.getElementById('chestDistanceText').innerText = `📦 Chest on map: ${Math.round(d)}m away`;
 
       if (d <= 20) {
+        // Generate random 4-digit code & save it to player's Saved Codes
+        const random4Digit = Math.floor(1000 + Math.random() * 9000).toString();
+        mySavedCodes.push(random4Digit);
+        updateSavedCodesBadge();
+
         db.ref(`rooms/${roomCode}/chest/openedBy`).set(getDisplayName());
-        db.ref(`rooms/${roomCode}/feed`).set(`📦 ${getDisplayName()} found the Mystery Chest! (15s Radar)`);
+        db.ref(`rooms/${roomCode}/feed`).set(`📦 ${getDisplayName()} opened the Mystery Chest!`);
         if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-        activateTimedRadar(15);
+
+        alert(`📦 CHEST UNLOCKED!\n\nYou won code: ${random4Digit}\nIt is saved in your "Saved Codes" button. Tap it anytime for single-use activation!`);
       }
+    }
+
+    function updateSavedCodesBadge() {
+      document.getElementById('savedCodesBtn').innerText = `🎒 Saved Codes (${mySavedCodes.length})`;
+    }
+
+    function openSavedCodesModal() {
+      const box = document.getElementById('savedCodesListContainer');
+      box.innerHTML = '';
+
+      if (mySavedCodes.length === 0) {
+        box.innerHTML = `<div style="padding:18px; color:var(--muted); font-size:13px;">No saved codes yet. Walk up to a 📦 Chest on the map to win a code!</div>`;
+      } else {
+        mySavedCodes.forEach((code, idx) => {
+          const card = document.createElement('div');
+          card.className = 'saved-code-card';
+          card.innerHTML = `
+            <div style="text-align:left;">
+              <div style="font-family:monospace; font-size:20px; font-weight:900; color:var(--gold); letter-spacing:2px;">${code}</div>
+              <div style="font-size:11px; color:var(--muted);">Single-use Radar + Siren</div>
+            </div>
+            <button onclick="activateSavedCode(${idx})" style="background:var(--purple); color:#fff; border:none; border-radius:10px; padding:9px 14px; font-size:12px; font-weight:900; cursor:pointer;">
+              Activate
+            </button>
+          `;
+          box.appendChild(card);
+        });
+      }
+      openModal('savedCodesModal');
+    }
+
+    function activateSavedCode(index) {
+      const code = mySavedCodes[index];
+      if (!code) return;
+
+      // Single-use: remove immediately upon activation
+      mySavedCodes.splice(index, 1);
+      updateSavedCodesBadge();
+      closeModal('savedCodesModal');
+
+      activateTimedRadar(15);
+
+      db.ref(`rooms/${roomCode}/siren`).set({
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        senderId: playerId,
+        code: code
+      });
+      db.ref(`rooms/${roomCode}/feed`).set(`⚡ ${getDisplayName()} activated Chest Code ${code}!`);
     }
 
     function activateTimedRadar(seconds) {
@@ -1575,30 +1780,7 @@
       }, 1000);
     }
 
-    // --- 9. HOST-ONLY CHEAT CODES ---
-    function submitHostCheatCode() {
-      if (!isHost) return;
-      const code = document.getElementById('cheatCodeInput').value.trim();
-      closeModal('cheatModal');
-
-      if (!HOST_CHEAT_CODES.includes(code)) {
-        return alert("Invalid Cheat Code! Use 1010, 2020, 3030, 4040, 5050, 6060, 7070, 8080, or 9090.");
-      }
-
-      const level = parseInt(code[0], 10);
-      const radarSeconds = 10 + level * 5;
-
-      activateTimedRadar(radarSeconds);
-
-      db.ref(`rooms/${roomCode}/siren`).set({
-        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        senderId: playerId,
-        level: level
-      });
-      db.ref(`rooms/${roomCode}/feed`).set(`⚡ Host activated Cheat ${code}!`);
-    }
-
-    function playCheatSirenByLevel(level) {
+    function playLoudSirenSound() {
       try {
         if (navigator.vibrate) navigator.vibrate([500, 150, 500, 150, 500, 150, 500]);
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1607,11 +1789,10 @@
         osc.type = 'sawtooth';
         gain.gain.value = 1.0;
 
-        const baseFreq = 750 + (level * 45);
-        osc.frequency.setValueAtTime(baseFreq, ctx.currentTime);
+        osc.frequency.setValueAtTime(850, ctx.currentTime);
         for (let i = 0; i < 6; i++) {
-          osc.frequency.linearRampToValueAtTime(baseFreq + 320, ctx.currentTime + i * 0.4 + 0.2);
-          osc.frequency.linearRampToValueAtTime(baseFreq, ctx.currentTime + (i + 1) * 0.4);
+          osc.frequency.linearRampToValueAtTime(1200, ctx.currentTime + i * 0.4 + 0.2);
+          osc.frequency.linearRampToValueAtTime(850, ctx.currentTime + (i + 1) * 0.4);
         }
 
         osc.connect(gain);
@@ -1621,7 +1802,7 @@
       } catch {}
     }
 
-    // --- 10. SEPARATE SPY MODE ---
+    // --- 9. SEPARATE SPY MODE ---
     function openSpyCodePrompt() {
       document.getElementById('spyPassInput').value = '';
       openModal('spyPasscodeModal');
@@ -1689,7 +1870,7 @@
       }, 100);
     }
 
-    // --- 11. 3-CHANNEL WALKIE-TALKIE ---
+    // --- 10. 3-CHANNEL WALKIE-TALKIE ---
     let mediaRec = null, audioChunks = [], voiceChannel = null;
     function initWalkieTalkie() {
       const bind = (btn, chanFn) => {
