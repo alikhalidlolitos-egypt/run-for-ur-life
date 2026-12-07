@@ -56,47 +56,56 @@
       90% { transform: translateX(5px); }
     }
     @keyframes redBlinkFlash {
-      0% { opacity: 0.75; }
-      50% { opacity: 0.25; }
+      0% { opacity: 0.85; background: rgba(220, 38, 38, 0.6); }
+      50% { opacity: 0.3; background: rgba(185, 28, 28, 0.4); }
       100% { opacity: 0; }
     }
     .shake-denied { animation: denyShake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
     #redBlinkOverlay {
-      position: fixed; inset: 0; z-index: 4000;
-      background: rgba(220, 38, 38, 0.45);
-      box-shadow: inset 0 0 70px rgba(239, 68, 68, 0.95);
-      pointer-events: none;
-      display: none;
+      position: fixed; inset: 0; z-index: 4000; pointer-events: none; display: none;
     }
     #redBlinkOverlay.flash {
-      display: block;
-      animation: redBlinkFlash 0.48s ease-out forwards;
+      display: block; animation: redBlinkFlash 0.48s ease-out forwards;
+    }
+
+    /* شاشة التحميل الأولية */
+    #loadingScreen {
+      position: fixed; inset: 0; z-index: 5000; background: #05040a;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      transition: opacity 0.6s ease;
+    }
+    .loader-title {
+      font-size: 32px; font-weight: 900; background: linear-gradient(90deg, #fff, #c084fc);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; position: relative;
+    }
+    .loader-title::after {
+      content: ''; position: absolute; bottom: -6px; left: 0; width: 100%; height: 3px;
+      background: linear-gradient(90deg, #9333ea, #c084fc, #10b981); border-radius: 999px;
+      transform: skewX(-15deg);
+    }
+    .loader-dots { display: flex; gap: 8px; margin-top: 10px; }
+    .loader-dot {
+      width: 12px; height: 12px; border-radius: 50%; background: var(--purple-bright);
+      animation: dotBounce 0.6s infinite alternate;
+    }
+    .loader-dot:nth-child(2) { animation-delay: 0.2s; }
+    .loader-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dotBounce {
+      from { transform: translateY(0); opacity: 0.4; }
+      to { transform: translateY(-10px); opacity: 1; }
     }
 
     .scroll-area { flex: 1; overflow-y: auto; padding: 20px 16px 36px; display: flex; flex-direction: column; gap: 14px; }
 
     .install-banner {
       background: linear-gradient(135deg, rgba(107, 33, 168, 0.85), rgba(30, 14, 58, 0.95));
-      border: 1px solid var(--purple-bright);
-      border-radius: 18px;
-      padding: 13px 15px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      border: 1px solid var(--purple-bright); border-radius: 18px; padding: 13px 15px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       box-shadow: 0 8px 28px rgba(147, 51, 234, 0.35);
     }
     .install-btn {
-      background: linear-gradient(90deg, #f3e8ff, #ffffff);
-      color: #3b0764;
-      border: none;
-      border-radius: 11px;
-      padding: 9px 13px;
-      font-size: 12px;
-      font-weight: 900;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      background: linear-gradient(90deg, #f3e8ff, #ffffff); color: #3b0764; border: none;
+      border-radius: 11px; padding: 9px 13px; font-size: 12px; font-weight: 900; cursor: pointer; white-space: nowrap;
     }
 
     .home-top { display: flex; align-items: center; justify-content: space-between; }
@@ -104,8 +113,7 @@
     .avatar-circle {
       width: 60px; height: 60px; border-radius: 20px; background: var(--surface-2);
       border: 2px solid var(--purple-bright); overflow: hidden; display: flex; align-items: center;
-      justify-content: center; font-size: 28px; position: relative;
-      box-shadow: 0 0 26px rgba(168, 85, 247, 0.5);
+      justify-content: center; font-size: 28px; position: relative; box-shadow: 0 0 26px rgba(168, 85, 247, 0.5);
     }
     .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
     .avatar-edit-tag {
@@ -114,12 +122,8 @@
     }
 
     .panel {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      background: var(--surface); backdrop-filter: blur(14px); border: 1px solid var(--border);
+      border-radius: 22px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
     }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
@@ -130,8 +134,7 @@
     .action-card:active { transform: scale(0.98); }
     .card-host {
       background: linear-gradient(135deg, rgba(88, 28, 135, 0.78), rgba(17, 10, 34, 0.95));
-      border-color: rgba(192, 132, 252, 0.5);
-      box-shadow: 0 10px 28px rgba(147, 51, 234, 0.28);
+      border-color: rgba(192, 132, 252, 0.5); box-shadow: 0 10px 28px rgba(147, 51, 234, 0.28);
     }
     .card-join {
       background: linear-gradient(135deg, rgba(46, 16, 101, 0.65), rgba(12, 8, 24, 0.95));
@@ -150,16 +153,35 @@
     }
     .clean-input:focus { border-color: var(--purple-bright); box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.25); }
 
-    .site-footer {
-      margin-top: auto;
-      padding: 16px 10px 6px;
-      text-align: center;
-      border-top: 1px solid rgba(168, 85, 247, 0.2);
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.6;
+    /* أنيماشن قطع البازل الحقيقية (Dovetail Puzzle Code UI) */
+    .puzzle-dovetail-container {
+      display: flex; gap: 8px; justify-content: center; align-items: center; margin: 18px 0;
     }
-    .site-footer strong { color: var(--purple-bright); font-weight: 800; }
+    .puzzle-piece {
+      width: 54px; height: 68px; background: rgba(15, 10, 28, 0.95);
+      border: 2px solid var(--border); border-radius: 14px; display: flex;
+      align-items: center; justify-content: center; font-size: 26px; font-weight: 900;
+      color: #fff; transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.6); position: relative;
+    }
+    .puzzle-piece.filled {
+      border-color: var(--purple-bright); background: rgba(147, 51, 234, 0.3);
+      transform: translateY(-4px) scale(1.06); box-shadow: 0 8px 25px rgba(147, 51, 234, 0.5);
+    }
+    .puzzle-piece.success {
+      border-color: var(--green); background: rgba(16, 185, 129, 0.3); color: #6ee7b7;
+      transform: scale(1.02); box-shadow: 0 0 30px rgba(16, 185, 129, 0.8);
+    }
+    .puzzle-piece.error {
+      border-color: #ef4444; background: rgba(239, 68, 68, 0.3); color: #fca5a5;
+      animation: denyShake 0.4s ease;
+    }
+
+    .site-footer {
+      margin-top: auto; padding: 16px 10px 6px; text-align: center;
+      border-top: 1px solid rgba(168, 85, 247, 0.2); color: var(--muted); font-size: 12px; line-height: 1.6;
+    }
+    .site-footer strong { color: var(--purple-bright); font-weight: 800; cursor: pointer; }
 
     .top-bar {
       height: 62px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
@@ -170,7 +192,6 @@
 
     .setting-item { display: flex; flex-direction: column; gap: 10px; padding: 13px 0; border-bottom: 1px solid rgba(168, 85, 247, 0.18); }
     .setting-item:last-child { border-bottom: none; padding-bottom: 0; }
-    .setting-item:first-child { padding-top: 0; }
     .val-badge { background: rgba(147, 51, 234, 0.22); border: 1px solid var(--purple-bright); padding: 4px 10px; border-radius: 8px; font-size: 13px; font-weight: 800; color: #f3e8ff; }
     input[type="range"] { width: 100%; accent-color: var(--purple-bright); height: 6px; }
 
@@ -195,8 +216,9 @@
     .btn-main {
       width: 100%; padding: 15px; border-radius: 14px; border: none; font-size: 16px; font-weight: 900;
       cursor: pointer; background: linear-gradient(90deg, #9333ea, #6b21a8); color: #fff;
-      box-shadow: 0 6px 22px rgba(147, 51, 234, 0.45);
+      box-shadow: 0 6px 22px rgba(147, 51, 234, 0.45); transition: transform 0.2s ease;
     }
+    .btn-main.disabled { opacity: 0.4; pointer-events: none; filter: grayscale(50%); }
 
     #map, #boundaryMap, #spyMap, #catchSelectMap { height: 100%; width: 100%; background: #090710 !important; }
     .dark-google-tiles { filter: invert(92%) hue-rotate(215deg) brightness(94%) contrast(96%); }
@@ -218,10 +240,9 @@
       70% { transform: scale(1.05); box-shadow: 0 0 0 16px rgba(168, 85, 247, 0); }
       100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(168, 85, 247, 0); }
     }
-    @keyframes greenPulse {
-      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(10, 185, 129, 0.9); }
-      70% { transform: scale(1.08); box-shadow: 0 0 0 18px rgba(10, 185, 129, 0); }
-      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(10, 185, 129, 0); }
+    @keyframes runnerRun {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(-3deg); }
     }
     .hunter-avatar-pin {
       width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
@@ -236,18 +257,12 @@
     .hunter-avatar-pin img, .runner-avatar-pin img { width: 100%; height: 100%; object-fit: cover; }
 
     .chest-map-pin {
-      font-size: 28px;
-      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.85));
-      animation: purplePulse 1.6s infinite;
-      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.85));
+      animation: purplePulse 1.6s infinite; display: flex; align-items: center; justify-content: center;
     }
-
     .checkpoint-pin {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: #10b981; border: 3px solid #ecfdf5; color: #052e16;
-      font-weight: 900; font-size: 14px;
-      display: flex; align-items: center; justify-content: center;
-      animation: greenPulse 1.3s infinite;
+      width: 34px; height: 34px; border-radius: 50%; background: #10b981; border: 3px solid #ecfdf5;
+      color: #052e16; font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center; animation: purplePulse 1.3s infinite;
     }
 
     .banner-stack {
@@ -261,33 +276,27 @@
     }
     .headstart-alert {
       background: linear-gradient(90deg, #059669, #047857); color: #fff; padding: 10px;
-      border-radius: 12px; font-weight: 900; font-size: 13px; text-align: center;
-      border: 1px solid #6ee7b7; display: none;
+      border-radius: 12px; font-weight: 900; font-size: 13px; text-align: center; border: 1px solid #6ee7b7; display: none;
     }
     .zone-warn-alert {
-      background: #dc2626; color: #fff; padding: 9px;
-      border-radius: 12px; font-weight: 900; font-size: 13px; text-align: center;
-      border: 1px solid #fecaca; display: none;
+      background: #dc2626; color: #fff; padding: 9px; border-radius: 12px;
+      font-weight: 900; font-size: 13px; text-align: center; border: 1px solid #fecaca; display: none;
     }
     .feed-pill {
       background: rgba(16, 11, 30, 0.92); border: 1px solid var(--border); color: #f3e8ff;
-      padding: 6px 14px; border-radius: 999px; font-size: 12px; align-self: center;
-      text-align: center; max-width: 92%;
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; align-self: center; text-align: center; max-width: 92%;
     }
 
     .gps-locate-btn {
-      position: absolute; right: 14px; bottom: 185px; z-index: 1000;
-      width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--border);
-      background: rgba(16, 11, 30, 0.95); color: #fff; font-size: 20px;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+      position: absolute; right: 14px; bottom: 185px; z-index: 1000; width: 46px; height: 46px;
+      border-radius: 14px; border: 1px solid var(--border); background: rgba(16, 11, 30, 0.95);
+      color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.5);
     }
 
     .game-dock {
       position: absolute; bottom: 14px; left: 12px; right: 12px; z-index: 1000;
-      background: rgba(10, 7, 20, 0.95); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 20px; padding: 12px;
-      display: flex; flex-direction: column; gap: 8px;
+      background: rgba(10, 7, 20, 0.95); backdrop-filter: blur(12px); border: 1px solid var(--border);
+      border-radius: 20px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
     }
     .walkie-bar { display: flex; gap: 6px; }
     .ptt-btn {
@@ -295,8 +304,7 @@
       background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 800; touch-action: none;
     }
     .ptt-btn.recording {
-      background: var(--purple) !important; border-color: #f3e8ff !important; color: #fff !important;
-      animation: purplePulse 0.8s infinite;
+      background: var(--purple) !important; border-color: #f3e8ff !important; color: #fff !important; animation: purplePulse 0.8s infinite;
     }
     .dock-row { display: flex; gap: 6px; }
     .dock-btn {
@@ -307,24 +315,21 @@
     #caughtRedScreen {
       position: fixed; inset: 0; z-index: 3200;
       background: radial-gradient(circle at center, #b91c1c 0%, #450a0a 75%, #1a0303 100%);
-      display: none; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px; text-align: center;
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center;
     }
     #caughtRedScreen.active { display: flex; }
 
     #hunterGotGreenScreen {
       position: fixed; inset: 0; z-index: 3250;
       background: radial-gradient(circle at center, #059669 0%, #064e3b 75%, #022c22 100%);
-      display: none; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px; text-align: center;
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center;
     }
     #hunterGotGreenScreen.active { display: flex; }
 
     #winnerScreen {
       position: fixed; inset: 0; z-index: 3300;
       background: radial-gradient(circle at center, #581c87 0%, #090514 80%);
-      display: none; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px; text-align: center;
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center;
     }
     #winnerScreen.active { display: flex; }
 
@@ -338,26 +343,34 @@
 
     .spy-top-bar {
       position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1000;
-      background: rgba(10, 7, 20, 0.96); border: 1px solid var(--purple-bright);
-      border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
-      box-shadow: 0 0 25px rgba(168, 85, 247, 0.5);
+      background: rgba(10, 7, 20, 0.96); border: 1px solid var(--purple-bright); border-radius: 16px;
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 0 25px rgba(168, 85, 247, 0.5);
     }
     .spy-roster-drawer {
       position: absolute; bottom: 14px; left: 12px; right: 12px; z-index: 1000;
-      background: rgba(10, 7, 20, 0.96); border: 1px solid var(--purple);
-      border-radius: 18px; padding: 12px; max-height: 190px; overflow-y: auto;
+      background: rgba(10, 7, 20, 0.96); border: 1px solid var(--purple); border-radius: 18px; padding: 12px; max-height: 190px; overflow-y: auto;
     }
+
+    .spy-compass-overlay {
+      position: absolute; top: 80px; left: 50%; transform: translateX(-50%); z-index: 2850;
+      background: rgba(10, 7, 20, 0.88); border: 1px solid var(--purple-bright); border-radius: 20px;
+      padding: 12px 20px; display: none; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 0 30px rgba(147, 51, 234, 0.5); pointer-events: none;
+    }
+    .spy-arrow-grid { display: grid; grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(3, 36px); gap: 4px; }
+    .spy-arrow-cell {
+      background: rgba(29, 20, 54, 0.9); border: 1px solid var(--border); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--muted);
+    }
+    .spy-arrow-cell.active { background: var(--purple); color: #fff; box-shadow: 0 0 12px var(--purple-bright); }
 
     #boundaryScreen { z-index: 200; }
     .boundary-sheet {
-      position: absolute; bottom: 0; left: 0; right: 0; z-index: 1000;
-      background: #100b1e; border-top: 1px solid var(--border);
-      border-radius: 22px 22px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 1000; background: #100b1e;
+      border-top: 1px solid var(--border); border-radius: 22px 22px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 12px;
     }
     .tab-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .tab-btn {
-      padding: 10px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer;
+      padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer;
     }
     .tab-btn.active { border-color: var(--purple-bright); color: #f3e8ff; background: rgba(168, 85, 247, 0.28); }
 
@@ -367,23 +380,55 @@
     }
     .modal-box {
       background: #120c22; border: 1px solid var(--border); border-radius: 22px;
-      padding: 20px; width: 100%; max-width: 340px; text-align: center;
-      box-shadow: 0 12px 35px rgba(0,0,0,0.65);
-    }
-    .modal-box input {
-      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: #07050e; color: #fff; font-size: 18px; text-align: center; margin: 10px 0;
-      letter-spacing: 3px; text-transform: uppercase;
+      padding: 20px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 12px 35px rgba(0,0,0,0.65);
     }
     .emoji-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0; }
     .emoji-opt {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; font-size: 22px; cursor: pointer;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 22px; cursor: pointer;
     }
     .saved-code-card {
-      background: var(--surface-2); border: 1px solid var(--purple-bright);
-      border-radius: 14px; padding: 12px; margin-bottom: 8px;
-      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface-2); border: 1px solid var(--purple-bright); border-radius: 14px;
+      padding: 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* شاشة تسجيل الدخول المحدثة طبقاً لوصف الصورة */
+    #authScreen {
+      position: fixed; inset: 0; z-index: 4500; display: flex; flex-direction: column; background: #05040a; overflow: hidden;
+    }
+    .auth-container {
+      flex: 1; display: flex; flex-direction: row; transition: transform 0.4s ease; height: 100%; width: 200%;
+    }
+    .auth-pane {
+      width: 50%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; overflow-y: auto; position: relative;
+    }
+    
+    /* اللمبة الأرجوانية التفاعلية في اليسار الأعلى */
+    .purple-lamp-container {
+      position: absolute; top: 18px; left: 18px; display: flex; align-items: center; gap: 8px; z-index: 20;
+    }
+    .purple-lamp {
+      width: 44px; height: 44px; border-radius: 50%; background: #9333ea;
+      box-shadow: 0 0 30px #c084fc, inset 0 0 10px #fff; cursor: pointer;
+      animation: lampGlow 2s infinite alternate; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .purple-lamp.super-glow {
+      transform: scale(1.2);
+      box-shadow: 0 0 60px #fff, 0 0 30px #c084fc;
+      background: #c084fc;
+    }
+    @keyframes lampGlow {
+      from { box-shadow: 0 0 15px #9333ea, inset 0 0 8px #fff; }
+      to { box-shadow: 0 0 35px #c084fc, inset 0 0 18px #fff; }
+    }
+    .contact-us-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--purple-bright);
+      padding: 6px 12px; border-radius: 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+
+    /* الشخصية الأرجوانية المتحركة (Runner Animation) في الجانب */
+    .runner-character-anim {
+      font-size: 50px; margin-bottom: 8px; animation: runnerRun 0.8s infinite ease-in-out;
+      filter: drop-shadow(0 0 15px rgba(192, 132, 252, 0.6));
     }
   </style>
 </head>
@@ -391,8 +436,67 @@
 
   <div id="redBlinkOverlay"></div>
 
+  <!-- شاشة التحميل الأولية -->
+  <div id="loadingScreen">
+    <div class="loader-title">Run For Ur Life</div>
+    <div class="loader-dots">
+      <div class="loader-dot"></div>
+      <div class="loader-dot"></div>
+      <div class="loader-dot"></div>
+    </div>
+  </div>
+
+  <!-- شاشة تسجيل الدخول وإنشاء الحساب مع اللمبة والشخصية المتحركة -->
+  <div id="authScreen" class="screen active" style="z-index:4600;">
+    <div class="auth-container" id="authSlider">
+      
+      <!-- Login Pane (Left) -->
+      <div class="auth-pane">
+        <div class="purple-lamp-container">
+          <div class="purple-lamp" id="interactiveLamp" onclick="togglePurpleLamp()" title="Tap to switch lamp glow"></div>
+          <button class="contact-us-btn" onclick="openWhatsAppChat()">Contact Us</button>
+        </div>
+
+        <div style="font-size:36px; margin-bottom:10px;">🏃‍♂️</div>
+        <h2 style="font-size:22px; font-weight:900; margin-bottom:4px;">Welcome Back</h2>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:20px;">Made with ❤️ by Ali Khalid</p>
+        
+        <div style="width:100%; max-width:300px; display:flex; flex-direction:column; gap:12px; text-align:left;">
+          <input type="email" id="loginEmail" class="clean-input" placeholder="Email address" oninput="checkLoginForm()" />
+          <input type="password" id="loginPass" class="clean-input" placeholder="Password (min 6 chars)" oninput="checkLoginForm()" />
+          
+          <button id="loginBtn" class="btn-main disabled" onclick="executeFirebaseLogin()">Sign In</button>
+          
+          <div style="text-align:center; font-size:12px; margin-top:8px; color:var(--muted);">
+            Don't have an account? <span style="color:var(--purple-bright); font-weight:800; cursor:pointer;" onclick="switchAuthMode('signup')">Sign Up</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Signup Pane (Right) -->
+      <div class="auth-pane" style="background: linear-gradient(135deg, #0d071c, #160b2b);">
+        <div class="runner-character-anim">🏃</div>
+        <h2 style="font-size:22px; font-weight:900; margin-bottom:4px;">Create Account</h2>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:20px;">Join the ultimate live tracking chase</p>
+
+        <div style="width:100%; max-width:300px; display:flex; flex-direction:column; gap:12px; text-align:left;">
+          <input type="text" id="signupName" class="clean-input" placeholder="Username / Callsign" oninput="checkSignupForm()" />
+          <input type="email" id="signupEmail" class="clean-input" placeholder="Email address" oninput="checkSignupForm()" />
+          <input type="password" id="signupPass" class="clean-input" placeholder="Password (min 6 chars)" oninput="checkSignupForm()" />
+          
+          <button id="signupBtn" class="btn-main disabled" onclick="executeFirebaseSignup()">Sign Up</button>
+          
+          <div style="text-align:center; font-size:12px; margin-top:8px; color:var(--muted);">
+            Already have an account? <span style="color:var(--purple-bright); font-weight:800; cursor:pointer;" onclick="switchAuthMode('login')">Sign In</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
   <!-- ==================== 1. HOME SCREEN ==================== -->
-  <div id="homeScreen" class="screen active">
+  <div id="homeScreen" class="screen">
     <div class="scroll-area">
       <div class="install-banner" id="installAppBanner">
         <div style="display:flex; align-items:center; gap:10px;">
@@ -434,7 +538,7 @@
         <span style="color:var(--purple-bright); font-size:22px;">›</span>
       </div>
 
-      <div class="action-card card-join" onclick="openModal('joinModal')">
+      <div class="action-card card-join" onclick="openPuzzleModal('Enter Room PIN', 4, 'JOIN_ROOM')">
         <div style="display:flex; align-items:center; gap:14px;">
           <div class="card-icon">↪</div>
           <div>
@@ -453,7 +557,7 @@
       </div>
 
       <footer class="site-footer">
-        <div>This website has been coded by <strong>Ali Khalid</strong>.</div>
+        <div>Designed with love by <strong onclick="openWhatsAppChat()">Ali Khalid</strong></div>
         <div>All rights reserved 2026.</div>
       </footer>
     </div>
@@ -465,14 +569,14 @@
       <button class="back-btn" onclick="leaveLobby()">←</button>
       <div style="text-align:center;">
         <div style="font-weight:900; font-size:16px;">Room PIN: <span id="lobbyCodeText" style="color:var(--gold);">----</span></div>
-        <div style="font-size:11px; color:var(--muted);">Tap a player to switch Hunter / Runner</div>
+        <div style="font-size:11px; color:var(--muted);">Active Arena Lobby</div>
       </div>
       <button onclick="copyRoomCode()" style="background:var(--surface-2); border:1px solid var(--border); color:#fff; padding:7px 11px; border-radius:10px; font-size:12px; font-weight:800;">Copy</button>
     </div>
 
     <div class="scroll-area" style="padding-bottom:105px;">
       <div class="row-between">
-        <span class="sec-title">Players (Tap Role to Assign)</span>
+        <span class="sec-title">Players & Roster Library</span>
         <span id="lobbyCountText" style="font-size:12px; color:var(--muted); font-weight:700;">1 / 50</span>
       </div>
       <div class="panel" id="lobbyPlayersBox" style="padding:10px 14px;"></div>
@@ -552,7 +656,7 @@
       </div>
 
       <footer class="site-footer">
-        <div>This website has been coded by <strong>Ali Khalid</strong>.</div>
+        <div>Designed with love by <strong onclick="openWhatsAppChat()">Ali Khalid</strong></div>
         <div>All rights reserved 2026.</div>
       </footer>
     </div>
@@ -562,7 +666,7 @@
     </div>
   </div>
 
-  <!-- ==================== 2B. GUEST WAITING LOBBY ==================== -->
+  <!-- ==================== 2B. GUEST WAITING LOBBY / APPROVAL ==================== -->
   <div id="guestLobbyScreen" class="screen">
     <div class="top-bar">
       <button class="back-btn" onclick="leaveLobby()">←</button>
@@ -572,43 +676,49 @@
 
     <div class="scroll-area" style="justify-content:center; align-items:center; text-align:center;">
       <div class="panel" style="width:100%; max-width:360px; padding:24px;">
-        <div style="font-size:42px; margin-bottom:10px;">⏳</div>
-        <div style="font-size:20px; font-weight:900; margin-bottom:6px;">Waiting for Host</div>
-        <div style="font-size:13px; color:var(--muted); margin-bottom:18px;">The Host is setting up the zone and assigning roles.</div>
+        <div style="font-size:42px; margin-bottom:10px;" id="approvalStatusIcon">⏳</div>
+        <div style="font-size:20px; font-weight:900; margin-bottom:6px;" id="approvalStatusTitle">Waiting for Host Approval</div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:18px;" id="approvalStatusDesc">Your join request has been sent to the Host.</div>
 
-        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:16px;">
-          <div style="font-size:11px; color:var(--muted); font-weight:800;">YOUR ASSIGNED ROLE</div>
-          <div id="guestAssignedRoleText" style="font-size:20px; font-weight:900; color:var(--green); margin-top:4px;">RUNNER</div>
+        <div id="waitingApprovalSpinnerBox" style="margin:16px 0;">
+          <div style="font-size:12px; color:var(--purple-bright); font-weight:800; animation: purplePulse 1s infinite;">Connecting to Host Arena...</div>
         </div>
 
-        <div style="font-size:12px; font-weight:800; color:var(--muted); text-align:left; margin-bottom:8px;">PLAYERS IN ARENA</div>
+        <div id="guestRoleChoiceBox" style="display:none; flex-direction:column; gap:12px; margin-top:10px;">
+          <div style="font-size:12px; font-weight:800; color:var(--green);">🎉 APPROVED! CHOOSE YOUR COMBAT ROLE:</div>
+          <button onclick="selectMyRoleInRoom('HUNTER')" style="padding:14px; border-radius:14px; border:2px solid var(--purple-bright); background:var(--purple); color:#fff; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+            <span>👻</span> Join as Hunter (Red Ghost)
+          </button>
+          <button onclick="selectMyRoleInRoom('RUNNER')" style="padding:14px; border-radius:14px; border:2px solid var(--green); background:#059669; color:#fff; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+            <span>🏃</span> Join as Runner (Green Sprinter)
+          </button>
+        </div>
+
+        <div style="font-size:12px; font-weight:800; color:var(--muted); text-align:left; margin:16px 0 8px;">PLAYERS IN ARENA LIBRARY</div>
         <div id="guestPlayersList" style="text-align:left;"></div>
       </div>
 
       <footer class="site-footer" style="width:100%;">
-        <div>This website has been coded by <strong>Ali Khalid</strong>.</div>
+        <div>Designed with love by <strong onclick="openWhatsAppChat()">Ali Khalid</strong></div>
         <div>All rights reserved 2026.</div>
       </footer>
     </div>
   </div>
 
-  <!-- ==================== 3. CIRCLE & PLAY ZONE EDITOR ==================== -->
+  <!-- ==================== 3. ZONE EDITOR ==================== -->
   <div id="boundaryScreen" class="screen">
     <div class="top-bar" style="position:absolute; top:0; left:0; right:0; z-index:1000; background:rgba(10,8,18,0.92);">
       <button class="back-btn" onclick="showScreen('lobbyScreen')">←</button>
       <div style="font-weight:900;">Set Circle or Zone</div>
       <button onclick="clearEditorItems()" style="background:none; border:none; color:var(--pink); font-weight:800;">Reset</button>
     </div>
-
     <div id="boundaryMap"></div>
-
     <div class="boundary-sheet">
       <div class="tab-3">
         <button class="tab-btn active" id="tabCircle" onclick="setEditorTool('Circle')">⭕ Circle Zone</button>
         <button class="tab-btn" id="tabCustom" onclick="setEditorTool('Custom')">⬠ Custom Area</button>
         <button class="tab-btn" id="tabOff" onclick="setEditorTool('Off')">🚫 No Zone</button>
       </div>
-
       <div id="circleRadiusBox">
         <div class="row-between" style="margin-bottom:6px;">
           <span style="font-size:12px; font-weight:800;">Circle Radius (Tap map to move center)</span>
@@ -616,7 +726,6 @@
         </div>
         <input type="range" id="rngCircleRadius" min="50" max="2000" step="25" value="250" oninput="updateCircleRadius()" />
       </div>
-
       <p id="editorHintText" style="font-size:12px; color:var(--muted); text-align:center;">
         Tap on the map to center the play circle around your location.
       </p>
@@ -624,7 +733,7 @@
     </div>
   </div>
 
-  <!-- ==================== 4. LIVE GAME MAP SCREEN ==================== -->
+  <!-- ==================== 4. LIVE MAP SCREEN ==================== -->
   <div id="mapScreen" class="screen">
     <div class="game-hud">
       <span id="hudRoleTag" class="role-tag tag-runner">RUNNER</span>
@@ -640,7 +749,6 @@
     </div>
 
     <button class="gps-locate-btn" onclick="recenterToMyGps()" title="Center on me">📍</button>
-
     <div id="map"></div>
 
     <div class="game-dock">
@@ -660,19 +768,21 @@
       </div>
 
       <div class="dock-row" id="spectatorJoinDock" style="display:none;">
-        <button class="dock-btn" style="background:#7e22ce; color:#fff;" onclick="spectatorJoinAsRole('HUNTER')">👹 Join as Hunter</button>
+        <button class="dock-btn" style="background:#7e22ce; color:#fff;" onclick="spectatorJoinAsRole('HUNTER')">👻 Join as Hunter</button>
         <button class="dock-btn" style="background:#059669; color:#fff;" onclick="spectatorJoinAsRole('RUNNER')">🏃 Ask to Join (Runner)</button>
       </div>
 
-      <div style="text-align:center; font-size:10px; color:var(--muted); padding-top:2px;">
-        This website has been coded by <span style="color:var(--purple-bright); font-weight:700;">Ali Khalid</span>. All rights reserved 2026.
+      <div style="text-align:center; font-size:10px; color:var(--muted); padding-top:2px; display:flex; justify-content:center; gap:8px; align-items:center;">
+        <span>Designed with love by <strong style="cursor:pointer; color:var(--purple-bright);" onclick="openWhatsAppChat()">Ali Khalid</strong></span>
+        <span>•</span>
+        <span style="color:var(--pink); cursor:pointer; font-weight:800;" onclick="leaveLobby()">🚪 Leave Arena</span>
       </div>
     </div>
 
-    <button id="bottomLeftSpyTrigger" onclick="openSpyCodePrompt()" aria-label="Hidden"></button>
+    <button id="bottomLeftSpyTrigger" onclick="openSpyPuzzlePrompt()" aria-label="Hidden"></button>
   </div>
 
-  <!-- ==================== 5A. RED CAUGHT SCREEN ==================== -->
+  <!-- ==================== 5A. CAUGHT SCREEN ==================== -->
   <div id="caughtRedScreen">
     <div style="font-size:64px; margin-bottom:12px;">🚨</div>
     <div style="font-size:32px; font-weight:900; color:#fff; letter-spacing:1px; text-shadow:0 4px 20px rgba(0,0,0,0.6);">
@@ -683,8 +793,8 @@
     </p>
 
     <div style="width:100%; max-width:320px; display:flex; flex-direction:column; gap:12px;">
-      <button onclick="chooseAfterCaught('HUNTER')" style="padding:16px; border-radius:16px; border:2px solid #f3e8ff; background:#7e22ce; color:#fff; font-size:16px; font-weight:900; cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,0.45);">
-        👹 Join as a Hunter
+      <button onclick="chooseAfterCaught('HUNTER')" style="padding:16px; border-radius:16px; border:2px solid #f3e8ff; background:#7e22ce; color:#fff; font-size:16px; font-weight:900; cursor:pointer;">
+        👻 Join as a Hunter
       </button>
       <button onclick="chooseAfterCaught('SPECTATOR')" style="padding:16px; border-radius:16px; border:1px solid rgba(255,255,255,0.4); background:rgba(0,0,0,0.45); color:#fff; font-size:16px; font-weight:900; cursor:pointer;">
         👁️ Join as a Spectator
@@ -695,27 +805,26 @@
     </div>
   </div>
 
-  <!-- ==================== 5B. GREEN CATCH SUCCESS SCREEN ==================== -->
+  <!-- ==================== 5B. HUNTER CATCH SUCCESS ==================== -->
   <div id="hunterGotGreenScreen">
     <div style="font-size:68px; margin-bottom:12px;">🎯</div>
-    <div id="hunterGotTitle" style="font-size:30px; font-weight:900; color:#fff; letter-spacing:0.8px; text-shadow:0 4px 20px rgba(0,0,0,0.5);">
+    <div id="hunterGotTitle" style="font-size:30px; font-weight:900; color:#fff; letter-spacing:0.8px;">
       YOU CAUGHT RUNNER!
     </div>
     <p style="font-size:14px; color:#d1fae5; margin:10px 0 28px; font-weight:700;">
       Announce your catch on the All-Player Walkie-Talkie or continue the hunt!
     </p>
-
     <div style="width:100%; max-width:330px; display:flex; flex-direction:column; gap:14px;">
-      <button id="hunterWinWalkieBtn" class="ptt-btn" style="padding:18px; border-radius:16px; border:2px solid #ecfdf5; background:#047857; color:#fff; font-size:16px; font-weight:900; box-shadow:0 8px 24px rgba(0,0,0,0.4);">
+      <button id="hunterWinWalkieBtn" class="ptt-btn" style="padding:18px; border-radius:16px; border:2px solid #ecfdf5; background:#047857; color:#fff; font-size:16px; font-weight:900;">
         🎙️ Hold: Tell Everyone on Walkie-Talkie
       </button>
-      <button onclick="continueHunterGame()" style="padding:16px; border-radius:16px; border:none; background:#ffffff; color:#064e3b; font-size:16px; font-weight:900; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.35);">
+      <button onclick="continueHunterGame()" style="padding:16px; border-radius:16px; border:none; background:#ffffff; color:#064e3b; font-size:16px; font-weight:900; cursor:pointer;">
         ▶ Continue Game
       </button>
     </div>
   </div>
 
-  <!-- ==================== 6. RUNNER VICTORY SCREEN ==================== -->
+  <!-- ==================== 6. WINNER SCREEN ==================== -->
   <div id="winnerScreen">
     <div style="font-size:68px; margin-bottom:12px;">🏆</div>
     <div style="font-size:30px; font-weight:900; color:var(--gold); letter-spacing:1px;">
@@ -727,7 +836,7 @@
     <button onclick="leaveLobby()" class="btn-main" style="max-width:260px;">Back to Home</button>
   </div>
 
-  <!-- ==================== 7. SELECT CATCH SCREEN ==================== -->
+  <!-- ==================== 7. CATCH SELECT SCREEN ==================== -->
   <div id="catchSelectScreen" class="screen">
     <div class="spy-top-bar">
       <div style="display:flex; align-items:center; gap:8px;">
@@ -738,45 +847,77 @@
         Cancel
       </button>
     </div>
-
     <div id="catchSelectMap"></div>
-
     <div class="spy-roster-drawer" style="text-align:center;">
       <div id="catchSelectStatusMsg" style="font-size:13px; font-weight:800; color:#f3e8ff;">Tap where the Runner is standing on the map.</div>
       <div style="font-size:11px; color:var(--muted); margin-top:4px;">The Runner must be within 15m of you, and your tap within 5m of the Runner.</div>
     </div>
   </div>
 
-  <!-- ==================== 8. SPY SCREEN ==================== -->
+  <!-- ==================== 8. SPY SCREEN WITH COMPASS ==================== -->
   <div id="spyScreen" class="screen">
     <div class="spy-top-bar">
       <div style="display:flex; align-items:center; gap:8px;">
         <span style="background:var(--purple); color:#fff; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:900;">SPY MODE</span>
-        <span style="font-size:13px; font-weight:800; color:#f3e8ff;">All Players Live</span>
+        <span style="font-size:13px; font-weight:800; color:#f3e8ff;">Runners Library & Compass</span>
       </div>
       <button onclick="exitSpyScreen()" style="background:#ef4444; color:#fff; border:none; border-radius:10px; padding:7px 14px; font-size:12px; font-weight:900; cursor:pointer;">
-        Exit Spy Mode
+        Exit Spy
       </button>
+    </div>
+
+    <div class="spy-compass-overlay" id="spyCompassBox">
+      <div style="font-size:11px; font-weight:800; color:var(--gold);" id="spyTargetNameLabel">TRACKING TARGET</div>
+      <div class="spy-arrow-grid">
+        <div class="spy-arrow-cell" id="arr-NW">↖</div>
+        <div class="spy-arrow-cell" id="arr-N">⬆️</div>
+        <div class="spy-arrow-cell" id="arr-NE">↗</div>
+        <div class="spy-arrow-cell" id="arr-W">⬅️</div>
+        <div class="spy-arrow-cell active">🎯</div>
+        <div class="spy-arrow-cell" id="arr-E">➡️</div>
+        <div class="spy-arrow-cell" id="arr-SW">↙</div>
+        <div class="spy-arrow-cell" id="arr-S">⬇️</div>
+        <div class="spy-arrow-cell" id="arr-SE">↘</div>
+      </div>
+      <div style="font-size:10px; color:var(--muted);" id="spyTargetDistLabel">--m away</div>
     </div>
 
     <div id="spyMap"></div>
     <div class="spy-roster-drawer" id="spyRosterList"></div>
   </div>
 
-  <!-- ==================== MODALS ==================== -->
-  <div id="iosInstallModal" class="modal">
-    <div class="modal-box">
-      <h3>Install Run For Ur Life</h3>
-      <p style="font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5;">Install this web app on your phone's Home Screen:</p>
-      <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px; margin:12px 0; text-align:left; font-size:13px; line-height:1.7;">
-        <div><b>• iPhone (Safari):</b> Tap <b>Share (⬆️)</b> → <b>"Add to Home Screen"</b>.</div>
-        <div><b>• Android (Chrome):</b> Tap <b>Menu (⋮)</b> → <b>"Install app"</b>.</div>
+  <!-- ==================== DOVETAIL PUZZLE CODE MODAL ==================== -->
+  <div id="puzzleModal" class="modal">
+    <div class="modal-box" style="max-width:320px;">
+      <h3 id="puzzleModalTitle" style="font-size:18px; font-weight:900; margin-bottom:4px;">Enter PIN</h3>
+      <p id="puzzleModalSubtitle" style="font-size:12px; color:var(--muted); margin-bottom:12px;">Type code using puzzle dovetail animation</p>
+      
+      <div class="puzzle-dovetail-container" id="puzzlePiecesContainer"></div>
+
+      <div id="puzzleStatusText" style="font-size:12px; font-weight:800; color:var(--purple-bright); min-height:20px; margin-bottom:10px;"></div>
+
+      <input type="tel" inputmode="numeric" id="hiddenPuzzleInput" maxlength="6" style="display:block; opacity:0; position:absolute; pointer-events:none;" oninput="onPuzzleInputTyped(this.value)" />
+
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="dock-btn" style="padding:12px;" onclick="closePuzzleModal()">Cancel</button>
+        <button class="btn-main" style="padding:12px;" onclick="verifyPuzzleCodeManually()">Confirm</button>
       </div>
-      <button class="btn-main" style="padding:12px;" onclick="closeModal('iosInstallModal')">Got It</button>
     </div>
   </div>
 
-  <!-- Saved Codes Modal (Completely empty at start. Zero pre-loaded codes!) -->
+  <!-- Host Approval Modal -->
+  <div id="hostApprovalModal" class="modal">
+    <div class="modal-box">
+      <h3>🔔 Join Request</h3>
+      <p style="font-size:13px; color:var(--muted); margin:10px 0;" id="hostApprovalText">Player wants to join your room.</p>
+      <div style="display:flex; gap:10px;">
+        <button onclick="answerHostApproval(false)" class="dock-btn" style="background:#dc2626; color:#fff; padding:12px;">Reject (No)</button>
+        <button onclick="answerHostApproval(true)" class="btn-main" style="padding:12px;">Approve (Yes)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Codes Modal -->
   <div id="savedCodesModal" class="modal">
     <div class="modal-box">
       <h3>🎒 Saved Codes</h3>
@@ -784,15 +925,10 @@
         Your inventory is empty! Walk to a 📦 Chest on the map to find codes, or enter secret code <b>757576</b>.
       </p>
       <div id="savedCodesListContainer" style="max-height:170px; overflow-y:auto; margin-bottom:10px;"></div>
-
       <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:6px;">
         <div style="font-size:11px; color:var(--purple-bright); font-weight:800; margin-bottom:4px;">SECRET MASTER CODE ENTRY</div>
-        <div style="display:flex; gap:6px;">
-          <input type="tel" inputmode="numeric" id="hostSecretInput" placeholder="757576" maxlength="6" style="margin:0; padding:10px; font-size:16px;" />
-          <button onclick="activateHostSpecialCode()" class="btn-main" style="width:auto; padding:10px 16px; font-size:13px;">Unlock</button>
-        </div>
+        <button onclick="openPuzzleForSecret()" class="btn-main" style="padding:10px; font-size:13px;">Enter 757576 Code</button>
       </div>
-
       <button class="dock-btn" style="width:100%; padding:12px; margin-top:10px;" onclick="closeModal('savedCodesModal')">Close</button>
     </div>
   </div>
@@ -816,30 +952,9 @@
     </div>
   </div>
 
-  <div id="joinModal" class="modal">
-    <div class="modal-box">
-      <h3>Enter 4-Digit Room PIN</h3>
-      <p style="font-size:13px; color:var(--muted); margin-top:4px;">Type the 4 numbers shown on the Host's screen.</p>
-      <input type="tel" inputmode="numeric" id="joinCodeInput" placeholder="1234" maxlength="4" />
-      <div style="display:flex; gap:8px;">
-        <button class="dock-btn" style="padding:12px;" onclick="closeModal('joinModal')">Cancel</button>
-        <button class="btn-main" style="padding:12px;" onclick="joinRoomByCode()">Join</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="spyPasscodeModal" class="modal">
-    <div class="modal-box" style="max-width:260px;">
-      <input type="password" id="spyPassInput" inputmode="numeric" placeholder="••••••" maxlength="6" />
-      <div style="display:flex; gap:8px;">
-        <button class="dock-btn" style="padding:10px;" onclick="closeModal('spyPasscodeModal')">Cancel</button>
-        <button class="btn-main" style="padding:10px;" onclick="checkSpyPasscode()">Enter</button>
-      </div>
-    </div>
-  </div>
-
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
@@ -852,9 +967,7 @@
       theme_color: "#05040a",
       icons: [{
         src: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23581c87'/><text x='50' y='68' font-size='56' text-anchor='middle'>🤡</text></svg>",
-        sizes: "512x512",
-        type: "image/svg+xml",
-        purpose: "any maskable"
+        sizes: "512x512", type: "image/svg+xml", purpose: "any maskable"
       }]
     };
     document.getElementById('pwaManifestLink').href = URL.createObjectURL(new Blob([JSON.stringify(manifestObj)], { type: 'application/json' }));
@@ -867,78 +980,37 @@
 
     let deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
+      e.preventDefault(); deferredInstallPrompt = e;
     });
 
     async function triggerInstallApp() {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         const { outcome } = await deferredInstallPrompt.userChoice;
-        if (outcome === 'accepted') {
-          document.getElementById('installAppBanner').style.display = 'none';
-        }
+        if (outcome === 'accepted') document.getElementById('installAppBanner').style.display = 'none';
         deferredInstallPrompt = null;
       } else {
-        openModal('iosInstallModal');
+        alert("To install, use browser menu (Add to Home Screen).");
       }
     }
 
-    let wakeLock = null;
-    async function enableBackgroundKeepAlive() {
-      try {
-        if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
-      } catch {}
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        gain.gain.value = 0.0001;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-      } catch {}
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && roomCode) {
-        enableBackgroundKeepAlive();
-        if (myCoords) pushMyPlayer();
-      }
-    });
-
-    function triggerDeniedShakeAndRedBlink(screenId, statusMessage) {
-      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
-      const overlay = document.getElementById('redBlinkOverlay');
-      overlay.classList.remove('flash');
-      void overlay.offsetWidth;
-      overlay.classList.add('flash');
-
-      const targetScreen = document.getElementById(screenId);
-      if (targetScreen) {
-        targetScreen.classList.remove('shake-denied');
-        void targetScreen.offsetWidth;
-        targetScreen.classList.add('shake-denied');
-      }
-
-      if (statusMessage) {
-        const statusEl = document.getElementById('catchSelectStatusMsg');
-        if (statusEl) {
-          statusEl.innerText = statusMessage;
-          statusEl.style.color = '#fca5a5';
-        }
-      }
-    }
-
-    firebase.initializeApp({
+    // تهيئة فايربيز باستخدام بيانات مشروعك الحقيقية (jnoirmf)
+    const firebaseConfig = {
       apiKey: "AIzaSyAwkLGyGXid2sBnYVzVmtQ6ms5rV8LqTNY",
+      authDomain: "jnoirmf.firebaseapp.com",
       databaseURL: "https://jnoirmf-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "jnoirmf"
-    });
+      projectId: "jnoirmf",
+      storageBucket: "jnoirmf.firebasestorage.app",
+      messagingSenderId: "496071632928",
+      appId: "1:496071632928:web:b37cf1d6a365f555bf3445",
+      measurementId: "G-JQGT471GEQ"
+    };
+
+    firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
+    const auth = firebase.auth();
 
     const playerId = "u_" + Math.random().toString(36).substring(2, 9);
-
     let myName = localStorage.getItem('rfyl_name') || "";
     let myAvatarType = localStorage.getItem('rfyl_avatar_type') || "emoji";
     let myAvatarData = localStorage.getItem('rfyl_avatar_data') || "🤡";
@@ -990,6 +1062,234 @@
       reader.readAsDataURL(file);
     }
 
+    function openWhatsAppChat() {
+      window.open('https://wa.me/201099507848?text=Hi%20Ali%20Khalid,%20I%20checked%20out%20Run%20For%20Ur%20Life!', '_blank');
+    }
+
+    // تفاعل اللمبة الأرجوانية عند الضغط عليها
+    function togglePurpleLamp() {
+      const lamp = document.getElementById('interactiveLamp');
+      lamp.classList.toggle('super-glow');
+      if (navigator.vibrate) navigator.vibrate(50);
+    }
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const loader = document.getElementById('loadingScreen');
+        loader.style.opacity = '0';
+        setTimeout(() => loader.remove(), 600);
+      }, 2000);
+    });
+
+    // تبديل الشاشات بين Login و Signup مع الأنيماشن الجانبي
+    function switchAuthMode(mode) {
+      const slider = document.getElementById('authSlider');
+      if (mode === 'signup') {
+        slider.style.transform = 'translateX(-50%)';
+      } else {
+        slider.style.transform = 'translateX(0%)';
+      }
+    }
+
+    function checkLoginForm() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+      const btn = document.getElementById('loginBtn');
+      if (email.length > 5 && email.includes('@') && pass.length >= 6) {
+        btn.classList.remove('disabled');
+      } else {
+        btn.classList.add('disabled');
+      }
+    }
+
+    function checkSignupForm() {
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const pass = document.getElementById('signupPass').value.trim();
+      const btn = document.getElementById('signupBtn');
+      if (name.length >= 2 && email.length > 5 && email.includes('@') && pass.length >= 6) {
+        btn.classList.remove('disabled');
+      } else {
+        btn.classList.add('disabled');
+      }
+    }
+
+    function executeFirebaseLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+      auth.signInWithEmailAndPassword(email, pass).then((cred) => {
+        document.getElementById('authScreen').classList.remove('active');
+        showScreen('homeScreen');
+      }).catch(err => {
+        triggerDeniedShakeAndRedBlink('authScreen', err.message);
+      });
+    }
+
+    function executeFirebaseSignup() {
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const pass = document.getElementById('signupPass').value.trim();
+      
+      auth.createUserWithEmailAndPassword(email, pass).then((cred) => {
+        myName = name;
+        document.getElementById('nicknameInput').value = name;
+        localStorage.setItem('rfyl_name', name);
+        document.getElementById('authScreen').classList.remove('active');
+        showScreen('homeScreen');
+      }).catch(err => {
+        triggerDeniedShakeAndRedBlink('authScreen', err.message);
+      });
+    }
+
+    let puzzleContext = "JOIN_ROOM";
+    let puzzleTypedValue = "";
+    let targetPuzzleLength = 4;
+
+    function openPuzzleModal(title, length, ctx) {
+      puzzleContext = ctx;
+      targetPuzzleLength = length;
+      puzzleTypedValue = "";
+      document.getElementById('puzzleModalTitle').innerText = title;
+      document.getElementById('puzzleModalSubtitle').innerText = "Type code using puzzle dovetail animation";
+      document.getElementById('puzzleStatusText').innerText = "";
+      
+      const container = document.getElementById('puzzlePiecesContainer');
+      container.innerHTML = '';
+      for (let i = 0; i < length; i++) {
+        container.innerHTML += `<div class="puzzle-piece" id="pz-${i}"></div>`;
+      }
+
+      const input = document.getElementById('hiddenPuzzleInput');
+      input.maxLength = length;
+      input.value = "";
+      openModal('puzzleModal');
+      setTimeout(() => input.focus(), 150);
+    }
+
+    function openPuzzleForSecret() {
+      closeModal('savedCodesModal');
+      openPuzzleModal("Master Secret Code", 6, "SECRET_757576");
+    }
+
+    function openSpyPuzzlePrompt() {
+      openPuzzleModal("Spy Mode PIN", 6, "SPY_524524");
+    }
+
+    function closePuzzleModal() {
+      closeModal('puzzleModal');
+    }
+
+    function onPuzzleInputTyped(val) {
+      puzzleTypedValue = val.replace(/\D/g, '').slice(0, targetPuzzleLength);
+      const input = document.getElementById('hiddenPuzzleInput');
+      if (input.value !== puzzleTypedValue) input.value = puzzleTypedValue;
+
+      for (let i = 0; i < targetPuzzleLength; i++) {
+        const piece = document.getElementById(`pz-${i}`);
+        if (i < puzzleTypedValue.length) {
+          piece.innerText = puzzleTypedValue[i];
+          piece.classList.add('filled');
+          piece.classList.remove('error', 'success');
+        } else {
+          piece.innerText = "";
+          piece.classList.remove('filled', 'success', 'error');
+        }
+      }
+
+      if (puzzleTypedValue.length === targetPuzzleLength) {
+        verifyPuzzleCodeManually();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('puzzleModal');
+      if (modal.style.display === 'flex') {
+        const input = document.getElementById('hiddenPuzzleInput');
+        input.focus();
+        if (e.key >= '0' && e.key <= '9') {
+          if (puzzleTypedValue.length < targetPuzzleLength) {
+            puzzleTypedValue += e.key;
+            onPuzzleInputTyped(puzzleTypedValue);
+          }
+        } else if (e.key === 'Backspace') {
+          puzzleTypedValue = puzzleTypedValue.slice(0, -1);
+          onPuzzleInputTyped(puzzleTypedValue);
+        }
+      }
+    });
+
+    function verifyPuzzleCodeManually() {
+      if (puzzleTypedValue.length < targetPuzzleLength) return;
+
+      if (puzzleContext === "JOIN_ROOM") {
+        db.ref(`rooms/${puzzleTypedValue}`).once('value').then(snap => {
+          if (snap.exists()) {
+            triggerPuzzleSuccessAnimation();
+            setTimeout(() => {
+              closeModal('puzzleModal');
+              executeJoinRoom(puzzleTypedValue);
+            }, 600);
+          } else {
+            triggerPuzzleErrorAnimation("❌ Room PIN not found!");
+          }
+        });
+      } else if (puzzleContext === "SECRET_757576") {
+        if (puzzleTypedValue === "757576") {
+          triggerPuzzleSuccessAnimation();
+          setTimeout(() => {
+            closeModal('puzzleModal');
+            grantMasterSecretCodes();
+          }, 600);
+        } else {
+          triggerPuzzleErrorAnimation("❌ Invalid Master Code!");
+        }
+      } else if (puzzleContext === "SPY_524524") {
+        if (puzzleTypedValue === "524524") {
+          triggerPuzzleSuccessAnimation();
+          setTimeout(() => {
+            closeModal('puzzleModal');
+            openDedicatedSpyScreen();
+          }, 600);
+        } else {
+          triggerPuzzleErrorAnimation("❌ Incorrect Spy PIN!");
+        }
+      }
+    }
+
+    function triggerPuzzleSuccessAnimation() {
+      for (let i = 0; i < targetPuzzleLength; i++) {
+        const piece = document.getElementById(`pz-${i}`);
+        piece.classList.remove('filled', 'error');
+        piece.classList.add('success');
+      }
+      document.getElementById('puzzleStatusText').innerText = "Code Verified Successfully!";
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+    }
+
+    function triggerPuzzleErrorAnimation(errMsg) {
+      for (let i = 0; i < targetPuzzleLength; i++) {
+        const piece = document.getElementById(`pz-${i}`);
+        piece.classList.add('error');
+      }
+      document.getElementById('puzzleStatusText').innerText = errMsg;
+      triggerDeniedShakeAndRedBlink('puzzleModal', errMsg);
+    }
+
+    function triggerDeniedShakeAndRedBlink(screenId, statusMessage) {
+      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      const overlay = document.getElementById('redBlinkOverlay');
+      overlay.classList.remove('flash');
+      void overlay.offsetWidth;
+      overlay.classList.add('flash');
+
+      const targetScreen = document.getElementById(screenId);
+      if (targetScreen) {
+        targetScreen.classList.remove('shake-denied');
+        void targetScreen.offsetWidth;
+        targetScreen.classList.add('shake-denied');
+      }
+    }
+
     let roomCode = "";
     let isHost = false;
     let myRole = "RUNNER";
@@ -999,15 +1299,12 @@
     let pingTimerInterval = null;
     let chestRespawnInterval = null;
     let hideOpponentsTimeout = null;
-    let lastBeepSecond = -1;
 
     let radarActive = false;
     let isHeadstartPhase = false;
     let lastVoiceId = null;
     let lastSirenId = null;
     let isLocallyInvisible = false;
-
-    // تم التأكد من أن الشنطة فارغة تماماً (0 أكواد عند بدء اللعبة)
     let mySavedCodes = [];
 
     let runnerCheckpoints = [];
@@ -1033,15 +1330,13 @@
     let activeChest = null;
     let gameMap = null, boundaryMap = null, spyMap = null, catchSelectMap = null;
     let myMarker = null, otherMarkers = {}, spyMarkers = {}, chestMarker = null, boundaryShape = null;
-    let catchSelfMarker = null, catchZoneShape = null, catchTapPulse = null, catchRangeRing = null;
+    let catchSelfMarker = null, catchTapPulse = null, catchRangeRing = null;
     let editorTool = "Circle";
     let editorDots = [], editorPoly = null, editorCircle = null;
 
     function addCrispDarkMap(mapObj) {
       L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-        maxZoom: 21,
-        className: 'dark-google-tiles',
-        attribution: '&copy; Google'
+        maxZoom: 21, className: 'dark-google-tiles', attribution: '&copy; Google'
       }).addTo(mapObj);
     }
 
@@ -1052,9 +1347,7 @@
       document.getElementById('homeGpsStatus').innerText = `Locked (±${Math.round(pos.coords.accuracy)}m)`;
       document.getElementById('homeGpsStatus').style.color = 'var(--green)';
 
-      if (!settings.circleCenter) {
-        settings.circleCenter = [...myCoords];
-      }
+      if (!settings.circleCenter) settings.circleCenter = [...myCoords];
 
       if (gameMap) {
         if (!myMarker) {
@@ -1070,9 +1363,7 @@
         drawEditorItems();
       }
 
-      if (spyMap && isFirstFix) {
-        spyMap.setView(myCoords, 18);
-      }
+      if (spyMap && isFirstFix) spyMap.setView(myCoords, 18);
 
       if (catchSelfMarker) catchSelfMarker.setLatLng(myCoords);
       if (catchRangeRing) catchRangeRing.setLatLng(myCoords);
@@ -1086,6 +1377,9 @@
           checkChestProximity();
           checkCheckpointProximity();
           checkZoneCompliance();
+        }
+        if (document.getElementById('spyScreen').classList.contains('active')) {
+          updateSpyCompassDirections();
         }
       }
     }
@@ -1103,9 +1397,7 @@
     }
 
     setInterval(() => {
-      if (roomCode && myCoords) {
-        pushMyPlayer();
-      }
+      if (roomCode && myCoords) pushMyPlayer();
     }, 3000);
 
     function recenterToMyGps() {
@@ -1124,7 +1416,6 @@
 
     function openHostLobby() {
       saveLocalProfile();
-      enableBackgroundKeepAlive();
       isHost = true;
       myRole = "HUNTER";
       myStatus = "ALIVE";
@@ -1135,17 +1426,22 @@
       showScreen('lobbyScreen');
     }
 
-    function joinRoomByCode() {
-      saveLocalProfile();
-      enableBackgroundKeepAlive();
-      const code = document.getElementById('joinCodeInput').value.trim();
-      if (!/^\d{4}$/.test(code)) return alert("Please enter the 4-digit numeric Room PIN!");
-      closeModal('joinModal');
+    let pendingApprovalPlayerId = null;
+    let pendingApprovalPlayerName = "";
+
+    function executeJoinRoom(code) {
       isHost = false;
-      myRole = "RUNNER";
-      myStatus = "ALIVE";
       roomCode = code;
+      myRole = "PENDING";
+      myStatus = "ALIVE";
       document.getElementById('guestRoomCodeText').innerText = roomCode;
+
+      document.getElementById('approvalStatusIcon').innerText = "⏳";
+      document.getElementById('approvalStatusTitle').innerText = "Waiting for Host Approval";
+      document.getElementById('approvalStatusDesc').innerText = "Your join request has been sent to the Host.";
+      document.getElementById('waitingApprovalSpinnerBox').style.display = 'block';
+      document.getElementById('guestRoleChoiceBox').style.display = 'none';
+
       connectRoom(code);
       showScreen('guestLobbyScreen');
     }
@@ -1158,12 +1454,34 @@
       ref.child('players').on('value', (snap) => {
         allPlayers = snap.val() || {};
 
-        if (allPlayers[playerId] && allPlayers[playerId].role !== myRole) {
-          myRole = allPlayers[playerId].role;
+        if (allPlayers[playerId]) {
+          if (allPlayers[playerId].role !== myRole && myRole !== "PENDING") {
+            myRole = allPlayers[playerId].role;
+          }
+          if (allPlayers[playerId].approved === true && myRole === "PENDING") {
+            document.getElementById('approvalStatusIcon').innerText = "🎉";
+            document.getElementById('approvalStatusTitle').innerText = "Approved by Host!";
+            document.getElementById('approvalStatusDesc').innerText = "Choose your combat role:";
+            document.getElementById('waitingApprovalSpinnerBox').style.display = 'none';
+            document.getElementById('guestRoleChoiceBox').style.display = 'flex';
+          } else if (allPlayers[playerId].approved === false && myRole === "PENDING") {
+            document.getElementById('approvalStatusIcon').innerText = "❌";
+            document.getElementById('approvalStatusTitle').innerText = "Request Rejected";
+            document.getElementById('approvalStatusDesc').innerText = "The Host rejected your join request.";
+            document.getElementById('waitingApprovalSpinnerBox').style.display = 'none';
+          }
         }
 
         if (isHost) {
           renderHostRoster();
+          Object.entries(allPlayers).forEach(([id, p]) => {
+            if (p.approved === undefined && !pendingApprovalPlayerId && id !== playerId) {
+              pendingApprovalPlayerId = id;
+              pendingApprovalPlayerName = p.name;
+              document.getElementById('hostApprovalText').innerText = `${p.name} wants to join your room.`;
+              openModal('hostApprovalModal');
+            }
+          });
         } else {
           renderGuestRoster();
         }
@@ -1180,9 +1498,7 @@
       ref.child('settings').on('value', (snap) => {
         if (snap.val()) {
           settings = { ...settings, ...snap.val() };
-          if (document.getElementById('mapScreen').classList.contains('active')) {
-            drawActiveZoneOnGameMap(1);
-          }
+          if (document.getElementById('mapScreen').classList.contains('active')) drawActiveZoneOnGameMap(1);
         }
       });
 
@@ -1222,12 +1538,7 @@
         const v = snap.val();
         if (!v || v.id === lastVoiceId || v.senderId === playerId) return;
         lastVoiceId = v.id;
-        
-        let canHear = false;
-        if (v.channel === 'ALL') canHear = true;
-        else if (myRole === 'SPECTATOR') canHear = true;
-        else if (v.channel === myRole) canHear = true;
-
+        let canHear = (v.channel === 'ALL' || myRole === 'SPECTATOR' || v.channel === myRole);
         if (canHear) {
           document.getElementById('feedPill').innerText = `📻 [${v.channel}] ${v.senderName}: Audio received`;
           new Audio(v.audioData).play().catch(() => {});
@@ -1235,8 +1546,23 @@
       });
     }
 
+    function answerHostApproval(isYes) {
+      closeModal('hostApprovalModal');
+      if (!pendingApprovalPlayerId) return;
+      db.ref(`rooms/${roomCode}/players/${pendingApprovalPlayerId}/approved`).set(isYes);
+      if (isYes) db.ref(`rooms/${roomCode}/feed`).set(`✅ ${pendingApprovalPlayerName} was approved by Host!`);
+      else db.ref(`rooms/${roomCode}/feed`).set(`❌ ${pendingApprovalPlayerName} was rejected.`);
+      pendingApprovalPlayerId = null;
+    }
+
+    function selectMyRoleInRoom(role) {
+      myRole = role;
+      db.ref(`rooms/${roomCode}/players/${playerId}`).update({ role: role, approved: true });
+      launchLiveMap();
+    }
+
     function pushMyPlayer() {
-      db.ref(`rooms/${roomCode}/players/${playerId}`).set({
+      db.ref(`rooms/${roomCode}/players/${playerId}`).update({
         name: getDisplayName(),
         avatarType: myAvatarType,
         avatarData: myAvatarData,
@@ -1244,7 +1570,8 @@
         status: myStatus,
         lat: (isLocallyInvisible && myRole === 'RUNNER') ? null : (myCoords ? myCoords[0] : null),
         lng: (isLocallyInvisible && myRole === 'RUNNER') ? null : (myCoords ? myCoords[1] : null),
-        isHost: isHost
+        isHost: isHost,
+        approved: isHost ? true : (allPlayers[playerId]?.approved ?? false)
       });
     }
 
@@ -1259,7 +1586,7 @@
           ? `<img src="${p.avatarData}" style="width:100%;height:100%;object-fit:cover;">`
           : `<span>${p.avatarData || '🤡'}</span>`;
         const color = p.role === 'HUNTER' ? 'var(--purple-bright)' : p.role === 'SPECTATOR' ? '#3b82f6' : 'var(--green)';
-        const gpsBadge = (p.lat && p.lng) ? '🛰️' : '⏳';
+        const statusText = p.approved === false ? '❌ Rejected' : p.approved === undefined ? '⏳ Pending Approval' : p.role;
 
         const div = document.createElement('div');
         div.className = 'row-between';
@@ -1270,12 +1597,12 @@
               ${avatarHtml}
             </div>
             <div>
-              <div style="font-weight:800; font-size:14px;">${p.name} ${id === playerId ? '(You)' : ''} ${gpsBadge}</div>
+              <div style="font-weight:800; font-size:14px;">${p.name} ${id === playerId ? '(You)' : ''}</div>
               <div style="font-size:11px; color:var(--muted);">${p.isHost ? '👑 Host' : 'Player'}</div>
             </div>
           </div>
           <button onclick="hostTogglePlayerRole('${id}', '${p.role}')" style="background:var(--surface-2); border:1px solid ${color}; color:${color}; padding:6px 12px; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">
-            ${p.role} ⇄
+            ${statusText} ⇄
           </button>
         `;
         box.appendChild(div);
@@ -1290,10 +1617,6 @@
     }
 
     function renderGuestRoster() {
-      const roleEl = document.getElementById('guestAssignedRoleText');
-      roleEl.innerText = myRole;
-      roleEl.style.color = myRole === 'HUNTER' ? 'var(--purple-bright)' : myRole === 'SPECTATOR' ? '#3b82f6' : 'var(--green)';
-
       const box = document.getElementById('guestPlayersList');
       box.innerHTML = '';
       Object.entries(allPlayers).forEach(([id, p]) => {
@@ -1304,7 +1627,7 @@
         row.style.borderBottom = '1px solid var(--border)';
         row.innerHTML = `
           <span style="font-weight:800; font-size:14px;">${p.name} ${id === playerId ? '(You)' : ''}</span>
-          <span style="font-size:12px; font-weight:900; color:${color};">${p.role}</span>
+          <span style="font-size:12px; font-weight:900; color:${color};">${p.approved ? p.role : 'Pending...'}</span>
         `;
         box.appendChild(row);
       });
@@ -1367,8 +1690,7 @@
           });
         }
         boundaryMap.invalidateSize();
-        const viewCenter = settings.circleCenter || myCoords || [30.0444, 31.2357];
-        boundaryMap.setView(viewCenter, 17);
+        boundaryMap.setView(settings.circleCenter || myCoords || [30.0444, 31.2357], 17);
         drawEditorItems();
       }, 150);
     }
@@ -1379,19 +1701,15 @@
       document.getElementById('circleRadiusBox').style.display = (tool === 'Circle') ? 'block' : 'none';
 
       if (tool === 'Off') {
-        settings.boundaryType = 'Off';
-        settings.boundaryPoints = [];
+        settings.boundaryType = 'Off'; settings.boundaryPoints = [];
         drawEditorItems();
-        document.getElementById('editorHintText').innerText = "Zone disabled (free roam).";
       } else if (tool === 'Circle') {
         settings.boundaryType = 'Circle';
         if (!settings.circleCenter && myCoords) settings.circleCenter = [...myCoords];
         drawEditorItems();
-        document.getElementById('editorHintText').innerText = "Tap on the map to move the Circle center, or adjust radius slider.";
       } else {
         settings.boundaryType = 'Custom';
         drawEditorItems();
-        document.getElementById('editorHintText').innerText = "Tap corners on the map to draw a custom polygon play zone.";
       }
     }
 
@@ -1404,8 +1722,7 @@
     }
 
     function clearEditorItems() {
-      settings.boundaryType = 'Off';
-      settings.boundaryPoints = [];
+      settings.boundaryType = 'Off'; settings.boundaryPoints = [];
       drawEditorItems();
     }
 
@@ -1417,10 +1734,7 @@
 
       if (settings.boundaryType === 'Circle' && settings.circleCenter) {
         editorCircle = L.circle(settings.circleCenter, {
-          radius: settings.circleRadius,
-          color: '#a855f7',
-          fillColor: '#a855f7',
-          fillOpacity: 0.16
+          radius: settings.circleRadius, color: '#a855f7', fillColor: '#a855f7', fillOpacity: 0.16
         }).addTo(boundaryMap);
       } else if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length > 0) {
         settings.boundaryPoints.forEach((pt, idx) => {
@@ -1459,19 +1773,14 @@
         const angle = Math.random() * Math.PI * 2;
         const rMeters = (0.3 + Math.random() * 0.6) * settings.circleRadius;
         const degOffset = rMeters / 111320;
-        return {
-          lat: settings.circleCenter[0] + Math.cos(angle) * degOffset,
-          lng: settings.circleCenter[1] + Math.sin(angle) * degOffset
-        };
+        return { lat: settings.circleCenter[0] + Math.cos(angle) * degOffset, lng: settings.circleCenter[1] + Math.sin(angle) * degOffset };
       }
       const pts = settings.boundaryPoints;
       if (settings.boundaryType === 'Custom' && pts && pts.length >= 3) {
         let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
         pts.forEach(p => {
-          if (p[0] < minLat) minLat = p[0];
-          if (p[0] > maxLat) maxLat = p[0];
-          if (p[1] < minLng) minLng = p[1];
-          if (p[1] > maxLng) maxLng = p[1];
+          if (p[0] < minLat) minLat = p[0]; if (p[0] > maxLat) maxLat = p[0];
+          if (p[1] < minLng) minLng = p[1]; if (p[1] > maxLng) maxLng = p[1];
         });
         for (let attempt = 0; attempt < 50; attempt++) {
           const lat = minLat + Math.random() * (maxLat - minLat);
@@ -1506,22 +1815,13 @@
     function renderCurrentCheckpointOnMap() {
       if (!gameMap) return;
       if (checkpointMarker) { gameMap.removeLayer(checkpointMarker); checkpointMarker = null; }
-      if (myRole !== 'RUNNER' || myStatus !== 'ALIVE' || runnerCheckpoints.length < 3) {
-        document.getElementById('checkpointStatusText').innerText = "";
-        return;
-      }
+      if (myRole !== 'RUNNER' || myStatus !== 'ALIVE' || runnerCheckpoints.length < 3) return;
 
       const target = runnerCheckpoints[currentCheckpointIdx];
       const numLabel = currentCheckpointIdx + 1;
       checkpointMarker = L.marker([target.lat, target.lng], {
-        icon: L.divIcon({
-          html: `<div class="checkpoint-pin">${numLabel}</div>`,
-          className: '',
-          iconSize: [34, 34],
-          iconAnchor: [17, 17]
-        })
+        icon: L.divIcon({ html: `<div class="checkpoint-pin">${numLabel}</div>`, className: '', iconSize: [34, 34], iconAnchor: [17, 17] })
       }).addTo(gameMap).bindPopup(`<b>Green Checkpoint ${numLabel}/3</b><br>Reach here to advance!`);
-
       updateCheckpointDistanceLabel();
     }
 
@@ -1538,7 +1838,6 @@
 
       const target = runnerCheckpoints[currentCheckpointIdx];
       const d = getDist(myCoords[0], myCoords[1], target.lat, target.lng);
-
       if (d <= 20) {
         if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
         if (currentCheckpointIdx < 2) {
@@ -1547,9 +1846,7 @@
           document.getElementById('feedPill').innerText = `✅ Checkpoint ${currentCheckpointIdx}/3 Reached! Proceed to next point!`;
         } else {
           db.ref(`rooms/${roomCode}/winner`).set({
-            winnerId: playerId,
-            winnerName: getDisplayName(),
-            wonAt: Date.now()
+            winnerId: playerId, winnerName: getDisplayName(), wonAt: Date.now()
           });
         }
       }
@@ -1558,14 +1855,12 @@
     function hostStartMatch() {
       const now = Date.now();
       matchStartTime = now;
-
       if (settings.randomChest) {
         const chest = generateRandomChestInZone();
         if (chest) db.ref(`rooms/${roomCode}/chest`).set(chest);
       } else {
         db.ref(`rooms/${roomCode}/chest`).remove();
       }
-
       db.ref(`rooms/${roomCode}/startedAt`).set(now);
       db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} started the hunt!`);
       launchLiveMap();
@@ -1584,17 +1879,13 @@
           addCrispDarkMap(gameMap);
         }
         gameMap.invalidateSize();
-
         if (myCoords) {
           gameMap.setView(myCoords, 18);
-          if (!myMarker) {
-            myMarker = L.marker(myCoords, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(gameMap);
-          }
+          if (!myMarker) myMarker = L.marker(myCoords, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(gameMap);
           if (myRole === 'RUNNER' && myStatus === 'ALIVE') initRunnerThreeCheckpoints();
         } else if (settings.circleCenter) {
           gameMap.setView(settings.circleCenter, 17);
         }
-
         drawActiveZoneOnGameMap(1);
         renderVisibleChestOnMap();
         renderGameMarkers(false);
@@ -1642,32 +1933,19 @@
         const rem = interval - (huntSec % interval);
         document.getElementById('hudPingClock').innerText = `Next Ping: ${rem}s`;
 
-        if (rem <= 3 && rem > 0 && lastBeepSecond !== rem) {
-          lastBeepSecond = rem;
-          playCountdownTick(rem === 1 ? 880 : 520);
-        }
-
-        if (rem === interval && huntSec > 0) {
-          lastBeepSecond = -1;
-          triggerBriefPingFlash();
-        }
+        if (rem === interval && huntSec > 0) triggerBriefPingFlash();
       }, 1000);
     }
 
     let currentEffectiveRadius = 250;
     function drawActiveZoneOnGameMap(shrinkFactor) {
       if (!gameMap) return;
-      setTimeout(() => { gameMap.invalidateSize(); }, 100);
-
       if (boundaryShape) { gameMap.removeLayer(boundaryShape); boundaryShape = null; }
 
       if (settings.boundaryType === 'Circle' && settings.circleCenter) {
         currentEffectiveRadius = Math.round((settings.circleRadius || 250) * shrinkFactor);
         boundaryShape = L.circle(settings.circleCenter, {
-          radius: currentEffectiveRadius,
-          color: '#a855f7',
-          fillColor: '#a855f7',
-          fillOpacity: 0.1
+          radius: currentEffectiveRadius, color: '#a855f7', fillColor: '#a855f7', fillOpacity: 0.1
         }).addTo(gameMap);
       } else if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length >= 3) {
         boundaryShape = L.polygon(settings.boundaryPoints, { color: '#a855f7', fillOpacity: 0.12 }).addTo(gameMap);
@@ -1678,36 +1956,18 @@
     function checkZoneCompliance() {
       const warnEl = document.getElementById('zoneWarnBanner');
       if (!myCoords || myRole === 'SPECTATOR') { warnEl.style.display = 'none'; return; }
-
       let outside = false;
       if (settings.boundaryType === 'Circle' && settings.circleCenter) {
-        const d = getDist(myCoords[0], myCoords[1], settings.circleCenter[0], settings.circleCenter[1]);
-        if (d > currentEffectiveRadius) outside = true;
+        if (getDist(myCoords[0], myCoords[1], settings.circleCenter[0], settings.circleCenter[1]) > currentEffectiveRadius) outside = true;
       } else if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length >= 3) {
         if (!isPointInPolygon(myCoords, settings.boundaryPoints)) outside = true;
       }
       warnEl.style.display = outside ? 'block' : 'none';
     }
 
-    function playCountdownTick(freq) {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        gain.gain.value = 0.25;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => osc.stop(), 120);
-      } catch {}
-    }
-
     function triggerBriefPingFlash() {
       document.getElementById('feedPill').innerText = "📡 Location Ping! Opponents visible for 4s...";
       renderGameMarkers(true);
-
       if (hideOpponentsTimeout) clearTimeout(hideOpponentsTimeout);
       hideOpponentsTimeout = setTimeout(() => {
         if (!radarActive && myRole !== 'SPECTATOR') {
@@ -1739,8 +1999,7 @@
     function updateGameRoleUI() {
       const tag = document.getElementById('hudRoleTag');
       if (myRole === 'SPECTATOR') {
-        tag.innerText = 'SPECTATOR';
-        tag.className = 'role-tag tag-spectator';
+        tag.innerText = 'SPECTATOR'; tag.className = 'role-tag tag-spectator';
         document.getElementById('walkieContainer').style.display = 'flex';
         document.getElementById('activePlayerDockRow').style.display = 'none';
         document.getElementById('spectatorJoinDock').style.display = 'flex';
@@ -1751,16 +2010,13 @@
         document.getElementById('activePlayerDockRow').style.display = 'flex';
         document.getElementById('spectatorJoinDock').style.display = 'none';
       }
-
       document.getElementById('pttTeamBtn').innerText = `🎙️ Hold: ${myRole}S`;
       document.getElementById('hunterCatchPlaceBtn').style.display = (myRole === 'HUNTER' && myStatus === 'ALIVE') ? 'block' : 'none';
     }
 
     function spectatorJoinAsRole(targetRole) {
-      myRole = targetRole;
-      myStatus = 'ALIVE';
-      pushMyPlayer();
-      updateGameRoleUI();
+      myRole = targetRole; myStatus = 'ALIVE';
+      pushMyPlayer(); updateGameRoleUI();
       if (myRole === 'RUNNER' && runnerCheckpoints.length === 0) initRunnerThreeCheckpoints();
       renderGameMarkers(false);
       document.getElementById('feedPill').innerText = `🎮 You joined as a ${targetRole}!`;
@@ -1768,7 +2024,6 @@
 
     function renderGameMarkers(allowOpponentReveal = false) {
       if (!gameMap) return;
-
       if (allPlayers[playerId]?.status === 'CAUGHT' && myStatus !== 'CAUGHT') {
         myStatus = 'CAUGHT';
         if (checkpointMarker) { gameMap.removeLayer(checkpointMarker); checkpointMarker = null; }
@@ -1784,15 +2039,12 @@
       });
 
       let nearestHunterDist = Infinity;
-
       Object.entries(allPlayers).forEach(([id, p]) => {
         if (id === playerId || !p.lat || !p.lng) return;
-
         if (myCoords && p.role === 'HUNTER') {
           const d = getDist(myCoords[0], myCoords[1], p.lat, p.lng);
           if (d < nearestHunterDist) nearestHunterDist = d;
         }
-
         const isTeammate = (p.role === myRole);
         const shouldShow = (myRole === 'SPECTATOR') || isTeammate || allowOpponentReveal || radarActive;
 
@@ -1820,18 +2072,12 @@
     function chooseAfterCaught(choice) {
       document.getElementById('caughtRedScreen').classList.remove('active');
       if (choice === 'HUNTER') {
-        myRole = 'HUNTER';
-        myStatus = 'ALIVE';
-        pushMyPlayer();
-        updateGameRoleUI();
-        removeOpponentMarkers();
-        document.getElementById('feedPill').innerText = `👹 ${getDisplayName()} joined the Hunters!`;
+        myRole = 'HUNTER'; myStatus = 'ALIVE';
+        pushMyPlayer(); updateGameRoleUI(); removeOpponentMarkers();
+        document.getElementById('feedPill').innerText = `👻 ${getDisplayName()} joined the Hunters!`;
       } else if (choice === 'SPECTATOR') {
-        myRole = 'SPECTATOR';
-        myStatus = 'ALIVE';
-        pushMyPlayer();
-        updateGameRoleUI();
-        renderGameMarkers(true);
+        myRole = 'SPECTATOR'; myStatus = 'ALIVE';
+        pushMyPlayer(); updateGameRoleUI(); renderGameMarkers(true);
         document.getElementById('feedPill').innerText = `👁️ Spectating live match`;
       } else {
         leaveLobby();
@@ -1846,64 +2092,33 @@
     function openCatchSelectScreen() {
       if (myRole !== 'HUNTER' || myStatus !== 'ALIVE') return;
       if (isHeadstartPhase) {
-        triggerDeniedShakeAndRedBlink('mapScreen', null);
         document.getElementById('feedPill').innerText = "⏳ Wait for Hide Time to finish before catching!";
         return;
       }
       if (!myCoords) return;
 
       document.getElementById('catchSelectStatusMsg').innerText = "Tap where the Runner is standing on the map.";
-      document.getElementById('catchSelectStatusMsg').style.color = "#f3e8ff";
-
       showScreen('catchSelectScreen');
       setTimeout(() => {
         if (!catchSelectMap) {
           catchSelectMap = L.map('catchSelectMap', { zoomControl: false });
           addCrispDarkMap(catchSelectMap);
-
-          catchSelectMap.on('click', (e) => {
-            handleCatchMapTap(e.latlng.lat, e.latlng.lng);
-          });
+          catchSelectMap.on('click', (e) => handleCatchMapTap(e.latlng.lat, e.latlng.lng));
         }
         catchSelectMap.invalidateSize();
         catchSelectMap.setView(myCoords, 19);
 
         if (catchSelfMarker) catchSelectMap.removeLayer(catchSelfMarker);
-        catchSelfMarker = L.marker(myCoords, {
-          icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData)
-        }).addTo(catchSelectMap);
+        catchSelfMarker = L.marker(myCoords, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(catchSelectMap);
 
         if (catchRangeRing) catchSelectMap.removeLayer(catchRangeRing);
-        catchRangeRing = L.circle(myCoords, {
-          radius: 15,
-          color: '#c084fc',
-          dashArray: '6,6',
-          fillColor: '#a855f7',
-          fillOpacity: 0.1
-        }).addTo(catchSelectMap);
-
-        if (catchZoneShape) { catchSelectMap.removeLayer(catchZoneShape); catchZoneShape = null; }
-        if (settings.boundaryType === 'Circle' && settings.circleCenter) {
-          catchZoneShape = L.circle(settings.circleCenter, {
-            radius: currentEffectiveRadius,
-            color: '#a855f7',
-            fillColor: '#a855f7',
-            fillOpacity: 0.1
-          }).addTo(catchSelectMap);
-        } else if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length >= 3) {
-          catchZoneShape = L.polygon(settings.boundaryPoints, { color: '#a855f7', fillOpacity: 0.12 }).addTo(catchSelectMap);
-        }
+        catchRangeRing = L.circle(myCoords, { radius: 15, color: '#c084fc', dashArray: '6,6', fillColor: '#a855f7', fillOpacity: 0.1 }).addTo(catchSelectMap);
       }, 150);
     }
 
     function handleCatchMapTap(tapLat, tapLng) {
       if (catchTapPulse) catchSelectMap.removeLayer(catchTapPulse);
-      catchTapPulse = L.circle([tapLat, tapLng], {
-        radius: 5,
-        color: '#facc15',
-        fillColor: '#facc15',
-        fillOpacity: 0.35
-      }).addTo(catchSelectMap);
+      catchTapPulse = L.circle([tapLat, tapLng], { radius: 5, color: '#facc15', fillColor: '#facc15', fillOpacity: 0.35 }).addTo(catchSelectMap);
 
       let caughtNames = [];
       let tooFarWarning = false;
@@ -1916,10 +2131,7 @@
           if (distTapToRunner <= 5) {
             if (distHunterToRunner <= 15) {
               caughtNames.push(p.name);
-              db.ref(`rooms/${roomCode}/players/${pid}`).update({
-                status: 'CAUGHT',
-                caughtBy: getDisplayName()
-              });
+              db.ref(`rooms/${roomCode}/players/${pid}`).update({ status: 'CAUGHT', caughtBy: getDisplayName() });
               db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${p.name} has been caught by ${getDisplayName()}!`);
             } else {
               tooFarWarning = true;
@@ -1947,28 +2159,20 @@
     function renderVisibleChestOnMap() {
       if (!gameMap) return;
       if (chestMarker) { gameMap.removeLayer(chestMarker); chestMarker = null; }
-
       if (activeChest && !activeChest.openedBy) {
         chestMarker = L.marker([activeChest.lat, activeChest.lng], {
-          icon: L.divIcon({
-            html: `<div class="chest-map-pin">📦</div>`,
-            className: '',
-            iconSize: [32, 32],
-            iconAnchor: [16, 16]
-          })
+          icon: L.divIcon({ html: `<div class="chest-map-pin">📦</div>`, className: '', iconSize: [32, 32], iconAnchor: [16, 16] })
         }).addTo(gameMap).bindPopup("<b>Mystery Chest</b><br>Walk within 20m to unlock a code!");
       }
     }
 
     function checkChestProximity() {
       if (!myCoords || !activeChest || activeChest.openedBy || myRole === 'SPECTATOR') return;
-
       const d = getDist(myCoords[0], myCoords[1], activeChest.lat, activeChest.lng);
       if (d <= 20) {
         const randomCode = Math.floor(1000 + Math.random() * 9000).toString();
         mySavedCodes.push(randomCode);
         updateSavedCodesBadge();
-
         db.ref(`rooms/${roomCode}/chest/openedBy`).set(getDisplayName());
         db.ref(`rooms/${roomCode}/feed`).set(`📦 ${getDisplayName()} unlocked Chest Code ${randomCode}!`);
         if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
@@ -1982,7 +2186,6 @@
     function openSavedCodesModal() {
       const box = document.getElementById('savedCodesListContainer');
       box.innerHTML = '';
-
       if (mySavedCodes.length === 0) {
         box.innerHTML = `<div style="padding:14px; color:var(--muted); font-size:13px;">Your inventory is empty! Walk to a 📦 Chest on the map to find codes, or enter secret code <b>757576</b>.</div>`;
       } else {
@@ -2004,74 +2207,49 @@
       openModal('savedCodesModal');
     }
 
-    // تفعيل الرمز السري الحصري 757576
-    function activateHostSpecialCode() {
-      const codeInput = document.getElementById('hostSecretInput').value.trim();
-      
-      if (codeInput === "757576") {
-        document.getElementById('hostSecretInput').value = '';
-        
-        const newSpecialCodes = ["1MIN", "30SEC", "BUZZ10", "TELE", "INVS"];
-        newSpecialCodes.forEach(c => {
-          if (!mySavedCodes.includes(c)) mySavedCodes.push(c);
-        });
-        
-        updateSavedCodesBadge();
-        openSavedCodesModal();
-        document.getElementById('feedPill').innerText = "⚡ Master Code 757576 Unlocked 5 Special Abilities!";
-        if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
-      } else {
-        triggerDeniedShakeAndRedBlink('savedCodesModal', "❌ Invalid Master Secret Code!");
-      }
+    function grantMasterSecretCodes() {
+      const newSpecialCodes = ["1MIN", "30SEC", "BUZZ10", "TELE", "INVS"];
+      newSpecialCodes.forEach(c => {
+        if (!mySavedCodes.includes(c)) mySavedCodes.push(c);
+      });
+      updateSavedCodesBadge();
+      openSavedCodesModal();
+      document.getElementById('feedPill').innerText = "⚡ Master Code 757576 Unlocked 5 Special Abilities!";
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
     }
 
     function activateSavedCode(index) {
       const code = mySavedCodes[index];
       if (!code) return;
-
       mySavedCodes.splice(index, 1);
       updateSavedCodesBadge();
       closeModal('savedCodesModal');
 
       if (code === "1MIN") {
         activateTimedRadar(60);
-        db.ref(`rooms/${roomCode}/feed`).set(`📡 ${getDisplayName()} activated 1-Minute Full Radar Location!`);
-      } 
-      else if (code === "30SEC") {
+        db.ref(`rooms/${roomCode}/feed`).set(`📡 ${getDisplayName()} activated 1-Minute Full Radar!`);
+      } else if (code === "30SEC") {
         activateTimedRadar(30);
-        db.ref(`rooms/${roomCode}/feed`).set(`📡 ${getDisplayName()} activated 30-Second Radar Location!`);
-      } 
-      else if (code === "BUZZ10") {
+        db.ref(`rooms/${roomCode}/feed`).set(`📡 ${getDisplayName()} activated 30-Second Radar!`);
+      } else if (code === "BUZZ10") {
         playLoudSuperAlarm(10);
-        db.ref(`rooms/${roomCode}/siren`).set({
-          id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          senderId: playerId,
-          code: "BUZZ10"
-        });
+        db.ref(`rooms/${roomCode}/siren`).set({ id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), senderId: playerId, code: "BUZZ10" });
         db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} triggered High-Volume Panic Alarm!`);
-      } 
-      else if (code === "TELE") {
+      } else if (code === "TELE") {
         playLoudSuperAlarm(3);
-        db.ref(`rooms/${roomCode}/feed`).set(`⚠️ HUNTER IS VERY NEAR! ${getDisplayName()} appeared right next to you!`);
-        if (navigator.vibrate) navigator.vibrate([400, 100, 400]);
-      } 
-      else if (code === "INVS") {
+        db.ref(`rooms/${roomCode}/feed`).set(`⚠️ HUNTER IS VERY NEAR!`);
+      } else if (code === "INVS") {
         isLocallyInvisible = true;
         pushMyPlayer();
         document.getElementById('feedPill').innerText = `👻 You are now INVISIBLE on the map!`;
         setTimeout(() => {
           isLocallyInvisible = false;
           pushMyPlayer();
-          document.getElementById('feedPill').innerText = `👁️ Invisibility expired. You are visible again.`;
+          document.getElementById('feedPill').innerText = `👁️ Invisibility expired.`;
         }, 30000);
-      }
-      else {
+      } else {
         activateTimedRadar(15);
-        db.ref(`rooms/${roomCode}/siren`).set({
-          id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          senderId: playerId,
-          code: code
-        });
+        db.ref(`rooms/${roomCode}/siren`).set({ id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), senderId: playerId, code: code });
         db.ref(`rooms/${roomCode}/feed`).set(`⚡ ${getDisplayName()} activated Code ${code}!`);
       }
     }
@@ -2082,12 +2260,9 @@
       const banner = document.getElementById('radarAlertBanner');
       const countEl = document.getElementById('radarCountdown');
       banner.style.display = 'block';
-      let t = seconds;
-      countEl.innerText = t;
-
+      let t = seconds; countEl.innerText = t;
       const iv = setInterval(() => {
-        t--;
-        countEl.innerText = t;
+        t--; countEl.innerText = t;
         if (t <= 0) {
           clearInterval(iv);
           banner.style.display = 'none';
@@ -2097,50 +2272,32 @@
       }, 1000);
     }
 
-    // صوت إنذار قوي جداً وملفت للانتباه
     function playLoudSuperAlarm(durationSeconds) {
       try {
         if (navigator.vibrate) navigator.vibrate(Array(durationSeconds * 6).fill(250));
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        
-        for(let i = 0; i < durationSeconds; i++) {
+        for (let i = 0; i < durationSeconds; i++) {
           setTimeout(() => {
             if (ctx.state === 'suspended') ctx.resume();
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
-            osc.type = 'sawtooth';
-            gain.gain.value = 3.0; // أقصى كسب صوتي مسموح به
-            
+            osc.type = 'sawtooth'; gain.gain.value = 3.0;
             osc.frequency.setValueAtTime(700, ctx.currentTime);
             osc.frequency.linearRampToValueAtTime(1500, ctx.currentTime + 0.25);
             osc.frequency.linearRampToValueAtTime(700, ctx.currentTime + 0.5);
-
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + 0.5);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + 0.5);
           }, i * 1000);
         }
       } catch (e) {}
     }
 
-    function playLoudSirenSound() {
-      playLoudSuperAlarm(10);
-    }
-
-    function openSpyCodePrompt() {
-      document.getElementById('spyPassInput').value = '';
-      openModal('spyPasscodeModal');
-    }
-
-    function checkSpyPasscode() {
-      const code = document.getElementById('spyPassInput').value.trim();
-      closeModal('spyPasscodeModal');
-      if (code === '524524') openDedicatedSpyScreen();
-    }
+    let spyTargetCoords = null;
+    let spyTargetName = "";
 
     function openDedicatedSpyScreen() {
       showScreen('spyScreen');
+      document.getElementById('spyCompassBox').style.display = 'flex';
       setTimeout(() => {
         if (!spyMap) {
           spyMap = L.map('spyMap', { zoomControl: false });
@@ -2171,21 +2328,56 @@
           spyMarkers[id].setIcon(icon);
         }
 
-        const dist = (id === playerId) ? 'You' : (myCoords ? `${Math.round(getDist(myCoords[0], myCoords[1], p.lat, p.lng))}m away` : 'Live');
         const row = document.createElement('div');
         row.className = 'row-between';
         row.style.padding = '8px 4px';
         row.style.borderBottom = '1px solid var(--border)';
         row.innerHTML = `
           <span style="font-size:13px; font-weight:800;">${p.name} <span style="color:var(--purple-bright);">(${p.role})</span></span>
-          <span style="font-size:12px; color:var(--gold); font-family:monospace;">${dist}</span>
+          <button onclick="setSpyTarget('${id}', '${p.name}', ${p.lat}, ${p.lng})" style="background:var(--purple); color:#fff; border:none; padding:5px 10px; border-radius:8px; font-size:11px; font-weight:900; cursor:pointer;">Track 🎯</button>
         `;
-        row.onclick = () => spyMap.flyTo([p.lat, p.lng], 19);
         listBox.appendChild(row);
       });
     }
 
+    function setSpyTarget(id, name, lat, lng) {
+      spyTargetName = name;
+      spyTargetCoords = [lat, lng];
+      document.getElementById('spyTargetNameLabel').innerText = `TARGET: ${name}`;
+      updateSpyCompassDirections();
+      spyMap.flyTo([lat, lng], 19);
+    }
+
+    function updateSpyCompassDirections() {
+      if (!myCoords || !spyTargetCoords) return;
+      const dMeters = Math.round(getDist(myCoords[0], myCoords[1], spyTargetCoords[0], spyTargetCoords[1]));
+      document.getElementById('spyTargetDistLabel').innerText = `${dMeters}m away`;
+
+      const dLat = spyTargetCoords[0] - myCoords[0];
+      const dLng = spyTargetCoords[1] - myCoords[1];
+      const angle = Math.atan2(dLng, dLat) * (180 / Math.PI);
+
+      ['N','NE','E','SE','S','SW','W','NW'].forEach(dir => {
+        const el = document.getElementById(`arr-${dir}`);
+        if (el) el.classList.remove('active');
+      });
+
+      let activeDir = 'N';
+      if (angle >= -22.5 && angle < 22.5) activeDir = 'N';
+      else if (angle >= 22.5 && angle < 67.5) activeDir = 'NE';
+      else if (angle >= 67.5 && angle < 112.5) activeDir = 'E';
+      else if (angle >= 112.5 && angle < 157.5) activeDir = 'SE';
+      else if (angle >= 157.5 || angle < -157.5) activeDir = 'S';
+      else if (angle >= -157.5 && angle < -112.5) activeDir = 'SW';
+      else if (angle >= -112.5 && angle < -67.5) activeDir = 'W';
+      else if (angle >= -67.5 && angle < -22.5) activeDir = 'NW';
+
+      const activeEl = document.getElementById(`arr-${activeDir}`);
+      if (activeEl) activeEl.classList.add('active');
+    }
+
     function exitSpyScreen() {
+      document.getElementById('spyCompassBox').style.display = 'none';
       showScreen('mapScreen');
       setTimeout(() => {
         if (gameMap) gameMap.invalidateSize();
@@ -2197,7 +2389,6 @@
     function initWalkieTalkie() {
       if (walkieBound) return;
       walkieBound = true;
-
       const bind = (btn, chanFn) => {
         if (!btn) return;
         const start = async (e) => {
@@ -2214,11 +2405,7 @@
                 const reader = new FileReader();
                 reader.onloadend = () => {
                   db.ref(`rooms/${roomCode}/voice`).set({
-                    id: Date.now() + "_" + playerId,
-                    senderId: playerId,
-                    senderName: getDisplayName(),
-                    channel: voiceChannel,
-                    audioData: reader.result
+                    id: Date.now() + "_" + playerId, senderId: playerId, senderName: getDisplayName(), channel: voiceChannel, audioData: reader.result
                   });
                 };
                 reader.readAsDataURL(blob);
@@ -2237,7 +2424,6 @@
         btn.addEventListener('pointerup', stop);
         btn.addEventListener('pointerleave', stop);
       };
-
       bind(document.getElementById('pttTeamBtn'), () => myRole);
       bind(document.getElementById('pttAllBtn'), () => 'ALL');
       bind(document.getElementById('hunterWinWalkieBtn'), () => 'ALL');
