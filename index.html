@@ -218,6 +218,7 @@
       cursor: pointer; background: linear-gradient(90deg, #9333ea, #6b21a8); color: #fff;
       box-shadow: 0 6px 22px rgba(147, 51, 234, 0.45); transition: transform 0.2s ease;
     }
+    .btn-main.disabled { opacity: 0.4; pointer-events: none; filter: grayscale(50%); }
 
     #map, #boundaryMap, #spyMap, #catchSelectMap { height: 100%; width: 100%; background: #090710 !important; }
     .dark-google-tiles { filter: invert(92%) hue-rotate(215deg) brightness(94%) contrast(96%); }
@@ -239,10 +240,9 @@
       70% { transform: scale(1.05); box-shadow: 0 0 0 16px rgba(168, 85, 247, 0); }
       100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(168, 85, 247, 0); }
     }
-    @keyframes greenPulse {
-      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(10, 185, 129, 0.9); }
-      70% { transform: scale(1.08); box-shadow: 0 0 0 18px rgba(10, 185, 129, 0); }
-      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(10, 185, 129, 0); }
+    @keyframes runnerRun {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(-3deg); }
     }
     .hunter-avatar-pin {
       width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
@@ -262,7 +262,7 @@
     }
     .checkpoint-pin {
       width: 34px; height: 34px; border-radius: 50%; background: #10b981; border: 3px solid #ecfdf5;
-      color: #052e16; font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center; animation: greenPulse 1.3s infinite;
+      color: #052e16; font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center; animation: purplePulse 1.3s infinite;
     }
 
     .banner-stack {
@@ -391,7 +391,7 @@
       padding: 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
     }
 
-    /* شاشة تسجيل الدخول المحدثة (Purple Lamp في الجانب الأيسر أعلى الأزرار) */
+    /* شاشة تسجيل الدخول المحدثة طبقاً لوصف الصورة */
     #authScreen {
       position: fixed; inset: 0; z-index: 4500; display: flex; flex-direction: column; background: #05040a; overflow: hidden;
     }
@@ -401,15 +401,34 @@
     .auth-pane {
       width: 50%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; overflow-y: auto; position: relative;
     }
+    
+    /* اللمبة الأرجوانية التفاعلية في اليسار الأعلى */
+    .purple-lamp-container {
+      position: absolute; top: 18px; left: 18px; display: flex; align-items: center; gap: 8px; z-index: 20;
+    }
     .purple-lamp {
-      position: absolute; top: 24px; left: 24px;
-      width: 48px; height: 48px; border-radius: 50%; background: #9333ea;
-      box-shadow: 0 0 35px #c084fc, inset 0 0 12px #fff;
-      animation: lampGlow 2s infinite alternate;
+      width: 44px; height: 44px; border-radius: 50%; background: #9333ea;
+      box-shadow: 0 0 30px #c084fc, inset 0 0 10px #fff; cursor: pointer;
+      animation: lampGlow 2s infinite alternate; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .purple-lamp.super-glow {
+      transform: scale(1.2);
+      box-shadow: 0 0 60px #fff, 0 0 30px #c084fc;
+      background: #c084fc;
     }
     @keyframes lampGlow {
       from { box-shadow: 0 0 15px #9333ea, inset 0 0 8px #fff; }
-      to { box-shadow: 0 0 40px #c084fc, inset 0 0 20px #fff; }
+      to { box-shadow: 0 0 35px #c084fc, inset 0 0 18px #fff; }
+    }
+    .contact-us-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--purple-bright);
+      padding: 6px 12px; border-radius: 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+
+    /* الشخصية الأرجوانية المتحركة (Runner Animation) في الجانب */
+    .runner-character-anim {
+      font-size: 50px; margin-bottom: 8px; animation: runnerRun 0.8s infinite ease-in-out;
+      filter: drop-shadow(0 0 15px rgba(192, 132, 252, 0.6));
     }
   </style>
 </head>
@@ -417,7 +436,7 @@
 
   <div id="redBlinkOverlay"></div>
 
-  <!-- شاشة التحميل (Loading Screen) -->
+  <!-- شاشة التحميل الأولية -->
   <div id="loadingScreen">
     <div class="loader-title">Run For Ur Life</div>
     <div class="loader-dots">
@@ -427,41 +446,52 @@
     </div>
   </div>
 
-  <!-- شاشة تسجيل الدخول / إنشاء حساب (Firebase Auth + Side Purple Lamp & Elusive Button) -->
+  <!-- شاشة تسجيل الدخول وإنشاء الحساب مع اللمبة والشخصية المتحركة -->
   <div id="authScreen" class="screen active" style="z-index:4600;">
     <div class="auth-container" id="authSlider">
+      
       <!-- Login Pane (Left) -->
       <div class="auth-pane">
-        <div class="purple-lamp"></div>
-        <h2 style="font-size:22px; font-weight:900; margin-bottom:6px;">Welcome Back</h2>
-        <p style="font-size:12px; color:var(--muted); margin-bottom:20px;">Enter your credentials to access your arena</p>
+        <div class="purple-lamp-container">
+          <div class="purple-lamp" id="interactiveLamp" onclick="togglePurpleLamp()" title="Tap to switch lamp glow"></div>
+          <button class="contact-us-btn" onclick="openWhatsAppChat()">Contact Us</button>
+        </div>
+
+        <div style="font-size:36px; margin-bottom:10px;">🏃‍♂️</div>
+        <h2 style="font-size:22px; font-weight:900; margin-bottom:4px;">Welcome Back</h2>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:20px;">Made with ❤️ by Ali Khalid</p>
         
         <div style="width:100%; max-width:300px; display:flex; flex-direction:column; gap:12px; text-align:left;">
           <input type="email" id="loginEmail" class="clean-input" placeholder="Email address" oninput="checkLoginForm()" />
-          <input type="password" id="loginPass" class="clean-input" placeholder="Password" oninput="checkLoginForm()" />
-          <button id="loginBtn" class="btn-main" onclick="executeFirebaseLogin()" style="opacity:0.5; pointer-events:none;">Sign In</button>
-          <div style="text-align:center; font-size:12px; margin-top:8px; color:var(--muted); cursor:pointer;" onclick="switchAuthMode('signup')">
-            Don't have an account? <span style="color:var(--purple-bright); font-weight:800;">Sign Up</span>
+          <input type="password" id="loginPass" class="clean-input" placeholder="Password (min 6 chars)" oninput="checkLoginForm()" />
+          
+          <button id="loginBtn" class="btn-main disabled" onclick="executeFirebaseLogin()">Sign In</button>
+          
+          <div style="text-align:center; font-size:12px; margin-top:8px; color:var(--muted);">
+            Don't have an account? <span style="color:var(--purple-bright); font-weight:800; cursor:pointer;" onclick="switchAuthMode('signup')">Sign Up</span>
           </div>
         </div>
       </div>
 
       <!-- Signup Pane (Right) -->
       <div class="auth-pane" style="background: linear-gradient(135deg, #0d071c, #160b2b);">
-        <div class="purple-lamp"></div>
-        <h2 style="font-size:22px; font-weight:900; margin-bottom:6px;">Create Account</h2>
+        <div class="runner-character-anim">🏃</div>
+        <h2 style="font-size:22px; font-weight:900; margin-bottom:4px;">Create Account</h2>
         <p style="font-size:12px; color:var(--muted); margin-bottom:20px;">Join the ultimate live tracking chase</p>
 
         <div style="width:100%; max-width:300px; display:flex; flex-direction:column; gap:12px; text-align:left;">
-          <input type="text" id="signupName" class="clean-input" placeholder="Player Callsign" oninput="checkSignupForm()" />
+          <input type="text" id="signupName" class="clean-input" placeholder="Username / Callsign" oninput="checkSignupForm()" />
           <input type="email" id="signupEmail" class="clean-input" placeholder="Email address" oninput="checkSignupForm()" />
           <input type="password" id="signupPass" class="clean-input" placeholder="Password (min 6 chars)" oninput="checkSignupForm()" />
-          <button id="signupBtn" class="btn-main" onclick="executeFirebaseSignup()" style="opacity:0.5; pointer-events:none;" onmouseover="evadeButtonIfInvalid(this)">Create Account</button>
-          <div style="text-align:center; font-size:12px; margin-top:8px; color:var(--muted); cursor:pointer;" onclick="switchAuthMode('login')">
-            Already have an account? <span style="color:var(--purple-bright); font-weight:800;">Sign In</span>
+          
+          <button id="signupBtn" class="btn-main disabled" onclick="executeFirebaseSignup()">Sign Up</button>
+          
+          <div style="text-align:center; font-size:12px; margin-top:8px; color:var(--muted);">
+            Already have an account? <span style="color:var(--purple-bright); font-weight:800; cursor:pointer;" onclick="switchAuthMode('login')">Sign In</span>
           </div>
         </div>
       </div>
+
     </div>
   </div>
 
@@ -964,12 +994,19 @@
       }
     }
 
-    // تهيئة فايربيز (Firebase Auth + Realtime Database)
-    firebase.initializeApp({
+    // تهيئة فايربيز باستخدام بيانات مشروعك الحقيقية (jnoirmf)
+    const firebaseConfig = {
       apiKey: "AIzaSyAwkLGyGXid2sBnYVzVmtQ6ms5rV8LqTNY",
+      authDomain: "jnoirmf.firebaseapp.com",
       databaseURL: "https://jnoirmf-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "jnoirmf"
-    });
+      projectId: "jnoirmf",
+      storageBucket: "jnoirmf.firebasestorage.app",
+      messagingSenderId: "496071632928",
+      appId: "1:496071632928:web:b37cf1d6a365f555bf3445",
+      measurementId: "G-JQGT471GEQ"
+    };
+
+    firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const auth = firebase.auth();
 
@@ -1025,12 +1062,17 @@
       reader.readAsDataURL(file);
     }
 
-    // فتح الواتساب مباشرة لرقمك
     function openWhatsAppChat() {
       window.open('https://wa.me/201099507848?text=Hi%20Ali%20Khalid,%20I%20checked%20out%20Run%20For%20Ur%20Life!', '_blank');
     }
 
-    // نظام التحميل الأولية وإخفاء الشاشة بعد 2 ثانية
+    // تفاعل اللمبة الأرجوانية عند الضغط عليها
+    function togglePurpleLamp() {
+      const lamp = document.getElementById('interactiveLamp');
+      lamp.classList.toggle('super-glow');
+      if (navigator.vibrate) navigator.vibrate(50);
+    }
+
     window.addEventListener('load', () => {
       setTimeout(() => {
         const loader = document.getElementById('loadingScreen');
@@ -1039,7 +1081,7 @@
       }, 2000);
     });
 
-    // تبديل شاشات Login و Signup مع الأنيماشن الجانبي
+    // تبديل الشاشات بين Login و Signup مع الأنيماشن الجانبي
     function switchAuthMode(mode) {
       const slider = document.getElementById('authSlider');
       if (mode === 'signup') {
@@ -1050,46 +1092,32 @@
     }
 
     function checkLoginForm() {
-      const email = document.getElementById('loginEmail').value;
-      const pass = document.getElementById('loginPass').value;
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
       const btn = document.getElementById('loginBtn');
-      if (email.length > 3 && pass.length >= 6) {
-        btn.style.opacity = '1'; btn.style.pointerEvents = 'auto';
+      if (email.length > 5 && email.includes('@') && pass.length >= 6) {
+        btn.classList.remove('disabled');
       } else {
-        btn.style.opacity = '0.5'; btn.style.pointerEvents = 'none';
+        btn.classList.add('disabled');
       }
     }
 
     function checkSignupForm() {
-      const name = document.getElementById('signupName').value;
-      const email = document.getElementById('signupEmail').value;
-      const pass = document.getElementById('signupPass').value;
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const pass = document.getElementById('signupPass').value.trim();
       const btn = document.getElementById('signupBtn');
-      if (name.length >= 2 && email.length > 3 && pass.length >= 6) {
-        btn.style.opacity = '1'; btn.style.pointerEvents = 'auto';
+      if (name.length >= 2 && email.length > 5 && email.includes('@') && pass.length >= 6) {
+        btn.classList.remove('disabled');
       } else {
-        btn.style.opacity = '0.5'; btn.style.pointerEvents = 'none';
-      }
-    }
-
-    // زر المراوغة (Elusive Button) إذا لم يتم إكمال البيانات
-    function evadeButtonIfInvalid(btn) {
-      const name = document.getElementById('signupName').value;
-      const email = document.getElementById('signupEmail').value;
-      const pass = document.getElementById('signupPass').value;
-      if (name.length < 2 || email.length <= 3 || pass.length < 6) {
-        const randX = (Math.random() - 0.5) * 120;
-        const randY = (Math.random() - 0.5) * 60;
-        btn.style.transform = `translate(${randX}px, ${randY}px)`;
-      } else {
-        btn.style.transform = 'translate(0, 0)';
+        btn.classList.add('disabled');
       }
     }
 
     function executeFirebaseLogin() {
-      const email = document.getElementById('loginEmail').value;
-      const pass = document.getElementById('loginPass').value;
-      auth.signInWithEmailAndPassword(email, pass).then(() => {
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+      auth.signInWithEmailAndPassword(email, pass).then((cred) => {
         document.getElementById('authScreen').classList.remove('active');
         showScreen('homeScreen');
       }).catch(err => {
@@ -1098,9 +1126,10 @@
     }
 
     function executeFirebaseSignup() {
-      const name = document.getElementById('signupName').value;
-      const email = document.getElementById('signupEmail').value;
-      const pass = document.getElementById('signupPass').value;
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const pass = document.getElementById('signupPass').value.trim();
+      
       auth.createUserWithEmailAndPassword(email, pass).then((cred) => {
         myName = name;
         document.getElementById('nicknameInput').value = name;
@@ -1112,8 +1141,7 @@
       });
     }
 
-    // --- نظام أنيماشن البازل الدقيق (Dovetail Puzzle UI) ---
-    let puzzleContext = "JOIN_ROOM"; // "JOIN_ROOM", "SECRET_757576", "SPY_524524"
+    let puzzleContext = "JOIN_ROOM";
     let puzzleTypedValue = "";
     let targetPuzzleLength = 4;
 
@@ -1159,7 +1187,7 @@
       for (let i = 0; i < targetPuzzleLength; i++) {
         const piece = document.getElementById(`pz-${i}`);
         if (i < puzzleTypedValue.length) {
-          piece.innerText = puzzleTypedValue[i]; // إظهار الرقم بوضوح رقم واحد في كل مرة
+          piece.innerText = puzzleTypedValue[i];
           piece.classList.add('filled');
           piece.classList.remove('error', 'success');
         } else {
@@ -1173,7 +1201,6 @@
       }
     }
 
-    // استقبال الأرقام مباشرة من لوحة المفاتيح
     document.addEventListener('keydown', (e) => {
       const modal = document.getElementById('puzzleModal');
       if (modal.style.display === 'flex') {
@@ -1272,7 +1299,6 @@
     let pingTimerInterval = null;
     let chestRespawnInterval = null;
     let hideOpponentsTimeout = null;
-    let lastBeepSecond = -1;
 
     let radarActive = false;
     let isHeadstartPhase = false;
@@ -1304,7 +1330,7 @@
     let activeChest = null;
     let gameMap = null, boundaryMap = null, spyMap = null, catchSelectMap = null;
     let myMarker = null, otherMarkers = {}, spyMarkers = {}, chestMarker = null, boundaryShape = null;
-    let catchSelfMarker = null, catchZoneShape = null, catchTapPulse = null, catchRangeRing = null;
+    let catchSelfMarker = null, catchTapPulse = null, catchRangeRing = null;
     let editorTool = "Circle";
     let editorDots = [], editorPoly = null, editorCircle = null;
 
@@ -1591,10 +1617,6 @@
     }
 
     function renderGuestRoster() {
-      const roleEl = document.getElementById('guestAssignedRoleText');
-      roleEl.innerText = myRole;
-      roleEl.style.color = myRole === 'HUNTER' ? 'var(--purple-bright)' : myRole === 'SPECTATOR' ? '#3b82f6' : 'var(--green)';
-
       const box = document.getElementById('guestPlayersList');
       box.innerHTML = '';
       Object.entries(allPlayers).forEach(([id, p]) => {
