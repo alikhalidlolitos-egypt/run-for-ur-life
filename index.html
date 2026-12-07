@@ -62,12 +62,10 @@
     }
     .shake-denied { animation: denyShake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
     #redBlinkOverlay {
-      position: fixed; inset: 0; z-index: 4000;
-      pointer-events: none; display: none;
+      position: fixed; inset: 0; z-index: 4000; pointer-events: none; display: none;
     }
     #redBlinkOverlay.flash {
-      display: block;
-      animation: redBlinkFlash 0.48s ease-out forwards;
+      display: block; animation: redBlinkFlash 0.48s ease-out forwards;
     }
 
     /* شاشة التحميل الأولية */
@@ -395,7 +393,7 @@
 
     /* شاشة تسجيل الدخول المحدثة (Purple Lamp & Split Login/Signup) */
     #authScreen {
-      position: fixed; inset: 0; z-index: 4500; display: flex; flex-direction: column; background: #05040a;
+      position: fixed; inset: 0; z-index: 4500; display: flex; flex-direction: column; background: #05040a; overflow: hidden;
     }
     .auth-container {
       flex: 1; display: flex; flex-direction: row; transition: transform 0.4s ease; height: 100%; width: 200%;
@@ -428,7 +426,7 @@
     </div>
   </div>
 
-  <!-- شاشة تسجيل الدخول / إنشاء حساب (Login / Signup Firebase Auth) -->
+  <!-- شاشة تسجيل الدخول / إنشاء حساب (Firebase Auth + Purple Lamp & Elusive Button) -->
   <div id="authScreen" class="screen active" style="z-index:4600;">
     <div class="auth-container" id="authSlider">
       <!-- Login Pane (Left) -->
@@ -449,7 +447,7 @@
 
       <!-- Signup Pane (Right) -->
       <div class="auth-pane" style="background: linear-gradient(135deg, #0d071c, #160b2b);">
-        <div style="font-size:42px; margin-bottom:12px;">🏃‍♂️</div>
+        <div style="font-size:42px; margin-bottom:12px; color: var(--purple-bright);">🏃‍♂️</div>
         <h2 style="font-size:22px; font-weight:900; margin-bottom:6px;">Create Account</h2>
         <p style="font-size:12px; color:var(--muted); margin-bottom:20px;">Join the ultimate live tracking chase</p>
 
@@ -743,8 +741,10 @@
         <button class="dock-btn" style="background:#059669; color:#fff;" onclick="spectatorJoinAsRole('RUNNER')">🏃 Ask to Join (Runner)</button>
       </div>
 
-      <div style="text-align:center; font-size:10px; color:var(--muted); padding-top:2px;">
-        Designed with love by <strong style="cursor:pointer; color:var(--purple-bright);" onclick="openWhatsAppChat()">Ali Khalid</strong>. All rights reserved 2026.
+      <div style="text-align:center; font-size:10px; color:var(--muted); padding-top:2px; display:flex; justify-content:center; gap:8px; align-items:center;">
+        <span>Designed with love by <strong style="cursor:pointer; color:var(--purple-bright);" onclick="openWhatsAppChat()">Ali Khalid</strong></span>
+        <span>•</span>
+        <span style="color:var(--pink); cursor:pointer; font-weight:800;" onclick="leaveLobby()">🚪 Leave Arena</span>
       </div>
     </div>
 
@@ -1029,7 +1029,7 @@
       window.open('https://wa.me/201099507848?text=Hi%20Ali%20Khalid,%20I%20checked%20out%20Run%20For%20Ur%20Life!', '_blank');
     }
 
-    // نظام التحميل الأولي وإخفاء الشاشة بعد 2 ثانية
+    // نظام التحميل الأولية وإخفاء الشاشة بعد 2 ثانية
     window.addEventListener('load', () => {
       setTimeout(() => {
         const loader = document.getElementById('loadingScreen');
@@ -1158,7 +1158,7 @@
       for (let i = 0; i < targetPuzzleLength; i++) {
         const piece = document.getElementById(`pz-${i}`);
         if (i < puzzleTypedValue.length) {
-          piece.innerText = puzzleTypedValue[i]; // إظهار الرقم بوضوح تفعيل رقم واحد في كل مرة
+          piece.innerText = puzzleTypedValue[i]; // إظهار الرقم بوضوح رقم واحد في كل مرة
           piece.classList.add('filled');
           piece.classList.remove('error', 'success');
         } else {
@@ -1194,7 +1194,6 @@
       if (puzzleTypedValue.length < targetPuzzleLength) return;
 
       if (puzzleContext === "JOIN_ROOM") {
-        // التحقق من كود الغرفة عبر فايربيز
         db.ref(`rooms/${puzzleTypedValue}`).once('value').then(snap => {
           if (snap.exists()) {
             triggerPuzzleSuccessAnimation();
