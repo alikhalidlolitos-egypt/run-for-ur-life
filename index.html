@@ -150,6 +150,25 @@
     }
     .clean-input:focus { border-color: var(--purple-bright); box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.25); }
 
+    /* أنيماشن إدخال الكود الفخم المستوحى من الفيديو */
+    .dovetail-container {
+      display: flex; gap: 8px; justify-content: center; align-items: center; margin: 16px 0;
+    }
+    .dovetail-box {
+      width: 52px; height: 64px; background: rgba(15, 10, 28, 0.95);
+      border: 2px solid var(--border); border-radius: 14px; display: flex;
+      align-items: center; justify-content: center; font-size: 24px; font-weight: 900;
+      color: #fff; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+    .dovetail-box.filled {
+      border-color: var(--purple-bright); background: rgba(147, 51, 234, 0.25);
+      transform: translateY(-4px) scale(1.05); box-shadow: 0 8px 25px rgba(147, 51, 234, 0.4);
+    }
+    .dovetail-box.success {
+      border-color: var(--green); background: rgba(16, 185, 129, 0.25); color: #6ee7b7;
+    }
+
     .site-footer {
       margin-top: auto;
       padding: 16px 10px 6px;
@@ -348,6 +367,20 @@
       border-radius: 18px; padding: 12px; max-height: 190px; overflow-y: auto;
     }
 
+    /* بوصلة الأسهم الاتجاهية في السباي مود داخل الـ Circle */
+    .spy-compass-overlay {
+      position: absolute; top: 80px; left: 50%; transform: translateX(-50%); z-index: 2850;
+      background: rgba(10, 7, 20, 0.88); border: 1px solid var(--purple-bright); border-radius: 20px;
+      padding: 12px 20px; display: none; flex-direction: column; align-items: center; gap: 6px;
+      box-shadow: 0 0 30px rgba(147, 51, 234, 0.5); pointer-events: none;
+    }
+    .spy-arrow-grid { display: grid; grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(3, 36px); gap: 4px; }
+    .spy-arrow-cell {
+      background: rgba(29, 20, 54, 0.9); border: 1px solid var(--border); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--muted);
+    }
+    .spy-arrow-cell.active { background: var(--purple); color: #fff; box-shadow: 0 0 12px var(--purple-bright); }
+
     #boundaryScreen { z-index: 200; }
     .boundary-sheet {
       position: absolute; bottom: 0; left: 0; right: 0; z-index: 1000;
@@ -373,7 +406,7 @@
     .modal-box input {
       width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
       background: #07050e; color: #fff; font-size: 18px; text-align: center; margin: 10px 0;
-      letter-spacing: 3px; text-transform: uppercase;
+      letter-spacing: 3px; text-transform: uppercase; display: none;
     }
     .emoji-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0; }
     .emoji-opt {
@@ -434,7 +467,7 @@
         <span style="color:var(--purple-bright); font-size:22px;">›</span>
       </div>
 
-      <div class="action-card card-join" onclick="openModal('joinModal')">
+      <div class="action-card card-join" onclick="openJoinModalWithDovetail()">
         <div style="display:flex; align-items:center; gap:14px;">
           <div class="card-icon">↪</div>
           <div>
@@ -465,14 +498,14 @@
       <button class="back-btn" onclick="leaveLobby()">←</button>
       <div style="text-align:center;">
         <div style="font-weight:900; font-size:16px;">Room PIN: <span id="lobbyCodeText" style="color:var(--gold);">----</span></div>
-        <div style="font-size:11px; color:var(--muted);">Tap a player to switch Hunter / Runner</div>
+        <div style="font-size:11px; color:var(--muted);">Active Arena Lobby</div>
       </div>
       <button onclick="copyRoomCode()" style="background:var(--surface-2); border:1px solid var(--border); color:#fff; padding:7px 11px; border-radius:10px; font-size:12px; font-weight:800;">Copy</button>
     </div>
 
     <div class="scroll-area" style="padding-bottom:105px;">
       <div class="row-between">
-        <span class="sec-title">Players (Tap Role to Assign)</span>
+        <span class="sec-title">Players & Roster Library</span>
         <span id="lobbyCountText" style="font-size:12px; color:var(--muted); font-weight:700;">1 / 50</span>
       </div>
       <div class="panel" id="lobbyPlayersBox" style="padding:10px 14px;"></div>
@@ -562,7 +595,7 @@
     </div>
   </div>
 
-  <!-- ==================== 2B. GUEST WAITING LOBBY ==================== -->
+  <!-- ==================== 2B. GUEST WAITING LOBBY / WAITING FOR APPROVAL ==================== -->
   <div id="guestLobbyScreen" class="screen">
     <div class="top-bar">
       <button class="back-btn" onclick="leaveLobby()">←</button>
@@ -572,16 +605,25 @@
 
     <div class="scroll-area" style="justify-content:center; align-items:center; text-align:center;">
       <div class="panel" style="width:100%; max-width:360px; padding:24px;">
-        <div style="font-size:42px; margin-bottom:10px;">⏳</div>
-        <div style="font-size:20px; font-weight:900; margin-bottom:6px;">Waiting for Host</div>
-        <div style="font-size:13px; color:var(--muted); margin-bottom:18px;">The Host is setting up the zone and assigning roles.</div>
+        <div style="font-size:42px; margin-bottom:10px;" id="approvalStatusIcon">⏳</div>
+        <div style="font-size:20px; font-weight:900; margin-bottom:6px;" id="approvalStatusTitle">Waiting for Host Approval</div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:18px;" id="approvalStatusDesc">The Host must approve your join request.</div>
 
-        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:16px;">
-          <div style="font-size:11px; color:var(--muted); font-weight:800;">YOUR ASSIGNED ROLE</div>
-          <div id="guestAssignedRoleText" style="font-size:20px; font-weight:900; color:var(--green); margin-top:4px;">RUNNER</div>
+        <div id="waitingApprovalSpinnerBox" style="margin:16px 0;">
+          <div style="font-size:12px; color:var(--purple-bright); font-weight:800; animation: purplePulse 1s infinite;">Connecting to Host Arena...</div>
         </div>
 
-        <div style="font-size:12px; font-weight:800; color:var(--muted); text-align:left; margin-bottom:8px;">PLAYERS IN ARENA</div>
+        <div id="guestRoleChoiceBox" style="display:none; flex-direction:column; gap:12px; margin-top:10px;">
+          <div style="font-size:12px; font-weight:800; color:var(--green);">🎉 YOU ARE APPROVED! CHOOSE ROLE:</div>
+          <button onclick="selectMyRoleInRoom('HUNTER')" style="padding:14px; border-radius:14px; border:2px solid var(--purple-bright); background:var(--purple); color:#fff; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+            <span>👹</span> Join as Hunter (Red)
+          </button>
+          <button onclick="selectMyRoleInRoom('RUNNER')" style="padding:14px; border-radius:14px; border:2px solid var(--green); background:#059669; color:#fff; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+            <span>🏃</span> Join as Runner (Green)
+          </button>
+        </div>
+
+        <div style="font-size:12px; font-weight:800; color:var(--muted); text-align:left; margin:16px 0 8px;">PLAYERS IN ARENA LIBRARY</div>
         <div id="guestPlayersList" style="text-align:left;"></div>
       </div>
 
@@ -747,20 +789,74 @@
     </div>
   </div>
 
-  <!-- ==================== 8. SPY SCREEN ==================== -->
+  <!-- ==================== 8. SPY SCREEN WITH DIRECTIONAL COMPASS ==================== -->
   <div id="spyScreen" class="screen">
     <div class="spy-top-bar">
       <div style="display:flex; align-items:center; gap:8px;">
         <span style="background:var(--purple); color:#fff; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:900;">SPY MODE</span>
-        <span style="font-size:13px; font-weight:800; color:#f3e8ff;">All Players Live</span>
+        <span style="font-size:13px; font-weight:800; color:#f3e8ff;">Runners Library & Compass</span>
       </div>
       <button onclick="exitSpyScreen()" style="background:#ef4444; color:#fff; border:none; border-radius:10px; padding:7px 14px; font-size:12px; font-weight:900; cursor:pointer;">
-        Exit Spy Mode
+        Exit Spy
       </button>
+    </div>
+
+    <!-- بوصلة الأسهم داخل واجهة السباي مود -->
+    <div class="spy-compass-overlay" id="spyCompassBox">
+      <div style="font-size:11px; font-weight:800; color:var(--gold);" id="spyTargetNameLabel">TRACKING TARGET</div>
+      <div class="spy-arrow-grid">
+        <div class="spy-arrow-cell" id="arr-NW">↖</div>
+        <div class="spy-arrow-cell" id="arr-N">⬆️</div>
+        <div class="spy-arrow-cell" id="arr-NE">↗</div>
+        <div class="spy-arrow-cell" id="arr-W">⬅️</div>
+        <div class="spy-arrow-cell active">🎯</div>
+        <div class="spy-arrow-cell" id="arr-E">➡️</div>
+        <div class="spy-arrow-cell" id="arr-SW">↙</div>
+        <div class="spy-arrow-cell" id="arr-S">⬇️</div>
+        <div class="spy-arrow-cell" id="arr-SE">↘</div>
+      </div>
+      <div style="font-size:10px; color:var(--muted);" id="spyTargetDistLabel">--m away</div>
     </div>
 
     <div id="spyMap"></div>
     <div class="spy-roster-drawer" id="spyRosterList"></div>
+  </div>
+
+  <!-- ==================== DOVETAIL ANIMATED CODE MODAL (فيديو الأنيماشن) ==================== -->
+  <div id="dovetailModal" class="modal">
+    <div class="modal-box" style="max-width:320px;">
+      <h3 id="dovetailModalTitle" style="font-size:18px; font-weight:900; margin-bottom:4px;">Enter PIN</h3>
+      <p id="dovetailModalSubtitle" style="font-size:12px; color:var(--muted); margin-bottom:12px;">Type code using animation style</p>
+      
+      <!-- الصناديق المتحركة مثل الفيديو -->
+      <div class="dovetail-container" id="dovetailBoxesContainer">
+        <div class="dovetail-box" id="dv-0"></div>
+        <div class="dovetail-box" id="dv-1"></div>
+        <div class="dovetail-box" id="dv-2"></div>
+        <div class="dovetail-box" id="dv-3"></div>
+      </div>
+
+      <div id="dovetailStatusText" style="font-size:12px; font-weight:800; color:var(--purple-bright); min-height:20px; margin-bottom:10px;"></div>
+
+      <input type="tel" inputmode="numeric" id="hiddenDovetailInput" maxlength="6" style="display:block; opacity:0; position:absolute; pointer-events:none;" oninput="onDovetailInputTyped(this.value)" />
+
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="dock-btn" style="padding:12px;" onclick="closeDovetailModal()">Cancel</button>
+        <button class="btn-main" style="padding:12px;" onclick="triggerDovetailVerify()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Host Approval Popup Modal -->
+  <div id="hostApprovalModal" class="modal">
+    <div class="modal-box">
+      <h3>🔔 Join Request</h3>
+      <p style="font-size:13px; color:var(--muted); margin:10px 0;" id="hostApprovalText">Player wants to join your room.</p>
+      <div style="display:flex; gap:10px;">
+        <button onclick="answerHostApproval(false)" class="dock-btn" style="background:#dc2626; color:#fff; padding:12px;">Reject (No)</button>
+        <button onclick="answerHostApproval(true)" class="btn-main" style="padding:12px;">Approve (Yes)</button>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== MODALS ==================== -->
@@ -776,7 +872,7 @@
     </div>
   </div>
 
-  <!-- Saved Codes Modal (No free codes at start! Must find Chest or use secret code 757576) -->
+  <!-- Saved Codes Modal -->
   <div id="savedCodesModal" class="modal">
     <div class="modal-box">
       <h3>🎒 Saved Codes</h3>
@@ -787,10 +883,7 @@
 
       <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:6px;">
         <div style="font-size:11px; color:var(--purple-bright); font-weight:800; margin-bottom:4px;">SECRET MASTER CODE ENTRY</div>
-        <div style="display:flex; gap:6px;">
-          <input type="tel" inputmode="numeric" id="hostSecretInput" placeholder="757576" maxlength="6" style="margin:0; padding:10px; font-size:16px;" />
-          <button onclick="activateHostSpecialCode()" class="btn-main" style="width:auto; padding:10px 16px; font-size:13px;">Unlock</button>
-        </div>
+        <button onclick="openDovetailForSecret()" class="btn-main" style="padding:10px; font-size:13px;">Enter 757576 Code</button>
       </div>
 
       <button class="dock-btn" style="width:100%; padding:12px; margin-top:10px;" onclick="closeModal('savedCodesModal')">Close</button>
@@ -816,25 +909,11 @@
     </div>
   </div>
 
-  <div id="joinModal" class="modal">
-    <div class="modal-box">
-      <h3>Enter 4-Digit Room PIN</h3>
-      <p style="font-size:13px; color:var(--muted); margin-top:4px;">Type the 4 numbers shown on the Host's screen.</p>
-      <input type="tel" inputmode="numeric" id="joinCodeInput" placeholder="1234" maxlength="4" />
-      <div style="display:flex; gap:8px;">
-        <button class="dock-btn" style="padding:12px;" onclick="closeModal('joinModal')">Cancel</button>
-        <button class="btn-main" style="padding:12px;" onclick="joinRoomByCode()">Join</button>
-      </div>
-    </div>
-  </div>
-
   <div id="spyPasscodeModal" class="modal">
     <div class="modal-box" style="max-width:260px;">
-      <input type="password" id="spyPassInput" inputmode="numeric" placeholder="••••••" maxlength="6" />
-      <div style="display:flex; gap:8px;">
-        <button class="dock-btn" style="padding:10px;" onclick="closeModal('spyPasscodeModal')">Cancel</button>
-        <button class="btn-main" style="padding:10px;" onclick="checkSpyPasscode()">Enter</button>
-      </div>
+      <h3 style="font-size:16px; font-weight:900; margin-bottom:6px;">Spy Mode PIN</h3>
+      <button onclick="openDovetailForSpy()" class="btn-main" style="padding:10px; font-size:13px;">Enter 524524</button>
+      <button class="dock-btn" style="width:100%; padding:10px; margin-top:8px;" onclick="closeModal('spyPasscodeModal')">Cancel</button>
     </div>
   </div>
 
@@ -922,7 +1001,7 @@
       }
 
       if (statusMessage) {
-        const statusEl = document.getElementById('catchSelectStatusMsg');
+        const statusEl = document.getElementById('catchSelectStatusMsg') || document.getElementById('dovetailStatusText');
         if (statusEl) {
           statusEl.innerText = statusMessage;
           statusEl.style.color = '#fca5a5';
@@ -1006,8 +1085,6 @@
     let lastVoiceId = null;
     let lastSirenId = null;
     let isLocallyInvisible = false;
-
-    // تم إفراغ الأكواد تماماً في البداية (اللعبة تبدأ بـ 0 أكواد كما طلبت)
     let mySavedCodes = [];
 
     let runnerCheckpoints = [];
@@ -1036,6 +1113,115 @@
     let catchSelfMarker = null, catchZoneShape = null, catchTapPulse = null, catchRangeRing = null;
     let editorTool = "Circle";
     let editorDots = [], editorPoly = null, editorCircle = null;
+
+    // --- نظام أنيماشن إدخال الكود (Dovetail Animation Video Style) ---
+    let dovetailContext = "JOIN_ROOM"; // "JOIN_ROOM", "SECRET_757576", "SPY_524524"
+    let dovetailTypedValue = "";
+    let targetDovetailLength = 4;
+
+    function openDovetailModal(title, subtitle, length, ctx) {
+      dovetailContext = ctx;
+      targetDovetailLength = length;
+      dovetailTypedValue = "";
+      document.getElementById('dovetailModalTitle').innerText = title;
+      document.getElementById('dovetailModalSubtitle').innerText = subtitle;
+      document.getElementById('dovetailStatusText').innerText = "";
+      
+      const container = document.getElementById('dovetailBoxesContainer');
+      container.innerHTML = '';
+      for(let i=0; i<length; i++) {
+        container.innerHTML += `<div class="dovetail-box" id="dv-${i}"></div>`;
+      }
+
+      const input = document.getElementById('hiddenDovetailInput');
+      input.maxLength = length;
+      input.value = "";
+      openModal('dovetailModal');
+      setTimeout(() => input.focus(), 150);
+    }
+
+    function openJoinModalWithDovetail() {
+      saveLocalProfile();
+      openDovetailModal("Enter Room PIN", "Type the 4-digit room code from host", 4, "JOIN_ROOM");
+    }
+
+    function openDovetailForSecret() {
+      closeModal('savedCodesModal');
+      openDovetailModal("Master Secret Code", "Enter master unlock code (6 digits)", 6, "SECRET_757576");
+    }
+
+    function openDovetailForSpy() {
+      closeModal('spyPasscodeModal');
+      openDovetailModal("Spy Mode PIN", "Enter secret spy passcode (6 digits)", 6, "SPY_524524");
+    }
+
+    function closeDovetailModal() {
+      closeModal('dovetailModal');
+    }
+
+    function onDovetailInputTyped(val) {
+      dovetailTypedValue = val.replace(/\D/g, '').slice(0, targetDovetailLength);
+      const input = document.getElementById('hiddenDovetailInput');
+      if(input.value !== dovetailTypedValue) input.value = dovetailTypedValue;
+
+      for(let i=0; i<targetDovetailLength; i++) {
+        const box = document.getElementById(`dv-${i}`);
+        if(i < dovetailTypedValue.length) {
+          box.innerText = "•";
+          box.classList.add('filled');
+        } else {
+          box.innerText = "";
+          box.classList.remove('filled', 'success');
+        }
+      }
+
+      if(dovetailTypedValue.length === targetDovetailLength) {
+        triggerDovetailVerify();
+      }
+    }
+
+    // السماح للكتابة مباشرة عند الضغط على الكرت أو الشاشة
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('dovetailModal');
+      if(modal.style.display === 'flex') {
+        const input = document.getElementById('hiddenDovetailInput');
+        input.focus();
+        if(e.key >= '0' && e.key <= '9') {
+          if(dovetailTypedValue.length < targetDovetailLength) {
+            dovetailTypedValue += e.key;
+            onDovetailInputTyped(dovetailTypedValue);
+          }
+        } else if(e.key === 'Backspace') {
+          dovetailTypedValue = dovetailTypedValue.slice(0, -1);
+          onDovetailInputTyped(dovetailTypedValue);
+        }
+      }
+    });
+
+    function triggerDovetailVerify() {
+      if(dovetailTypedValue.length < targetDovetailLength) return;
+
+      for(let i=0; i<targetDovetailLength; i++) {
+        const box = document.getElementById(`dv-${i}`);
+        box.classList.add('success');
+      }
+      document.getElementById('dovetailStatusText').innerText = "Code accepted! Verifying...";
+
+      setTimeout(() => {
+        closeModal('dovetailModal');
+        if(dovetailContext === "JOIN_ROOM") {
+          executeJoinRoom(dovetailTypedValue);
+        } else if(dovetailContext === "SECRET_757576") {
+          verifySecretMasterCode(dovetailTypedValue);
+        } else if(dovetailContext === "SPY_524524") {
+          if(dovetailTypedValue === "524524") {
+            openDedicatedSpyScreen();
+          } else {
+            triggerDeniedShakeAndRedBlink('homeScreen', "❌ Incorrect Spy PIN!");
+          }
+        }
+      }, 600);
+    }
 
     function addCrispDarkMap(mapObj) {
       L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
@@ -1087,6 +1273,9 @@
           checkCheckpointProximity();
           checkZoneCompliance();
         }
+        if (document.getElementById('spyScreen').classList.contains('active')) {
+          updateSpyCompassDirections();
+        }
       }
     }
 
@@ -1135,17 +1324,22 @@
       showScreen('lobbyScreen');
     }
 
-    function joinRoomByCode() {
-      saveLocalProfile();
-      enableBackgroundKeepAlive();
-      const code = document.getElementById('joinCodeInput').value.trim();
-      if (!/^\d{4}$/.test(code)) return alert("Please enter the 4-digit numeric Room PIN!");
-      closeModal('joinModal');
+    let pendingApprovalPlayerId = null;
+    let pendingApprovalPlayerName = "";
+
+    function executeJoinRoom(code) {
       isHost = false;
-      myRole = "RUNNER";
-      myStatus = "ALIVE";
       roomCode = code;
+      myRole = "PENDING"; // في انتظار موافقة الهوست
+      myStatus = "ALIVE";
       document.getElementById('guestRoomCodeText').innerText = roomCode;
+
+      document.getElementById('approvalStatusIcon').innerText = "⏳";
+      document.getElementById('approvalStatusTitle').innerText = "Waiting for Host Approval";
+      document.getElementById('approvalStatusDesc').innerText = "The Host must approve your join request.";
+      document.getElementById('waitingApprovalSpinnerBox').style.display = 'block';
+      document.getElementById('guestRoleChoiceBox').style.display = 'none';
+
       connectRoom(code);
       showScreen('guestLobbyScreen');
     }
@@ -1158,12 +1352,36 @@
       ref.child('players').on('value', (snap) => {
         allPlayers = snap.val() || {};
 
-        if (allPlayers[playerId] && allPlayers[playerId].role !== myRole) {
-          myRole = allPlayers[playerId].role;
+        if (allPlayers[playerId]) {
+          if (allPlayers[playerId].role !== myRole && myRole !== "PENDING") {
+            myRole = allPlayers[playerId].role;
+          }
+          if (allPlayers[playerId].approved === true && myRole === "PENDING") {
+            // وافق الهوست، الآن يختار دوره
+            document.getElementById('approvalStatusIcon').innerText = "🎉";
+            document.getElementById('approvalStatusTitle').innerText = "Approved by Host!";
+            document.getElementById('approvalStatusDesc').innerText = "Choose your combat role:";
+            document.getElementById('waitingApprovalSpinnerBox').style.display = 'none';
+            document.getElementById('guestRoleChoiceBox').style.display = 'flex';
+          } else if (allPlayers[playerId].approved === false && myRole === "PENDING") {
+            document.getElementById('approvalStatusIcon').innerText = "❌";
+            document.getElementById('approvalStatusTitle').innerText = "Request Rejected";
+            document.getElementById('approvalStatusDesc').innerText = "The Host rejected your join request.";
+            document.getElementById('waitingApprovalSpinnerBox').style.display = 'none';
+          }
         }
 
         if (isHost) {
           renderHostRoster();
+          // فحص هل هناك طلب انضمام جديد قيد الانتظار
+          Object.entries(allPlayers).forEach(([id, p]) => {
+            if (p.approved === undefined && !pendingApprovalPlayerId && id !== playerId) {
+              pendingApprovalPlayerId = id;
+              pendingApprovalPlayerName = p.name;
+              document.getElementById('hostApprovalText').innerText = `${p.name} wants to join your room.`;
+              openModal('hostApprovalModal');
+            }
+          });
         } else {
           renderGuestRoster();
         }
@@ -1226,7 +1444,7 @@
         let canHear = false;
         if (v.channel === 'ALL') canHear = true;
         else if (myRole === 'SPECTATOR') canHear = true;
-        else if (v.channel === myRole) canHear = true;
+        else if (v.channel === myRole) canHear, true;
 
         if (canHear) {
           document.getElementById('feedPill').innerText = `📻 [${v.channel}] ${v.senderName}: Audio received`;
@@ -1235,8 +1453,27 @@
       });
     }
 
+    function answerHostApproval(isYes) {
+      closeModal('hostApprovalModal');
+      if (!pendingApprovalPlayerId) return;
+
+      db.ref(`rooms/${roomCode}/players/${pendingApprovalPlayerId}/approved`).set(isYes);
+      if (isYes) {
+        db.ref(`rooms/${roomCode}/feed`).set(`✅ ${pendingApprovalPlayerName} was approved by Host!`);
+      } else {
+        db.ref(`rooms/${roomCode}/feed`).set(`❌ ${pendingApprovalPlayerName} was rejected.`);
+      }
+      pendingApprovalPlayerId = null;
+    }
+
+    function selectMyRoleInRoom(role) {
+      myRole = role;
+      db.ref(`rooms/${roomCode}/players/${playerId}`).update({ role: role, approved: true });
+      launchLiveMap();
+    }
+
     function pushMyPlayer() {
-      db.ref(`rooms/${roomCode}/players/${playerId}`).set({
+      db.ref(`rooms/${roomCode}/players/${playerId}`).update({
         name: getDisplayName(),
         avatarType: myAvatarType,
         avatarData: myAvatarData,
@@ -1244,7 +1481,8 @@
         status: myStatus,
         lat: (isLocallyInvisible && myRole === 'RUNNER') ? null : (myCoords ? myCoords[0] : null),
         lng: (isLocallyInvisible && myRole === 'RUNNER') ? null : (myCoords ? myCoords[1] : null),
-        isHost: isHost
+        isHost: isHost,
+        approved: isHost ? true : (allPlayers[playerId]?.approved ?? false)
       });
     }
 
@@ -1259,7 +1497,7 @@
           ? `<img src="${p.avatarData}" style="width:100%;height:100%;object-fit:cover;">`
           : `<span>${p.avatarData || '🤡'}</span>`;
         const color = p.role === 'HUNTER' ? 'var(--purple-bright)' : p.role === 'SPECTATOR' ? '#3b82f6' : 'var(--green)';
-        const gpsBadge = (p.lat && p.lng) ? '🛰️' : '⏳';
+        const statusText = p.approved === false ? '❌ Rejected' : p.approved === undefined ? '⏳ Pending Approval' : p.role;
 
         const div = document.createElement('div');
         div.className = 'row-between';
@@ -1270,12 +1508,12 @@
               ${avatarHtml}
             </div>
             <div>
-              <div style="font-weight:800; font-size:14px;">${p.name} ${id === playerId ? '(You)' : ''} ${gpsBadge}</div>
+              <div style="font-weight:800; font-size:14px;">${p.name} ${id === playerId ? '(You)' : ''}</div>
               <div style="font-size:11px; color:var(--muted);">${p.isHost ? '👑 Host' : 'Player'}</div>
             </div>
           </div>
           <button onclick="hostTogglePlayerRole('${id}', '${p.role}')" style="background:var(--surface-2); border:1px solid ${color}; color:${color}; padding:6px 12px; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">
-            ${p.role} ⇄
+            ${statusText} ⇄
           </button>
         `;
         box.appendChild(div);
@@ -1304,7 +1542,7 @@
         row.style.borderBottom = '1px solid var(--border)';
         row.innerHTML = `
           <span style="font-weight:800; font-size:14px;">${p.name} ${id === playerId ? '(You)' : ''}</span>
-          <span style="font-size:12px; font-weight:900; color:${color};">${p.role}</span>
+          <span style="font-size:12px; font-weight:900; color:${color};">${p.approved ? p.role : 'Pending...'}</span>
         `;
         box.appendChild(row);
       });
@@ -2004,18 +2242,12 @@
       openModal('savedCodesModal');
     }
 
-    // تفعيل الكود السري الحصري 757576
-    function activateHostSpecialCode() {
-      const codeInput = document.getElementById('hostSecretInput').value.trim();
-      
-      if (codeInput === "757576") {
-        document.getElementById('hostSecretInput').value = '';
-        
+    function verifySecretMasterCode(code) {
+      if (code === "757576") {
         const newSpecialCodes = ["1MIN", "30SEC", "BUZZ10", "TELE", "INVS"];
         newSpecialCodes.forEach(c => {
           if (!mySavedCodes.includes(c)) mySavedCodes.push(c);
         });
-        
         updateSavedCodesBadge();
         openSavedCodesModal();
         document.getElementById('feedPill').innerText = "⚡ Master Code 757576 Unlocked 5 Special Abilities!";
@@ -2097,7 +2329,6 @@
       }, 1000);
     }
 
-    // صوت إنذار عالي جداً وملفت للانتباه ومتردد لزيادة الحماس
     function playLoudSuperAlarm(durationSeconds) {
       try {
         if (navigator.vibrate) navigator.vibrate(Array(durationSeconds * 6).fill(250));
@@ -2109,7 +2340,7 @@
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = 'sawtooth';
-            gain.gain.value = 3.0; // أعلى كسب صوتي مسموح به
+            gain.gain.value = 3.0;
             
             osc.frequency.setValueAtTime(700, ctx.currentTime);
             osc.frequency.linearRampToValueAtTime(1500, ctx.currentTime + 0.25);
@@ -2125,22 +2356,19 @@
     }
 
     function playLoudSirenSound() {
-      playLoudSuperAlarm(10); // زيادة مدة وزخم الإنذار العام للجميع ليصبح عاليًا وقوياً
+      playLoudSuperAlarm(10);
     }
 
     function openSpyCodePrompt() {
-      document.getElementById('spyPassInput').value = '';
-      openModal('spyPasscodeModal');
+      openDovetailForSpy();
     }
 
-    function checkSpyPasscode() {
-      const code = document.getElementById('spyPassInput').value.trim();
-      closeModal('spyPasscodeModal');
-      if (code === '524524') openDedicatedSpyScreen();
-    }
+    let spyTargetCoords = null;
+    let spyTargetName = "";
 
     function openDedicatedSpyScreen() {
       showScreen('spyScreen');
+      document.getElementById('spyCompassBox').style.display = 'flex';
       setTimeout(() => {
         if (!spyMap) {
           spyMap = L.map('spyMap', { zoomControl: false });
@@ -2178,14 +2406,52 @@
         row.style.borderBottom = '1px solid var(--border)';
         row.innerHTML = `
           <span style="font-size:13px; font-weight:800;">${p.name} <span style="color:var(--purple-bright);">(${p.role})</span></span>
-          <span style="font-size:12px; color:var(--gold); font-family:monospace;">${dist}</span>
+          <button onclick="setSpyTarget('${id}', '${p.name}', ${p.lat}, ${p.lng})" style="background:var(--purple); color:#fff; border:none; padding:5px 10px; border-radius:8px; font-size:11px; font-weight:900; cursor:pointer;">Track 🎯</button>
         `;
-        row.onclick = () => spyMap.flyTo([p.lat, p.lng], 19);
         listBox.appendChild(row);
       });
     }
 
+    function setSpyTarget(id, name, lat, lng) {
+      spyTargetName = name;
+      spyTargetCoords = [lat, lng];
+      document.getElementById('spyTargetNameLabel').innerText = `TARGET: ${name}`;
+      updateSpyCompassDirections();
+      spyMap.flyTo([lat, lng], 19);
+    }
+
+    function updateSpyCompassDirections() {
+      if (!myCoords || !spyTargetCoords) return;
+      const dMeters = Math.round(getDist(myCoords[0], myCoords[1], spyTargetCoords[0], spyTargetCoords[1]));
+      document.getElementById('spyTargetDistLabel').innerText = `${dMeters}m away`;
+
+      // حساب زاوية الاتجاه (Bearing) لتفعيل السهم المناسب
+      const dLat = spyTargetCoords[0] - myCoords[0];
+      const dLng = spyTargetCoords[1] - myCoords[1];
+      const angle = Math.atan2(dLng, dLat) * (180 / Math.PI); // -180 to 180
+
+      // تصفير جميع الخلايا
+      ['N','NE','E','SE','S','SW','W','NW'].forEach(dir => {
+        const el = document.getElementById(`arr-${dir}`);
+        if(el) el.classList.remove('active');
+      });
+
+      let activeDir = 'N';
+      if (angle >= -22.5 && angle < 22.5) activeDir = 'N';
+      else if (angle >= 22.5 && angle < 67.5) activeDir = 'NE';
+      else if (angle >= 67.5 && angle < 112.5) activeDir = 'E';
+      else if (angle >= 112.5 && angle < 157.5) activeDir = 'SE';
+      else if (angle >= 157.5 || angle < -157.5) activeDir = 'S';
+      else if (angle >= -157.5 && angle < -112.5) activeDir = 'SW';
+      else if (angle >= -112.5 && angle < -67.5) activeDir = 'W';
+      else if (angle >= -67.5 && angle < -22.5) activeDir = 'NW';
+
+      const activeEl = document.getElementById(`arr-${activeDir}`);
+      if(activeEl) activeEl.classList.add('active');
+    }
+
     function exitSpyScreen() {
+      document.getElementById('spyCompassBox').style.display = 'none';
       showScreen('mapScreen');
       setTimeout(() => {
         if (gameMap) gameMap.invalidateSize();
@@ -2238,7 +2504,7 @@
         btn.addEventListener('pointerleave', stop);
       };
 
-      bind(document.getElementById('pttTeamBtn'), () =>myRole);
+      bind(document.getElementById('pttTeamBtn'), () => myRole);
       bind(document.getElementById('pttAllBtn'), () => 'ALL');
       bind(document.getElementById('hunterWinWalkieBtn'), () => 'ALL');
     }
