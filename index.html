@@ -348,7 +348,6 @@
       border-radius: 18px; padding: 12px; max-height: 190px; overflow-y: auto;
     }
 
-    /* Direction Compass Arrow overlay inside Spy Mode */
     #spyCompassOverlay {
       position: absolute; top: 76px; left: 50%; transform: translateX(-50%);
       z-index: 1100; background: rgba(10, 7, 20, 0.92); border: 1px solid var(--purple-bright);
@@ -399,7 +398,7 @@
 
   <div id="redBlinkOverlay"></div>
 
-  <!-- ==================== 1. HOME SCREEN ==================== -->
+  <!-- 1. HOME SCREEN -->
   <div id="homeScreen" class="screen active">
     <div class="scroll-area">
       <div class="install-banner" id="installAppBanner">
@@ -467,7 +466,7 @@
     </div>
   </div>
 
-  <!-- ==================== 2A. HOST LOBBY ==================== -->
+  <!-- 2A. HOST LOBBY -->
   <div id="lobbyScreen" class="screen">
     <div class="top-bar">
       <button class="back-btn" onclick="leaveLobby()">←</button>
@@ -570,7 +569,7 @@
     </div>
   </div>
 
-  <!-- ==================== 2B. GUEST WAITING LOBBY ==================== -->
+  <!-- 2B. GUEST WAITING LOBBY -->
   <div id="guestLobbyScreen" class="screen">
     <div class="top-bar">
       <button class="back-btn" onclick="leaveLobby()">←</button>
@@ -602,7 +601,7 @@
     </div>
   </div>
 
-  <!-- ==================== 3. CIRCLE & PLAY ZONE EDITOR ==================== -->
+  <!-- 3. CIRCLE & PLAY ZONE EDITOR -->
   <div id="boundaryScreen" class="screen">
     <div class="top-bar" style="position:absolute; top:0; left:0; right:0; z-index:1000; background:rgba(10,8,18,0.92);">
       <button class="back-btn" onclick="showScreen('lobbyScreen')">←</button>
@@ -634,7 +633,7 @@
     </div>
   </div>
 
-  <!-- ==================== 4. LIVE GAME MAP SCREEN ==================== -->
+  <!-- 4. LIVE GAME MAP SCREEN -->
   <div id="mapScreen" class="screen">
     <div class="game-hud">
       <span id="hudRoleTag" class="role-tag tag-runner">RUNNER</span>
@@ -665,7 +664,7 @@
       </div>
 
       <div class="dock-row" id="activePlayerDockRow">
-        <button class="dock-btn" id="savedCodesBtn" onclick="openSavedCodesModal()">🎒 Saved Codes (0)</button>
+        <button class="dock-btn" id="savedCodesBtn" onclick="openSavedCodesModal()">🎒 Saved Codes (- - -)</button>
         <button class="dock-btn" onclick="openPlayersListModal()">👥 Players</button>
         <button class="dock-btn" id="hunterCatchPlaceBtn" style="background:linear-gradient(90deg,#9333ea,#6b21a8); border-color:#c084fc; display:none;" onclick="openCatchSelectScreen()">🎯 Catch (15m)</button>
       </div>
@@ -683,7 +682,7 @@
     <button id="bottomLeftSpyTrigger" onclick="openSpyCodePrompt()" aria-label="Hidden"></button>
   </div>
 
-  <!-- ==================== 5A. RED CAUGHT SCREEN ==================== -->
+  <!-- 5A. RED CAUGHT SCREEN -->
   <div id="caughtRedScreen">
     <div style="font-size:64px; margin-bottom:12px;">🚨</div>
     <div style="font-size:32px; font-weight:900; color:#fff; letter-spacing:1px; text-shadow:0 4px 20px rgba(0,0,0,0.6);">
@@ -706,7 +705,7 @@
     </div>
   </div>
 
-  <!-- ==================== 5B. GREEN CATCH SUCCESS SCREEN ==================== -->
+  <!-- 5B. GREEN CATCH SUCCESS SCREEN -->
   <div id="hunterGotGreenScreen">
     <div style="font-size:68px; margin-bottom:12px;">🎯</div>
     <div id="hunterGotTitle" style="font-size:30px; font-weight:900; color:#fff; letter-spacing:0.8px; text-shadow:0 4px 20px rgba(0,0,0,0.5);">
@@ -726,7 +725,7 @@
     </div>
   </div>
 
-  <!-- ==================== 6. RUNNER VICTORY SCREEN ==================== -->
+  <!-- 6. RUNNER VICTORY SCREEN -->
   <div id="winnerScreen">
     <div style="font-size:68px; margin-bottom:12px;">🏆</div>
     <div style="font-size:30px; font-weight:900; color:var(--gold); letter-spacing:1px;">
@@ -738,7 +737,7 @@
     <button onclick="leaveLobby()" class="btn-main" style="max-width:260px;">Back to Home</button>
   </div>
 
-  <!-- ==================== 7. SELECT CATCH SCREEN ==================== -->
+  <!-- 7. SELECT CATCH SCREEN -->
   <div id="catchSelectScreen" class="screen">
     <div class="spy-top-bar">
       <div style="display:flex; align-items:center; gap:8px;">
@@ -758,7 +757,7 @@
     </div>
   </div>
 
-  <!-- ==================== 8. SPY SCREEN ==================== -->
+  <!-- 8. SPY SCREEN -->
   <div id="spyScreen" class="screen">
     <div class="spy-top-bar">
       <div style="display:flex; align-items:center; gap:8px;">
@@ -770,7 +769,6 @@
       </button>
     </div>
 
-    <!-- Direction Compass Arrow Overlay -->
     <div id="spyCompassOverlay">
       <div id="spyCompassArrow" style="font-size:24px; transition: transform 0.2s;">⬆️</div>
       <div>
@@ -781,14 +779,13 @@
 
     <div id="spyMap"></div>
 
-    <!-- Players Available Tab inside Spy Mode -->
     <div class="spy-roster-drawer">
       <div style="font-size:11px; font-weight:800; color:var(--purple-bright); margin-bottom:6px;">AVAILABLE PLAYERS (TAP TO TRACK)</div>
       <div id="spyRosterList" style="display:flex; flex-direction:column; gap:4px;"></div>
     </div>
   </div>
 
-  <!-- ==================== HOST APPROVAL MODAL ==================== -->
+  <!-- HOST APPROVAL MODAL -->
   <div id="hostApprovalModal" class="modal">
     <div class="modal-box">
       <h3>🚪 Join Request</h3>
@@ -807,7 +804,7 @@
     </div>
   </div>
 
-  <!-- ==================== PLAYERS LIST MODAL ==================== -->
+  <!-- PLAYERS LIST MODAL -->
   <div id="playersModal" class="modal">
     <div class="modal-box">
       <h3>👥 Active Players</h3>
@@ -816,7 +813,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODALS ==================== -->
+  <!-- MODALS -->
   <div id="iosInstallModal" class="modal">
     <div class="modal-box">
       <h3>Install Run For Ur Life</h3>
@@ -829,7 +826,7 @@
     </div>
   </div>
 
-  <!-- Saved Codes Modal (Completely empty with dashes as requested) -->
+  <!-- Saved Codes Modal (Empty dashes as requested) -->
   <div id="savedCodesModal" class="modal">
     <div class="modal-box">
       <h3>🎒 Saved Codes</h3>
@@ -1253,6 +1250,10 @@
             document.getElementById('guestStatusDesc').innerText = "You have been admitted to the match.";
             document.getElementById('guestAssignedRoleText').innerText = myRole;
             document.getElementById('guestRoleBox').style.display = 'block';
+            
+            setTimeout(() => {
+              launchLiveMap();
+            }, 800);
           } else if (myRole !== 'PENDING' && allPlayers[playerId].role !== myRole) {
             myRole = allPlayers[playerId].role;
           }
@@ -1289,13 +1290,17 @@
       if (!isHost) {
         ref.child(`players/${playerId}/role`).on('value', (snap) => {
           const r = snap.val();
-          if (r && r !== 'PENDING' && document.getElementById('guestLobbyScreen').classList.contains('active')) {
+          if (r && r !== 'PENDING') {
             myRole = r;
             document.getElementById('guestStatusIcon').innerText = "✅";
             document.getElementById('guestStatusTitle').innerText = "Approved!";
             document.getElementById('guestStatusDesc').innerText = "You have been admitted to the match.";
             document.getElementById('guestAssignedRoleText').innerText = myRole;
             document.getElementById('guestRoleBox').style.display = 'block';
+
+            setTimeout(() => {
+              launchLiveMap();
+            }, 800);
           }
         });
       }
@@ -1371,8 +1376,8 @@
           avatarData: req.avatarData || '🤡',
           role: chosenRole,
           status: 'ALIVE',
-          lat: null,
-          lng: null,
+          lat: myCoords ? myCoords[0] : 30.0444,
+          lng: myCoords ? myCoords[1] : 31.2357,
           isHost: false
         });
         db.ref(`rooms/${roomCode}/feed`).set(`👋 ${req.name} joined the arena as ${chosenRole}!`);
@@ -1767,7 +1772,7 @@
 
       if (pingTimerInterval) clearInterval(pingTimerInterval);
       pingTimerInterval = setInterval(() => {
-        const elapsedSec = Math.floor((Date.now() - matchStartTime) / 1000);
+        const elapsedSec = Math.floor((Date.now() - (matchStartTime || Date.now())) / 1000);
         const headstartSec = settings.headstart || 0;
 
         if (elapsedSec < headstartSec) {
@@ -2288,10 +2293,6 @@
           }, i * 1000);
         }
       } catch (e) {}
-    }
-
-    function playLoudSirenSound() {
-      playLoudSuperAlarm(10);
     }
 
     function openSpyCodePrompt() {
