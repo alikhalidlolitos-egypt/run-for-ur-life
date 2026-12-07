@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Run For Ur Life" />
-  <title>Run For Ur Life - Ultimate Master Arena (Part 1)</title>
+  <title>Run For Ur Life - Ultimate Master Arena</title>
 
   <link id="pwaManifestLink" rel="manifest" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -71,7 +71,7 @@
     #redBlinkOverlay.flash { display: block; animation: redBlinkFlash 0.48s ease-out forwards; }
 
     /* ========================================================================== */
-    /* 3. LOADING SCREEN (خط يتحرك رايح راجع مرتين)                               */
+    /* 3. LOADING & AUTH SCREENS                                                */
     /* ========================================================================== */
     #loadingScreen {
       position: fixed; inset: 0; z-index: 9999; background: #05040a;
@@ -96,9 +96,6 @@
       100% { left: -100%; }
     }
 
-    /* ========================================================================== */
-    /* 4. AUTH SCREEN & LAMP WITH POLE                                          */
-    /* ========================================================================== */
     #authScreen {
       position: fixed; inset: 0; z-index: 5000; background: #030206;
       display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
@@ -175,7 +172,7 @@
     .auth-footer-text strong { color: var(--purple-bright); cursor: pointer; }
 
     /* ========================================================================== */
-    /* 5. UI COMPONENTS & WIDGETS                                                 */
+    /* 4. UI COMPONENTS & WIDGETS                                                 */
     /* ========================================================================== */
     .scroll-area { flex: 1; overflow-y: auto; padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
     .install-banner {
@@ -288,7 +285,7 @@
 
   <div id="redBlinkOverlay"></div>
 
-  <!-- شاشة التحميل الأولية -->
+  <!-- Loading Screen -->
   <div id="loadingScreen">
     <div class="loader-title">Run For Ur Life</div>
     <div class="load-line-box">
@@ -296,7 +293,7 @@
     </div>
   </div>
 
-  <!-- شاشة الـ Auth واللمبة بالعمود -->
+  <!-- Auth Screen -->
   <div id="authScreen" class="active">
     <div class="top-bar-auth">
       <div class="lamp-pole-container" onclick="toggleLampState()" title="Click to turn lamp ON/OFF">
@@ -331,7 +328,7 @@
     </div>
   </div>
 
-  <!-- الشاشة الرئيسية -->
+  <!-- Home Screen -->
   <div id="homeScreen" class="screen">
     <div class="scroll-area">
       <div class="install-banner" id="installAppBanner">
@@ -399,7 +396,7 @@
     </div>
   </div>
 
-  <!-- لوبي المضيف -->
+  <!-- Host Lobby Screen -->
   <div id="lobbyScreen" class="screen">
     <div class="top-bar">
       <button class="back-btn" onclick="leaveLobby()">←</button>
@@ -501,10 +498,7 @@
       <button class="btn-main" onclick="hostStartMatch()">Start Match</button>
     </div>
   </div>
-
-  <!-- نقطة توقف الجزء الأول بدقة تامة -->
-  <!-- END OF PART 1 CONTAINER -->
-    <!-- ==================== 2B. GUEST WAITING LOBBY ==================== -->
+    <!-- Guest Waiting Lobby -->
   <div id="guestLobbyScreen" class="screen">
     <div class="top-bar">
       <button class="back-btn" onclick="leaveLobby()">←</button>
@@ -543,7 +537,7 @@
     </div>
   </div>
 
-  <!-- ==================== 3. ZONE EDITOR ==================== -->
+  <!-- Zone Editor Screen -->
   <div id="boundaryScreen" class="screen">
     <div class="top-bar" style="position:absolute; top:0; left:0; right:0; z-index:1000; background:rgba(10,8,18,0.95);">
       <button class="back-btn" onclick="showScreen('lobbyScreen')">←</button>
@@ -568,7 +562,7 @@
     </div>
   </div>
 
-  <!-- ==================== 4. LIVE MAP SCREEN ==================== -->
+  <!-- Live Map Screen -->
   <div id="mapScreen" class="screen">
     <div style="position:absolute; top:12px; left:12px; right:12px; z-index:1000; background:rgba(10,7,20,0.94); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:16px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between;">
       <span id="hudRoleTag" style="padding:5px 12px; border-radius:999px; font-size:12px; font-weight:900; background:var(--green); color:#052e16;">RUNNER</span>
@@ -612,7 +606,7 @@
     <button id="bottomLeftSpyTrigger" onclick="openSpyPuzzlePrompt()" style="position:fixed; bottom:2px; left:2px; width:32px; height:32px; background:transparent; border:none; opacity:0; z-index:2900; cursor:pointer;"></button>
   </div>
 
-  <!-- ==================== 5A. CAUGHT SCREEN ==================== -->
+  <!-- Caught Screen -->
   <div id="caughtRedScreen" style="position:fixed; inset:0; z-index:3200; background:radial-gradient(circle at center, #b91c1c 0%, #450a0a 75%, #1a0303 100%); display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
     <div style="font-size:64px; margin-bottom:12px;">🚨</div>
     <div style="font-size:30px; font-weight:900; color:#fff;">YOU HAVE BEEN CAUGHT</div>
@@ -624,7 +618,7 @@
     </div>
   </div>
 
-  <!-- ==================== 5B. HUNTER SUCCESS ==================== -->
+  <!-- Hunter Success Screen -->
   <div id="hunterGotGreenScreen" style="position:fixed; inset:0; z-index:3250; background:radial-gradient(circle at center, #059669 0%, #064e3b 75%, #022c22 100%); display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
     <div style="font-size:68px; margin-bottom:12px;">🎯</div>
     <div id="hunterGotTitle" style="font-size:28px; font-weight:900; color:#fff;">YOU CAUGHT RUNNER!</div>
@@ -635,7 +629,7 @@
     </div>
   </div>
 
-  <!-- ==================== 6. WINNER SCREEN ==================== -->
+  <!-- Winner Screen -->
   <div id="winnerScreen" style="position:fixed; inset:0; z-index:3300; background:radial-gradient(circle at center, #581c87 0%, #090514 80%); display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
     <div style="font-size:68px; margin-bottom:12px;">🏆</div>
     <div style="font-size:30px; font-weight:900; color:var(--gold);">RUNNERS WIN!</div>
@@ -643,7 +637,7 @@
     <button onclick="leaveLobby()" class="btn-main" style="max-width:260px;">Back to Home</button>
   </div>
 
-  <!-- ==================== 7. CATCH SELECT ==================== -->
+  <!-- Catch Select Screen -->
   <div id="catchSelectScreen" class="screen" style="z-index:2700;">
     <div style="position:absolute; top:12px; left:12px; right:12px; z-index:1000; background:rgba(10,7,20,0.96); border:1px solid var(--purple-bright); border-radius:16px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between;">
       <span style="font-size:12px; font-weight:800; color:#f3e8ff;">Tap Runner's spot (within 15m)</span>
@@ -655,7 +649,7 @@
     </div>
   </div>
 
-  <!-- ==================== 8. SPY SCREEN WITH COMPASS ==================== -->
+  <!-- Spy Screen with Compass -->
   <div id="spyScreen" class="screen" style="z-index:2800;">
     <div style="position:absolute; top:12px; left:12px; right:12px; z-index:1000; background:rgba(10,7,20,0.96); border:1px solid var(--purple-bright); border-radius:16px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between;">
       <span style="font-size:13px; font-weight:800; color:#f3e8ff;">SPY MODE & COMPASS</span>
@@ -682,7 +676,7 @@
     <div style="position:absolute; bottom:14px; left:12px; right:12px; z-index:1000; background:rgba(10,7,20,0.96); border:1px solid var(--purple); border-radius:18px; padding:12px; max-height:190px; overflow-y:auto;" id="spyRosterList"></div>
   </div>
 
-  <!-- ==================== MODALS ==================== -->
+  <!-- Modals -->
   <div id="puzzleModal" style="position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:3500; display:none; align-items:center; justify-content:center; padding:20px;">
     <div class="panel" style="width:100%; max-width:320px; text-align:center;">
       <h3 id="puzzleModalTitle" style="font-size:18px; font-weight:900; margin-bottom:4px;">Enter PIN</h3>
@@ -742,7 +736,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE & LEAFLET SCRIPTS -->
+  <!-- Firebase & Leaflet Scripts -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
