@@ -391,7 +391,7 @@
       padding: 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
     }
 
-    /* شاشة تسجيل الدخول المحدثة (Purple Lamp & Split Login/Signup) */
+    /* شاشة تسجيل الدخول المحدثة (Purple Lamp في الجانب الأيسر أعلى الأزرار) */
     #authScreen {
       position: fixed; inset: 0; z-index: 4500; display: flex; flex-direction: column; background: #05040a; overflow: hidden;
     }
@@ -399,16 +399,17 @@
       flex: 1; display: flex; flex-direction: row; transition: transform 0.4s ease; height: 100%; width: 200%;
     }
     .auth-pane {
-      width: 50%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; overflow-y: auto;
+      width: 50%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; overflow-y: auto; position: relative;
     }
     .purple-lamp {
-      width: 60px; height: 60px; border-radius: 50%; background: #9333ea;
-      box-shadow: 0 0 40px #c084fc, inset 0 0 15px #fff; margin-bottom: 16px;
+      position: absolute; top: 24px; left: 24px;
+      width: 48px; height: 48px; border-radius: 50%; background: #9333ea;
+      box-shadow: 0 0 35px #c084fc, inset 0 0 12px #fff;
       animation: lampGlow 2s infinite alternate;
     }
     @keyframes lampGlow {
-      from { box-shadow: 0 0 20px #9333ea, inset 0 0 10px #fff; }
-      to { box-shadow: 0 0 50px #c084fc, inset 0 0 25px #fff; }
+      from { box-shadow: 0 0 15px #9333ea, inset 0 0 8px #fff; }
+      to { box-shadow: 0 0 40px #c084fc, inset 0 0 20px #fff; }
     }
   </style>
 </head>
@@ -426,7 +427,7 @@
     </div>
   </div>
 
-  <!-- شاشة تسجيل الدخول / إنشاء حساب (Firebase Auth + Purple Lamp & Elusive Button) -->
+  <!-- شاشة تسجيل الدخول / إنشاء حساب (Firebase Auth + Side Purple Lamp & Elusive Button) -->
   <div id="authScreen" class="screen active" style="z-index:4600;">
     <div class="auth-container" id="authSlider">
       <!-- Login Pane (Left) -->
@@ -447,7 +448,7 @@
 
       <!-- Signup Pane (Right) -->
       <div class="auth-pane" style="background: linear-gradient(135deg, #0d071c, #160b2b);">
-        <div style="font-size:42px; margin-bottom:12px; color: var(--purple-bright);">🏃‍♂️</div>
+        <div class="purple-lamp"></div>
         <h2 style="font-size:22px; font-weight:900; margin-bottom:6px;">Create Account</h2>
         <p style="font-size:12px; color:var(--muted); margin-bottom:20px;">Join the ultimate live tracking chase</p>
 
