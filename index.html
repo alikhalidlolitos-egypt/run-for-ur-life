@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Run For Ur Life" />
-  <title>Run For Ur Life</title>
+  <title>Run For Ur Life - Part 1</title>
 
   <link id="pwaManifestLink" rel="manifest" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -68,7 +68,7 @@
       display: block; animation: redBlinkFlash 0.48s ease-out forwards;
     }
 
-    /* شاشة التحميل الأولية */
+    /* شاشة التحميل مع الخط الرايح راجع مرتين */
     #loadingScreen {
       position: fixed; inset: 0; z-index: 5000; background: #05040a;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
@@ -78,21 +78,18 @@
       font-size: 32px; font-weight: 900; background: linear-gradient(90deg, #fff, #c084fc);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; position: relative;
     }
-    .loader-title::after {
-      content: ''; position: absolute; bottom: -6px; left: 0; width: 100%; height: 3px;
-      background: linear-gradient(90deg, #9333ea, #c084fc, #10b981); border-radius: 999px;
-      transform: skewX(-15deg);
+    .load-line-box {
+      width: 240px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; position: relative; margin-top: 10px;
     }
-    .loader-dots { display: flex; gap: 8px; margin-top: 10px; }
-    .loader-dot {
-      width: 12px; height: 12px; border-radius: 50%; background: var(--purple-bright);
-      animation: dotBounce 0.6s infinite alternate;
+    .load-moving-line {
+      position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, var(--purple-bright), #fff, var(--purple-bright), transparent);
+      animation: lineSweep 1.2s ease-in-out 2 forwards;
     }
-    .loader-dot:nth-child(2) { animation-delay: 0.2s; }
-    .loader-dot:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes dotBounce {
-      from { transform: translateY(0); opacity: 0.4; }
-      to { transform: translateY(-10px); opacity: 1; }
+    @keyframes lineSweep {
+      0% { left: -100%; }
+      50% { left: 100%; }
+      100% { left: -100%; }
     }
 
     .scroll-area { flex: 1; overflow-y: auto; padding: 20px 16px 36px; display: flex; flex-direction: column; gap: 14px; }
@@ -153,7 +150,6 @@
     }
     .clean-input:focus { border-color: var(--purple-bright); box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.25); }
 
-    /* أنيماشن قطع البازل الحقيقية (Dovetail Puzzle Code UI) */
     .puzzle-dovetail-container {
       display: flex; gap: 8px; justify-content: center; align-items: center; margin: 18px 0;
     }
@@ -391,111 +387,110 @@
       padding: 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
     }
 
-    /* شاشة تسجيل الدخول المحدثة طبقاً لوصف الصورة */
+    /* Auth Screen المظلمة تماماً قبل إضاءة اللمبة */
     #authScreen {
-      position: fixed; inset: 0; z-index: 4500; display: flex; flex-direction: column; background: #05040a; overflow: hidden;
+      position: fixed; inset: 0; z-index: 4500; background: #030206; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; transition: background 0.8s ease;
     }
-    .auth-container {
-      flex: 1; display: flex; flex-direction: row; transition: transform 0.4s ease; height: 100%; width: 200%;
-    }
-    .auth-pane {
-      width: 50%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; overflow-y: auto; position: relative;
-    }
-    
-    /* اللمبة الأرجوانية التفاعلية في اليسار الأعلى */
-    .purple-lamp-container {
-      position: absolute; top: 18px; left: 18px; display: flex; align-items: center; gap: 8px; z-index: 20;
-    }
-    .purple-lamp {
-      width: 44px; height: 44px; border-radius: 50%; background: #9333ea;
-      box-shadow: 0 0 30px #c084fc, inset 0 0 10px #fff; cursor: pointer;
-      animation: lampGlow 2s infinite alternate; transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .purple-lamp.super-glow {
-      transform: scale(1.2);
-      box-shadow: 0 0 60px #fff, 0 0 30px #c084fc;
-      background: #c084fc;
-    }
-    @keyframes lampGlow {
-      from { box-shadow: 0 0 15px #9333ea, inset 0 0 8px #fff; }
-      to { box-shadow: 0 0 35px #c084fc, inset 0 0 18px #fff; }
-    }
-    .contact-us-btn {
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--purple-bright);
-      padding: 6px 12px; border-radius: 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    #authScreen.illuminated {
+      background: radial-gradient(circle at 20% 20%, rgba(147, 51, 234, 0.28) 0%, transparent 65%), #05040a;
     }
 
-    /* الشخصية الأرجوانية المتحركة (Runner Animation) في الجانب */
-    .runner-character-anim {
-      font-size: 50px; margin-bottom: 8px; animation: runnerRun 0.8s infinite ease-in-out;
-      filter: drop-shadow(0 0 15px rgba(192, 132, 252, 0.6));
+    .top-bar-auth {
+      position: absolute; top: 20px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center; z-index: 30;
     }
+    .contact-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--purple-bright);
+      padding: 8px 14px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: none;
+    }
+
+    .lamp-container { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .purple-lamp {
+      width: 40px; height: 40px; border-radius: 50%; background: #3b1c64;
+      box-shadow: 0 0 5px rgba(147,51,234,0.2); transition: all 0.4s ease;
+    }
+    #authScreen.illuminated .purple-lamp {
+      background: #c084fc; box-shadow: 0 0 35px #c084fc, inset 0 0 10px #fff;
+    }
+
+    .auth-content-wrapper {
+      opacity: 0; pointer-events: none; transform: translateY(15px);
+      transition: all 0.6s ease; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 40px; width: 100%; max-width: 700px;
+    }
+    #authScreen.illuminated .auth-content-wrapper {
+      opacity: 1; pointer-events: auto; transform: translateY(0);
+    }
+
+    .auth-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 24px; width: 100%; max-width: 340px; box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    .runner-anim-box {
+      font-size: 60px; text-align: center; animation: runnerMove 1s infinite alternate ease-in-out;
+      filter: drop-shadow(0 0 12px rgba(192,132,252,0.5));
+    }
+    @keyframes runnerMove {
+      from { transform: translateX(-8px) scale(0.95); }
+      to { transform: translateX(8px) scale(1.05); }
+    }
+    .auth-footer-text {
+      position: absolute; bottom: 15px; text-align: center; width: 100%; font-size: 11px; color: var(--muted);
+    }
+    .auth-footer-text strong { color: var(--purple-bright); cursor: pointer; }
   </style>
 </head>
 <body>
 
   <div id="redBlinkOverlay"></div>
 
-  <!-- شاشة التحميل الأولية -->
+  <!-- شاشة التحميل (خط رايح راجع مرتين) -->
   <div id="loadingScreen">
     <div class="loader-title">Run For Ur Life</div>
-    <div class="loader-dots">
-      <div class="loader-dot"></div>
-      <div class="loader-dot"></div>
-      <div class="loader-dot"></div>
+    <div class="load-line-box">
+      <div class="load-moving-line"></div>
     </div>
   </div>
 
-  <!-- شاشة تسجيل الدخول وإنشاء الحساب مع اللمبة والشخصية المتحركة -->
-  <div id="authScreen" class="screen active" style="z-index:4600;">
-    <div class="auth-container" id="authSlider">
-      
-      <!-- Login Pane (Left) -->
-      <div class="auth-pane">
-        <div class="purple-lamp-container">
-          <div class="purple-lamp" id="interactiveLamp" onclick="togglePurpleLamp()" title="Tap to switch lamp glow"></div>
-          <button class="contact-us-btn" onclick="openWhatsAppChat()">Contact Us</button>
-        </div>
+  <!-- شاشة تسجيل الدخول -->
+  <div id="authScreen">
+    <div class="top-bar-auth">
+      <div class="lamp-container" onclick="turnOnLamp()" title="Tap lamp to illuminate">
+        <div class="purple-lamp" id="lampBulb"></div>
+        <span style="font-size: 11px; color: var(--muted); font-weight: 800;">Tap Lamp</span>
+      </div>
+      <a class="contact-btn" href="https://wa.me/201099507848" target="_blank">Contact Us</a>
+    </div>
 
-        <div style="font-size:36px; margin-bottom:10px;">🏃‍♂️</div>
-        <h2 style="font-size:22px; font-weight:900; margin-bottom:4px;">Welcome Back</h2>
-        <p style="font-size:12px; color:var(--muted); margin-bottom:20px;">Made with ❤️ by Ali Khalid</p>
+    <div class="auth-content-wrapper" id="authContentFlex" style="flex-direction: row;">
+      <div id="sideVisualBox" style="text-align: center;">
+        <div class="runner-anim-box">🏃‍♂️</div>
+        <div style="font-size: 13px; font-weight: 800; color: var(--purple-bright); margin-top: 6px;" id="sideVisualText">The Ultimate Live Chase</div>
+      </div>
+
+      <div class="auth-card" id="authFormCard">
+        <h2 id="formTitle" style="font-size: 20px; font-weight: 900; text-align: center;">Welcome Back</h2>
         
-        <div style="width:100%; max-width:300px; display:flex; flex-direction:column; gap:12px; text-align:left;">
-          <input type="email" id="loginEmail" class="clean-input" placeholder="Email address" oninput="checkLoginForm()" />
-          <input type="password" id="loginPass" class="clean-input" placeholder="Password (min 6 chars)" oninput="checkLoginForm()" />
-          
-          <button id="loginBtn" class="btn-main disabled" onclick="executeFirebaseLogin()">Sign In</button>
-          
-          <div style="text-align:center; font-size:12px; margin-top:8px; color:var(--muted);">
-            Don't have an account? <span style="color:var(--purple-bright); font-weight:800; cursor:pointer;" onclick="switchAuthMode('signup')">Sign Up</span>
-          </div>
+        <div id="extraSignupField" style="display: none;">
+          <input type="text" id="upName" class="clean-input" placeholder="Player Callsign" oninput="validateAuthInputs()" />
+        </div>
+        <input type="email" id="upEmail" class="clean-input" placeholder="Email address" oninput="validateAuthInputs()" />
+        <input type="password" id="upPass" class="clean-input" placeholder="Password (min 6 chars)" oninput="validateAuthInputs()" />
+
+        <!-- زرار Sign In مراوغ يهرب من الماوس لو البيانات غير صحيحة -->
+        <button id="actionAuthBtn" class="btn-main disabled" onmousemove="checkElusiveHover(event)" onclick="executeAuthAction()">Sign In</button>
+
+        <div style="text-align: center; font-size: 12px; color: var(--muted); cursor: pointer;" onclick="toggleAuthMode()" id="switchModeText">
+          Don't have an account? <span style="color: var(--purple-bright); font-weight: 800;">Sign Up</span>
         </div>
       </div>
+    </div>
 
-      <!-- Signup Pane (Right) -->
-      <div class="auth-pane" style="background: linear-gradient(135deg, #0d071c, #160b2b);">
-        <div class="runner-character-anim">🏃</div>
-        <h2 style="font-size:22px; font-weight:900; margin-bottom:4px;">Create Account</h2>
-        <p style="font-size:12px; color:var(--muted); margin-bottom:20px;">Join the ultimate live tracking chase</p>
-
-        <div style="width:100%; max-width:300px; display:flex; flex-direction:column; gap:12px; text-align:left;">
-          <input type="text" id="signupName" class="clean-input" placeholder="Username / Callsign" oninput="checkSignupForm()" />
-          <input type="email" id="signupEmail" class="clean-input" placeholder="Email address" oninput="checkSignupForm()" />
-          <input type="password" id="signupPass" class="clean-input" placeholder="Password (min 6 chars)" oninput="checkSignupForm()" />
-          
-          <button id="signupBtn" class="btn-main disabled" onclick="executeFirebaseSignup()">Sign Up</button>
-          
-          <div style="text-align:center; font-size:12px; margin-top:8px; color:var(--muted);">
-            Already have an account? <span style="color:var(--purple-bright); font-weight:800; cursor:pointer;" onclick="switchAuthMode('login')">Sign In</span>
-          </div>
-        </div>
-      </div>
-
+    <div class="auth-footer-text">
+      Made with ❤️ by <strong>Ali Khalid</strong> • All rights reserved 2026
     </div>
   </div>
 
-  <!-- ==================== 1. HOME SCREEN ==================== -->
+  <!-- الشاشات الرئيسية ولوبي اللعبة -->
   <div id="homeScreen" class="screen">
     <div class="scroll-area">
       <div class="install-banner" id="installAppBanner">
@@ -562,8 +557,7 @@
       </footer>
     </div>
   </div>
-
-  <!-- ==================== 2A. HOST LOBBY ==================== -->
+    <!-- ==================== 2A. HOST LOBBY ==================== -->
   <div id="lobbyScreen" class="screen">
     <div class="top-bar">
       <button class="back-btn" onclick="leaveLobby()">←</button>
@@ -886,16 +880,14 @@
     <div class="spy-roster-drawer" id="spyRosterList"></div>
   </div>
 
-  <!-- ==================== DOVETAIL PUZZLE CODE MODAL ==================== -->
+  <!-- ==================== MODALS ==================== -->
   <div id="puzzleModal" class="modal">
     <div class="modal-box" style="max-width:320px;">
       <h3 id="puzzleModalTitle" style="font-size:18px; font-weight:900; margin-bottom:4px;">Enter PIN</h3>
       <p id="puzzleModalSubtitle" style="font-size:12px; color:var(--muted); margin-bottom:12px;">Type code using puzzle dovetail animation</p>
       
       <div class="puzzle-dovetail-container" id="puzzlePiecesContainer"></div>
-
       <div id="puzzleStatusText" style="font-size:12px; font-weight:800; color:var(--purple-bright); min-height:20px; margin-bottom:10px;"></div>
-
       <input type="tel" inputmode="numeric" id="hiddenPuzzleInput" maxlength="6" style="display:block; opacity:0; position:absolute; pointer-events:none;" oninput="onPuzzleInputTyped(this.value)" />
 
       <div style="display:flex; gap:8px; margin-top:10px;">
@@ -905,7 +897,6 @@
     </div>
   </div>
 
-  <!-- Host Approval Modal -->
   <div id="hostApprovalModal" class="modal">
     <div class="modal-box">
       <h3>🔔 Join Request</h3>
@@ -917,7 +908,6 @@
     </div>
   </div>
 
-  <!-- Saved Codes Modal -->
   <div id="savedCodesModal" class="modal">
     <div class="modal-box">
       <h3>🎒 Saved Codes</h3>
@@ -952,6 +942,7 @@
     </div>
   </div>
 
+  <!-- SCRIPT LIBRARIES -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -994,7 +985,7 @@
       }
     }
 
-    // تهيئة فايربيز باستخدام بيانات مشروعك الحقيقية (jnoirmf)
+    // إعدادات فايربيز الحقيقية لمشروعك (jnoirmf)
     const firebaseConfig = {
       apiKey: "AIzaSyAwkLGyGXid2sBnYVzVmtQ6ms5rV8LqTNY",
       authDomain: "jnoirmf.firebaseapp.com",
@@ -1066,11 +1057,95 @@
       window.open('https://wa.me/201099507848?text=Hi%20Ali%20Khalid,%20I%20checked%20out%20Run%20For%20Ur%20Life!', '_blank');
     }
 
-    // تفاعل اللمبة الأرجوانية عند الضغط عليها
-    function togglePurpleLamp() {
-      const lamp = document.getElementById('interactiveLamp');
-      lamp.classList.toggle('super-glow');
+    // إضاءة اللمبة التفاعلية
+    let isLampOn = false;
+    function turnOnLamp() {
+      isLampOn = true;
+      document.getElementById('authScreen').classList.add('illuminated');
       if (navigator.vibrate) navigator.vibrate(50);
+    }
+
+    let isSignupMode = false;
+    function toggleAuthMode() {
+      if (!isLampOn) return;
+      isSignupMode = !isSignupMode;
+      const flexBox = document.getElementById('authContentFlex');
+      const title = document.getElementById('formTitle');
+      const btn = document.getElementById('actionAuthBtn');
+      const extraField = document.getElementById('extraSignupField');
+      const switchText = document.getElementById('switchModeText');
+      const visualBox = document.getElementById('sideVisualBox');
+
+      if (isSignupMode) {
+        flexBox.style.flexDirection = 'row-reverse';
+        title.innerText = 'Create Account';
+        btn.innerText = 'Sign Up';
+        extraField.style.display = 'block';
+        switchText.innerHTML = `Already have an account? <span style="color: var(--purple-bright); font-weight: 800;">Sign In</span>`;
+        visualBox.innerHTML = `<div class="runner-anim-box">🥷</div><div style="font-size: 13px; font-weight: 800; color: var(--green); margin-top: 6px;">Join The Arena</div>`;
+      } else {
+        flexBox.style.flexDirection = 'row';
+        title.innerText = 'Welcome Back';
+        btn.innerText = 'Sign In';
+        extraField.style.display = 'none';
+        switchText.innerHTML = `Don't have an account? <span style="color: var(--purple-bright); font-weight: 800;">Sign Up</span>`;
+        visualBox.innerHTML = `<div class="runner-anim-box">🏃‍♂️</div><div style="font-size: 13px; font-weight: 800; color: var(--purple-bright); margin-top: 6px;">The Ultimate Live Chase</div>`;
+      }
+      validateAuthInputs();
+    }
+
+    function validateAuthInputs() {
+      const email = document.getElementById('upEmail').value.trim();
+      const pass = document.getElementById('upPass').value.trim();
+      const name = document.getElementById('upName').value.trim();
+      const btn = document.getElementById('actionAuthBtn');
+
+      let isValid = false;
+      if (isSignupMode) {
+        if (name.length >= 2 && email.includes('@') && pass.length >= 6) isValid = true;
+      } else {
+        if (email.includes('@') && pass.length >= 6) isValid = true;
+      }
+
+      if (isValid) {
+        btn.classList.remove('disabled');
+        btn.style.transform = 'translate(0, 0)';
+      } else {
+        btn.classList.add('disabled');
+      }
+    }
+
+    function checkElusiveHover(e) {
+      const btn = document.getElementById('actionAuthBtn');
+      if (btn.classList.contains('disabled')) {
+        const rect = btn.getBoundingClientRect();
+        const distX = Math.abs(e.clientX - (rect.left + rect.width / 2));
+        const distY = Math.abs(e.clientY - (rect.top + rect.height / 2));
+        if (distX < 80 && distY < 50) {
+          btn.style.transform = `translate(${(Math.random() - 0.5) * 160}px, ${(Math.random() - 0.5) * 80}px)`;
+        }
+      }
+    }
+
+    function executeAuthAction() {
+      const email = document.getElementById('upEmail').value.trim();
+      const pass = document.getElementById('upPass').value.trim();
+      const name = document.getElementById('upName').value.trim();
+
+      if (isSignupMode) {
+        auth.createUserWithEmailAndPassword(email, pass).then((cred) => {
+          myName = name;
+          document.getElementById('nicknameInput').value = name;
+          localStorage.setItem('rfyl_name', name);
+          document.getElementById('authScreen').classList.remove('active');
+          showScreen('homeScreen');
+        }).catch(err => triggerDeniedShakeAndRedBlink('authScreen', err.message));
+      } else {
+        auth.signInWithEmailAndPassword(email, pass).then((cred) => {
+          document.getElementById('authScreen').classList.remove('active');
+          showScreen('homeScreen');
+        }).catch(err => triggerDeniedShakeAndRedBlink('authScreen', err.message));
+      }
     }
 
     window.addEventListener('load', () => {
@@ -1078,68 +1153,8 @@
         const loader = document.getElementById('loadingScreen');
         loader.style.opacity = '0';
         setTimeout(() => loader.remove(), 600);
-      }, 2000);
+      }, 2500);
     });
-
-    // تبديل الشاشات بين Login و Signup مع الأنيماشن الجانبي
-    function switchAuthMode(mode) {
-      const slider = document.getElementById('authSlider');
-      if (mode === 'signup') {
-        slider.style.transform = 'translateX(-50%)';
-      } else {
-        slider.style.transform = 'translateX(0%)';
-      }
-    }
-
-    function checkLoginForm() {
-      const email = document.getElementById('loginEmail').value.trim();
-      const pass = document.getElementById('loginPass').value.trim();
-      const btn = document.getElementById('loginBtn');
-      if (email.length > 5 && email.includes('@') && pass.length >= 6) {
-        btn.classList.remove('disabled');
-      } else {
-        btn.classList.add('disabled');
-      }
-    }
-
-    function checkSignupForm() {
-      const name = document.getElementById('signupName').value.trim();
-      const email = document.getElementById('signupEmail').value.trim();
-      const pass = document.getElementById('signupPass').value.trim();
-      const btn = document.getElementById('signupBtn');
-      if (name.length >= 2 && email.length > 5 && email.includes('@') && pass.length >= 6) {
-        btn.classList.remove('disabled');
-      } else {
-        btn.classList.add('disabled');
-      }
-    }
-
-    function executeFirebaseLogin() {
-      const email = document.getElementById('loginEmail').value.trim();
-      const pass = document.getElementById('loginPass').value.trim();
-      auth.signInWithEmailAndPassword(email, pass).then((cred) => {
-        document.getElementById('authScreen').classList.remove('active');
-        showScreen('homeScreen');
-      }).catch(err => {
-        triggerDeniedShakeAndRedBlink('authScreen', err.message);
-      });
-    }
-
-    function executeFirebaseSignup() {
-      const name = document.getElementById('signupName').value.trim();
-      const email = document.getElementById('signupEmail').value.trim();
-      const pass = document.getElementById('signupPass').value.trim();
-      
-      auth.createUserWithEmailAndPassword(email, pass).then((cred) => {
-        myName = name;
-        document.getElementById('nicknameInput').value = name;
-        localStorage.setItem('rfyl_name', name);
-        document.getElementById('authScreen').classList.remove('active');
-        showScreen('homeScreen');
-      }).catch(err => {
-        triggerDeniedShakeAndRedBlink('authScreen', err.message);
-      });
-    }
 
     let puzzleContext = "JOIN_ROOM";
     let puzzleTypedValue = "";
@@ -1150,18 +1165,14 @@
       targetPuzzleLength = length;
       puzzleTypedValue = "";
       document.getElementById('puzzleModalTitle').innerText = title;
-      document.getElementById('puzzleModalSubtitle').innerText = "Type code using puzzle dovetail animation";
       document.getElementById('puzzleStatusText').innerText = "";
-      
       const container = document.getElementById('puzzlePiecesContainer');
       container.innerHTML = '';
       for (let i = 0; i < length; i++) {
         container.innerHTML += `<div class="puzzle-piece" id="pz-${i}"></div>`;
       }
-
       const input = document.getElementById('hiddenPuzzleInput');
-      input.maxLength = length;
-      input.value = "";
+      input.maxLength = length; input.value = "";
       openModal('puzzleModal');
       setTimeout(() => input.focus(), 150);
     }
@@ -1175,9 +1186,7 @@
       openPuzzleModal("Spy Mode PIN", 6, "SPY_524524");
     }
 
-    function closePuzzleModal() {
-      closeModal('puzzleModal');
-    }
+    function closePuzzleModal() { closeModal('puzzleModal'); }
 
     function onPuzzleInputTyped(val) {
       puzzleTypedValue = val.replace(/\D/g, '').slice(0, targetPuzzleLength);
@@ -1195,15 +1204,11 @@
           piece.classList.remove('filled', 'success', 'error');
         }
       }
-
-      if (puzzleTypedValue.length === targetPuzzleLength) {
-        verifyPuzzleCodeManually();
-      }
+      if (puzzleTypedValue.length === targetPuzzleLength) verifyPuzzleCodeManually();
     }
 
     document.addEventListener('keydown', (e) => {
-      const modal = document.getElementById('puzzleModal');
-      if (modal.style.display === 'flex') {
+      if (document.getElementById('puzzleModal').style.display === 'flex') {
         const input = document.getElementById('hiddenPuzzleInput');
         input.focus();
         if (e.key >= '0' && e.key <= '9') {
@@ -1220,74 +1225,47 @@
 
     function verifyPuzzleCodeManually() {
       if (puzzleTypedValue.length < targetPuzzleLength) return;
-
       if (puzzleContext === "JOIN_ROOM") {
         db.ref(`rooms/${puzzleTypedValue}`).once('value').then(snap => {
           if (snap.exists()) {
             triggerPuzzleSuccessAnimation();
-            setTimeout(() => {
-              closeModal('puzzleModal');
-              executeJoinRoom(puzzleTypedValue);
-            }, 600);
-          } else {
-            triggerPuzzleErrorAnimation("❌ Room PIN not found!");
-          }
+            setTimeout(() => { closeModal('puzzleModal'); executeJoinRoom(puzzleTypedValue); }, 600);
+          } else { triggerPuzzleErrorAnimation("❌ Room PIN not found!"); }
         });
       } else if (puzzleContext === "SECRET_757576") {
         if (puzzleTypedValue === "757576") {
           triggerPuzzleSuccessAnimation();
-          setTimeout(() => {
-            closeModal('puzzleModal');
-            grantMasterSecretCodes();
-          }, 600);
-        } else {
-          triggerPuzzleErrorAnimation("❌ Invalid Master Code!");
-        }
+          setTimeout(() => { closeModal('puzzleModal'); grantMasterSecretCodes(); }, 600);
+        } else { triggerPuzzleErrorAnimation("❌ Invalid Master Code!"); }
       } else if (puzzleContext === "SPY_524524") {
         if (puzzleTypedValue === "524524") {
           triggerPuzzleSuccessAnimation();
-          setTimeout(() => {
-            closeModal('puzzleModal');
-            openDedicatedSpyScreen();
-          }, 600);
-        } else {
-          triggerPuzzleErrorAnimation("❌ Incorrect Spy PIN!");
-        }
+          setTimeout(() => { closeModal('puzzleModal'); openDedicatedSpyScreen(); }, 600);
+        } else { triggerPuzzleErrorAnimation("❌ Incorrect Spy PIN!"); }
       }
     }
 
     function triggerPuzzleSuccessAnimation() {
       for (let i = 0; i < targetPuzzleLength; i++) {
-        const piece = document.getElementById(`pz-${i}`);
-        piece.classList.remove('filled', 'error');
-        piece.classList.add('success');
+        document.getElementById(`pz-${i}`).classList.remove('filled', 'error');
+        document.getElementById(`pz-${i}`).classList.add('success');
       }
       document.getElementById('puzzleStatusText').innerText = "Code Verified Successfully!";
       if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
     }
 
     function triggerPuzzleErrorAnimation(errMsg) {
-      for (let i = 0; i < targetPuzzleLength; i++) {
-        const piece = document.getElementById(`pz-${i}`);
-        piece.classList.add('error');
-      }
+      for (let i = 0; i < targetPuzzleLength; i++) document.getElementById(`pz-${i}`).classList.add('error');
       document.getElementById('puzzleStatusText').innerText = errMsg;
       triggerDeniedShakeAndRedBlink('puzzleModal', errMsg);
     }
 
-    function triggerDeniedShakeAndRedBlink(screenId, statusMessage) {
+    function triggerDeniedShakeAndRedBlink(screenId, msg) {
       if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
       const overlay = document.getElementById('redBlinkOverlay');
-      overlay.classList.remove('flash');
-      void overlay.offsetWidth;
-      overlay.classList.add('flash');
-
-      const targetScreen = document.getElementById(screenId);
-      if (targetScreen) {
-        targetScreen.classList.remove('shake-denied');
-        void targetScreen.offsetWidth;
-        targetScreen.classList.add('shake-denied');
-      }
+      overlay.classList.remove('flash'); void overlay.offsetWidth; overlay.classList.add('flash');
+      const target = document.getElementById(screenId);
+      if (target) { target.classList.remove('shake-denied'); void target.offsetWidth; target.classList.add('shake-denied'); }
     }
 
     let roomCode = "";
@@ -1298,32 +1276,20 @@
     let matchStartTime = 0;
     let pingTimerInterval = null;
     let chestRespawnInterval = null;
-    let hideOpponentsTimeout = null;
-
     let radarActive = false;
     let isHeadstartPhase = false;
     let lastVoiceId = null;
     let lastSirenId = null;
     let isLocallyInvisible = false;
     let mySavedCodes = [];
-
     let runnerCheckpoints = [];
     let currentCheckpointIdx = 0;
     let checkpointMarker = null;
 
     let settings = {
-      mode: "Manhunt",
-      revealInterval: 30,
-      headstart: 30,
-      chestTime: 45,
-      walkie: true,
-      showDist: true,
-      storm: true,
-      randomChest: true,
-      boundaryType: "Off",
-      boundaryPoints: [],
-      circleCenter: null,
-      circleRadius: 250
+      mode: "Manhunt", revealInterval: 30, headstart: 30, chestTime: 45,
+      walkie: true, showDist: true, storm: true, randomChest: true,
+      boundaryType: "Off", boundaryPoints: [], circleCenter: null, circleRadius: 250
     };
 
     let allPlayers = {};
@@ -1343,107 +1309,63 @@
     function handleNewGpsFix(pos) {
       const isFirstFix = !myCoords;
       myCoords = [pos.coords.latitude, pos.coords.longitude];
-
       document.getElementById('homeGpsStatus').innerText = `Locked (±${Math.round(pos.coords.accuracy)}m)`;
       document.getElementById('homeGpsStatus').style.color = 'var(--green)';
 
       if (!settings.circleCenter) settings.circleCenter = [...myCoords];
-
       if (gameMap) {
-        if (!myMarker) {
-          myMarker = L.marker(myCoords, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(gameMap);
-        } else {
-          myMarker.setLatLng(myCoords);
-        }
+        if (!myMarker) myMarker = L.marker(myCoords, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(gameMap);
+        else myMarker.setLatLng(myCoords);
         if (isFirstFix) gameMap.setView(myCoords, 18);
       }
-
-      if (boundaryMap && isFirstFix) {
-        boundaryMap.setView(myCoords, 17);
-        drawEditorItems();
-      }
-
+      if (boundaryMap && isFirstFix) { boundaryMap.setView(myCoords, 17); drawEditorItems(); }
       if (spyMap && isFirstFix) spyMap.setView(myCoords, 18);
-
       if (catchSelfMarker) catchSelfMarker.setLatLng(myCoords);
       if (catchRangeRing) catchRangeRing.setLatLng(myCoords);
 
       if (roomCode) {
         pushMyPlayer();
         if (document.getElementById('mapScreen').classList.contains('active')) {
-          if (myRole === 'RUNNER' && myStatus === 'ALIVE' && runnerCheckpoints.length === 0) {
-            initRunnerThreeCheckpoints();
-          }
-          checkChestProximity();
-          checkCheckpointProximity();
-          checkZoneCompliance();
+          if (myRole === 'RUNNER' && myStatus === 'ALIVE' && runnerCheckpoints.length === 0) initRunnerThreeCheckpoints();
+          checkChestProximity(); checkCheckpointProximity(); checkZoneCompliance();
         }
-        if (document.getElementById('spyScreen').classList.contains('active')) {
-          updateSpyCompassDirections();
-        }
+        if (document.getElementById('spyScreen').classList.contains('active')) updateSpyCompassDirections();
       }
     }
 
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(handleNewGpsFix, () => {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
-      navigator.geolocation.watchPosition(
-        handleNewGpsFix,
-        () => {
-          document.getElementById('homeGpsStatus').innerText = "Please turn ON Location/GPS!";
-          document.getElementById('homeGpsStatus').style.color = '#ef4444';
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-      );
+      navigator.geolocation.watchPosition(handleNewGpsFix, () => {
+        document.getElementById('homeGpsStatus').innerText = "Please turn ON GPS!";
+        document.getElementById('homeGpsStatus').style.color = '#ef4444';
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     }
 
-    setInterval(() => {
-      if (roomCode && myCoords) pushMyPlayer();
-    }, 3000);
-
-    function recenterToMyGps() {
-      if (!myCoords) return;
-      if (gameMap) gameMap.flyTo(myCoords, 18);
-    }
-
+    setInterval(() => { if (roomCode && myCoords) pushMyPlayer(); }, 3000);
+    function recenterToMyGps() { if (myCoords && gameMap) gameMap.flyTo(myCoords, 18); }
     function showScreen(id) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
     }
-
-    function getDisplayName() {
-      return myName || ("Runner_" + Math.floor(100 + Math.random() * 899));
-    }
+    function getDisplayName() { return myName || ("Runner_" + Math.floor(100 + Math.random() * 899)); }
 
     function openHostLobby() {
-      saveLocalProfile();
-      isHost = true;
-      myRole = "HUNTER";
-      myStatus = "ALIVE";
+      saveLocalProfile(); isHost = true; myRole = "HUNTER"; myStatus = "ALIVE";
       roomCode = Math.floor(1000 + Math.random() * 9000).toString();
       document.getElementById('lobbyCodeText').innerText = roomCode;
-      connectRoom(roomCode);
-      hostUpdateSettings();
-      showScreen('lobbyScreen');
+      connectRoom(roomCode); hostUpdateSettings(); showScreen('lobbyScreen');
     }
 
-    let pendingApprovalPlayerId = null;
-    let pendingApprovalPlayerName = "";
-
+    let pendingApprovalPlayerId = null, pendingApprovalPlayerName = "";
     function executeJoinRoom(code) {
-      isHost = false;
-      roomCode = code;
-      myRole = "PENDING";
-      myStatus = "ALIVE";
+      isHost = false; roomCode = code; myRole = "PENDING"; myStatus = "ALIVE";
       document.getElementById('guestRoomCodeText').innerText = roomCode;
-
       document.getElementById('approvalStatusIcon').innerText = "⏳";
       document.getElementById('approvalStatusTitle').innerText = "Waiting for Host Approval";
       document.getElementById('approvalStatusDesc').innerText = "Your join request has been sent to the Host.";
       document.getElementById('waitingApprovalSpinnerBox').style.display = 'block';
       document.getElementById('guestRoleChoiceBox').style.display = 'none';
-
-      connectRoom(code);
-      showScreen('guestLobbyScreen');
+      connectRoom(code); showScreen('guestLobbyScreen');
     }
 
     function connectRoom(code) {
@@ -1453,93 +1375,59 @@
 
       ref.child('players').on('value', (snap) => {
         allPlayers = snap.val() || {};
-
         if (allPlayers[playerId]) {
-          if (allPlayers[playerId].role !== myRole && myRole !== "PENDING") {
-            myRole = allPlayers[playerId].role;
-          }
+          if (allPlayers[playerId].role !== myRole && myRole !== "PENDING") myRole = allPlayers[playerId].role;
           if (allPlayers[playerId].approved === true && myRole === "PENDING") {
             document.getElementById('approvalStatusIcon').innerText = "🎉";
             document.getElementById('approvalStatusTitle').innerText = "Approved by Host!";
             document.getElementById('approvalStatusDesc').innerText = "Choose your combat role:";
             document.getElementById('waitingApprovalSpinnerBox').style.display = 'none';
             document.getElementById('guestRoleChoiceBox').style.display = 'flex';
-          } else if (allPlayers[playerId].approved === false && myRole === "PENDING") {
-            document.getElementById('approvalStatusIcon').innerText = "❌";
-            document.getElementById('approvalStatusTitle').innerText = "Request Rejected";
-            document.getElementById('approvalStatusDesc').innerText = "The Host rejected your join request.";
-            document.getElementById('waitingApprovalSpinnerBox').style.display = 'none';
           }
         }
-
         if (isHost) {
           renderHostRoster();
           Object.entries(allPlayers).forEach(([id, p]) => {
             if (p.approved === undefined && !pendingApprovalPlayerId && id !== playerId) {
-              pendingApprovalPlayerId = id;
-              pendingApprovalPlayerName = p.name;
+              pendingApprovalPlayerId = id; pendingApprovalPlayerName = p.name;
               document.getElementById('hostApprovalText').innerText = `${p.name} wants to join your room.`;
               openModal('hostApprovalModal');
             }
           });
-        } else {
-          renderGuestRoster();
-        }
+        } else { renderGuestRoster(); }
 
-        if (document.getElementById('mapScreen').classList.contains('active')) {
-          updateGameRoleUI();
-          renderGameMarkers(false);
-        }
-        if (document.getElementById('spyScreen').classList.contains('active')) {
-          renderSpyScreenData();
-        }
+        if (document.getElementById('mapScreen').classList.contains('active')) { updateGameRoleUI(); renderGameMarkers(false); }
+        if (document.getElementById('spyScreen').classList.contains('active')) renderSpyScreenData();
       });
 
       ref.child('settings').on('value', (snap) => {
-        if (snap.val()) {
-          settings = { ...settings, ...snap.val() };
-          if (document.getElementById('mapScreen').classList.contains('active')) drawActiveZoneOnGameMap(1);
-        }
+        if (snap.val()) { settings = { ...settings, ...snap.val() }; if (document.getElementById('mapScreen').classList.contains('active')) drawActiveZoneOnGameMap(1); }
       });
-
-      ref.child('chest').on('value', (snap) => {
-        activeChest = snap.val();
-        renderVisibleChestOnMap();
-      });
-
+      ref.child('chest').on('value', (snap) => { activeChest = snap.val(); renderVisibleChestOnMap(); });
       ref.child('winner').on('value', (snap) => {
-        const winData = snap.val();
-        if (winData && winData.winnerName) {
-          document.getElementById('winnerAnnouncementText').innerText = `${winData.winnerName} reached all 3 Green Checkpoints and escaped!`;
+        const win = snap.val();
+        if (win && win.winnerName) {
+          document.getElementById('winnerAnnouncementText').innerText = `${win.winnerName} reached all 3 Green Checkpoints and escaped!`;
           document.getElementById('winnerScreen').classList.add('active');
         }
       });
-
       ref.child('startedAt').on('value', (snap) => {
         const ts = snap.val();
         if (ts && !document.getElementById('mapScreen').classList.contains('active') && !document.getElementById('spyScreen').classList.contains('active')) {
-          matchStartTime = ts;
-          launchLiveMap();
+          matchStartTime = ts; launchLiveMap();
         }
       });
-
-      ref.child('feed').on('value', (snap) => {
-        if (snap.val()) document.getElementById('feedPill').innerText = snap.val();
-      });
-
+      ref.child('feed').on('value', (snap) => { if (snap.val()) document.getElementById('feedPill').innerText = snap.val(); });
       ref.child('siren').on('value', (snap) => {
         const s = snap.val();
         if (!s || s.id === lastSirenId) return;
-        lastSirenId = s.id;
-        playLoudSuperAlarm(10);
+        lastSirenId = s.id; playLoudSuperAlarm(10);
       });
-
       ref.child('voice').on('value', (snap) => {
         const v = snap.val();
         if (!v || v.id === lastVoiceId || v.senderId === playerId) return;
         lastVoiceId = v.id;
-        let canHear = (v.channel === 'ALL' || myRole === 'SPECTATOR' || v.channel === myRole);
-        if (canHear) {
+        if (v.channel === 'ALL' || myRole === 'SPECTATOR' || v.channel === myRole) {
           document.getElementById('feedPill').innerText = `📻 [${v.channel}] ${v.senderName}: Audio received`;
           new Audio(v.audioData).play().catch(() => {});
         }
@@ -1550,8 +1438,7 @@
       closeModal('hostApprovalModal');
       if (!pendingApprovalPlayerId) return;
       db.ref(`rooms/${roomCode}/players/${pendingApprovalPlayerId}/approved`).set(isYes);
-      if (isYes) db.ref(`rooms/${roomCode}/feed`).set(`✅ ${pendingApprovalPlayerName} was approved by Host!`);
-      else db.ref(`rooms/${roomCode}/feed`).set(`❌ ${pendingApprovalPlayerName} was rejected.`);
+      db.ref(`rooms/${roomCode}/feed`).set(isYes ? `✅ ${pendingApprovalPlayerName} approved!` : `❌ ${pendingApprovalPlayerName} rejected.`);
       pendingApprovalPlayerId = null;
     }
 
@@ -1563,15 +1450,11 @@
 
     function pushMyPlayer() {
       db.ref(`rooms/${roomCode}/players/${playerId}`).update({
-        name: getDisplayName(),
-        avatarType: myAvatarType,
-        avatarData: myAvatarData,
-        role: myRole,
-        status: myStatus,
+        name: getDisplayName(), avatarType: myAvatarType, avatarData: myAvatarData,
+        role: myRole, status: myStatus,
         lat: (isLocallyInvisible && myRole === 'RUNNER') ? null : (myCoords ? myCoords[0] : null),
         lng: (isLocallyInvisible && myRole === 'RUNNER') ? null : (myCoords ? myCoords[1] : null),
-        isHost: isHost,
-        approved: isHost ? true : (allPlayers[playerId]?.approved ?? false)
+        isHost: isHost, approved: isHost ? true : (allPlayers[playerId]?.approved ?? false)
       });
     }
 
@@ -1580,30 +1463,18 @@
       const list = Object.entries(allPlayers);
       document.getElementById('lobbyCountText').innerText = `${list.length} / 50`;
       box.innerHTML = '';
-
       list.forEach(([id, p]) => {
-        const avatarHtml = p.avatarType === 'image'
-          ? `<img src="${p.avatarData}" style="width:100%;height:100%;object-fit:cover;">`
-          : `<span>${p.avatarData || '🤡'}</span>`;
+        const avatarHtml = p.avatarType === 'image' ? `<img src="${p.avatarData}" style="width:100%;height:100%;object-fit:cover;">` : `<span>${p.avatarData || '🤡'}</span>`;
         const color = p.role === 'HUNTER' ? 'var(--purple-bright)' : p.role === 'SPECTATOR' ? '#3b82f6' : 'var(--green)';
-        const statusText = p.approved === false ? '❌ Rejected' : p.approved === undefined ? '⏳ Pending Approval' : p.role;
-
+        const statusText = p.approved === false ? '❌ Rejected' : p.approved === undefined ? '⏳ Pending' : p.role;
         const div = document.createElement('div');
-        div.className = 'row-between';
-        div.style.padding = '8px 0';
+        div.className = 'row-between'; div.style.padding = '8px 0';
         div.innerHTML = `
           <div style="display:flex; align-items:center; gap:10px;">
-            <div style="width:34px; height:34px; border-radius:12px; overflow:hidden; background:var(--surface-2); display:flex; align-items:center; justify-content:center; border:1px solid ${color};">
-              ${avatarHtml}
-            </div>
-            <div>
-              <div style="font-weight:800; font-size:14px;">${p.name} ${id === playerId ? '(You)' : ''}</div>
-              <div style="font-size:11px; color:var(--muted);">${p.isHost ? '👑 Host' : 'Player'}</div>
-            </div>
+            <div style="width:34px; height:34px; border-radius:12px; overflow:hidden; background:var(--surface-2); display:flex; align-items:center; justify-content:center; border:1px solid ${color};">${avatarHtml}</div>
+            <div><div style="font-weight:800; font-size:14px;">${p.name} ${id === playerId ? '(You)' : ''}</div><div style="font-size:11px; color:var(--muted);">${p.isHost ? '👑 Host' : 'Player'}</div></div>
           </div>
-          <button onclick="hostTogglePlayerRole('${id}', '${p.role}')" style="background:var(--surface-2); border:1px solid ${color}; color:${color}; padding:6px 12px; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">
-            ${statusText} ⇄
-          </button>
+          <button onclick="hostTogglePlayerRole('${id}', '${p.role}')" style="background:var(--surface-2); border:1px solid ${color}; color:${color}; padding:6px 12px; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">${statusText} ⇄</button>
         `;
         box.appendChild(div);
       });
@@ -1622,13 +1493,8 @@
       Object.entries(allPlayers).forEach(([id, p]) => {
         const color = p.role === 'HUNTER' ? 'var(--purple-bright)' : p.role === 'SPECTATOR' ? '#3b82f6' : 'var(--green)';
         const row = document.createElement('div');
-        row.className = 'row-between';
-        row.style.padding = '8px 0';
-        row.style.borderBottom = '1px solid var(--border)';
-        row.innerHTML = `
-          <span style="font-weight:800; font-size:14px;">${p.name} ${id === playerId ? '(You)' : ''}</span>
-          <span style="font-size:12px; font-weight:900; color:${color};">${p.approved ? p.role : 'Pending...'}</span>
-        `;
+        row.className = 'row-between'; row.style.padding = '8px 0'; row.style.borderBottom = '1px solid var(--border)';
+        row.innerHTML = `<span style="font-weight:800; font-size:14px;">${p.name} ${id === playerId ? '(You)' : ''}</span><span style="font-size:12px; font-weight:900; color:${color};">${p.approved ? p.role : 'Pending...'}</span>`;
         box.appendChild(row);
       });
     }
@@ -1656,11 +1522,7 @@
       db.ref(`rooms/${roomCode}/settings`).set(settings);
     }
 
-    function copyRoomCode() {
-      navigator.clipboard?.writeText(roomCode);
-      alert(`Room PIN copied: ${roomCode}`);
-    }
-
+    function copyRoomCode() { navigator.clipboard?.writeText(roomCode); alert(`Room PIN copied: ${roomCode}`); }
     function leaveLobby() {
       if (roomCode) db.ref(`rooms/${roomCode}/players/${playerId}`).remove();
       roomCode = "";
@@ -1699,18 +1561,9 @@
       editorTool = tool;
       ['Circle', 'Custom', 'Off'].forEach(t => document.getElementById('tab' + t).classList.toggle('active', t === tool));
       document.getElementById('circleRadiusBox').style.display = (tool === 'Circle') ? 'block' : 'none';
-
-      if (tool === 'Off') {
-        settings.boundaryType = 'Off'; settings.boundaryPoints = [];
-        drawEditorItems();
-      } else if (tool === 'Circle') {
-        settings.boundaryType = 'Circle';
-        if (!settings.circleCenter && myCoords) settings.circleCenter = [...myCoords];
-        drawEditorItems();
-      } else {
-        settings.boundaryType = 'Custom';
-        drawEditorItems();
-      }
+      if (tool === 'Off') { settings.boundaryType = 'Off'; settings.boundaryPoints = []; drawEditorItems(); }
+      else if (tool === 'Circle') { settings.boundaryType = 'Circle'; if (!settings.circleCenter && myCoords) settings.circleCenter = [...myCoords]; drawEditorItems(); }
+      else { settings.boundaryType = 'Custom'; drawEditorItems(); }
     }
 
     function updateCircleRadius() {
@@ -1721,10 +1574,7 @@
       drawEditorItems();
     }
 
-    function clearEditorItems() {
-      settings.boundaryType = 'Off'; settings.boundaryPoints = [];
-      drawEditorItems();
-    }
+    function clearEditorItems() { settings.boundaryType = 'Off'; settings.boundaryPoints = []; drawEditorItems(); }
 
     function drawEditorItems() {
       if (!boundaryMap) return;
@@ -1733,9 +1583,7 @@
       if (editorCircle) { boundaryMap.removeLayer(editorCircle); editorCircle = null; }
 
       if (settings.boundaryType === 'Circle' && settings.circleCenter) {
-        editorCircle = L.circle(settings.circleCenter, {
-          radius: settings.circleRadius, color: '#a855f7', fillColor: '#a855f7', fillOpacity: 0.16
-        }).addTo(boundaryMap);
+        editorCircle = L.circle(settings.circleCenter, { radius: settings.circleRadius, color: '#a855f7', fillColor: '#a855f7', fillOpacity: 0.16 }).addTo(boundaryMap);
       } else if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length > 0) {
         settings.boundaryPoints.forEach((pt, idx) => {
           editorDots.push(L.circleMarker(pt, { radius: 6, color: idx === 0 ? '#10b981' : '#c084fc', fillOpacity: 1 }).addTo(boundaryMap));
@@ -1749,31 +1597,27 @@
         document.getElementById('lblBoundary').innerText = `Circle (${settings.circleRadius}m) ›`;
       } else if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length >= 3) {
         document.getElementById('lblBoundary').innerText = `${settings.boundaryPoints.length} corners ›`;
-      } else {
-        document.getElementById('lblBoundary').innerText = 'Set Zone ›';
-      }
-      hostUpdateSettings();
-      showScreen('lobbyScreen');
+      } else { document.getElementById('lblBoundary').innerText = 'Set Zone ›'; }
+      hostUpdateSettings(); showScreen('lobbyScreen');
     }
 
     function isPointInPolygon(point, vs) {
       const x = point[0], y = point[1];
       let inside = false;
       for (let i = 0, j = vs.length - 1; i < vs.length; j = i++) {
-        const xi = vs[i][0], yi = vs[i][1];
-        const xj = vs[j][0], yj = vs[j][1];
+        const xi = vs[i][0], yi = vs[i][1], xj = vs[j][0], yj = vs[j][1];
         const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
         if (intersect) inside = !inside;
       }
       return inside;
     }
 
-    function generateRandomPointInZone(minMetersFallback = 60, maxMetersFallback = 150) {
+    function generateRandomPointInZone(minM = 60, maxM = 150) {
       if (settings.boundaryType === 'Circle' && settings.circleCenter) {
         const angle = Math.random() * Math.PI * 2;
-        const rMeters = (0.3 + Math.random() * 0.6) * settings.circleRadius;
-        const degOffset = rMeters / 111320;
-        return { lat: settings.circleCenter[0] + Math.cos(angle) * degOffset, lng: settings.circleCenter[1] + Math.sin(angle) * degOffset };
+        const rM = (0.3 + Math.random() * 0.6) * settings.circleRadius;
+        const deg = rM / 111320;
+        return { lat: settings.circleCenter[0] + Math.cos(angle) * deg, lng: settings.circleCenter[1] + Math.sin(angle) * deg };
       }
       const pts = settings.boundaryPoints;
       if (settings.boundaryType === 'Custom' && pts && pts.length >= 3) {
@@ -1782,7 +1626,7 @@
           if (p[0] < minLat) minLat = p[0]; if (p[0] > maxLat) maxLat = p[0];
           if (p[1] < minLng) minLng = p[1]; if (p[1] > maxLng) maxLng = p[1];
         });
-        for (let attempt = 0; attempt < 50; attempt++) {
+        for (let i = 0; i < 50; i++) {
           const lat = minLat + Math.random() * (maxLat - minLat);
           const lng = minLng + Math.random() * (maxLng - minLng);
           if (isPointInPolygon([lat, lng], pts)) return { lat, lng };
@@ -1790,8 +1634,8 @@
       }
       if (!myCoords) return null;
       const angle = Math.random() * Math.PI * 2;
-      const distDeg = (minMetersFallback + Math.random() * (maxMetersFallback - minMetersFallback)) / 111320;
-      return { lat: myCoords[0] + Math.cos(angle) * distDeg, lng: myCoords[1] + Math.sin(angle) * distDeg };
+      const deg = (minM + Math.random() * (maxM - minM)) / 111320;
+      return { lat: myCoords[0] + Math.cos(angle) * deg, lng: myCoords[1] + Math.sin(angle) * deg };
     }
 
     function generateRandomChestInZone() {
@@ -1816,12 +1660,11 @@
       if (!gameMap) return;
       if (checkpointMarker) { gameMap.removeLayer(checkpointMarker); checkpointMarker = null; }
       if (myRole !== 'RUNNER' || myStatus !== 'ALIVE' || runnerCheckpoints.length < 3) return;
-
       const target = runnerCheckpoints[currentCheckpointIdx];
       const numLabel = currentCheckpointIdx + 1;
       checkpointMarker = L.marker([target.lat, target.lng], {
         icon: L.divIcon({ html: `<div class="checkpoint-pin">${numLabel}</div>`, className: '', iconSize: [34, 34], iconAnchor: [17, 17] })
-      }).addTo(gameMap).bindPopup(`<b>Green Checkpoint ${numLabel}/3</b><br>Reach here to advance!`);
+      }).addTo(gameMap).bindPopup(`<b>Green Checkpoint ${numLabel}/3</b><br>Reach here!`);
       updateCheckpointDistanceLabel();
     }
 
@@ -1835,7 +1678,6 @@
     function checkCheckpointProximity() {
       if (myRole !== 'RUNNER' || myStatus !== 'ALIVE' || runnerCheckpoints.length < 3 || !myCoords) return;
       updateCheckpointDistanceLabel();
-
       const target = runnerCheckpoints[currentCheckpointIdx];
       const d = getDist(myCoords[0], myCoords[1], target.lat, target.lng);
       if (d <= 20) {
@@ -1843,11 +1685,9 @@
         if (currentCheckpointIdx < 2) {
           currentCheckpointIdx++;
           renderCurrentCheckpointOnMap();
-          document.getElementById('feedPill').innerText = `✅ Checkpoint ${currentCheckpointIdx}/3 Reached! Proceed to next point!`;
+          document.getElementById('feedPill').innerText = `✅ Checkpoint ${currentCheckpointIdx}/3 Reached!`;
         } else {
-          db.ref(`rooms/${roomCode}/winner`).set({
-            winnerId: playerId, winnerName: getDisplayName(), wonAt: Date.now()
-          });
+          db.ref(`rooms/${roomCode}/winner`).set({ winnerId: playerId, winnerName: getDisplayName(), wonAt: Date.now() });
         }
       }
     }
@@ -1858,9 +1698,7 @@
       if (settings.randomChest) {
         const chest = generateRandomChestInZone();
         if (chest) db.ref(`rooms/${roomCode}/chest`).set(chest);
-      } else {
-        db.ref(`rooms/${roomCode}/chest`).remove();
-      }
+      } else { db.ref(`rooms/${roomCode}/chest`).remove(); }
       db.ref(`rooms/${roomCode}/startedAt`).set(now);
       db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} started the hunt!`);
       launchLiveMap();
@@ -1870,8 +1708,7 @@
       showScreen('mapScreen');
       document.getElementById('hudRoomPin').innerText = `ROOM: ${roomCode}`;
       document.getElementById('walkieContainer').style.display = settings.walkie ? 'flex' : 'none';
-      updateGameRoleUI();
-      initWalkieTalkie();
+      updateGameRoleUI(); initWalkieTalkie();
 
       setTimeout(() => {
         if (!gameMap) {
@@ -1883,9 +1720,7 @@
           gameMap.setView(myCoords, 18);
           if (!myMarker) myMarker = L.marker(myCoords, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(gameMap);
           if (myRole === 'RUNNER' && myStatus === 'ALIVE') initRunnerThreeCheckpoints();
-        } else if (settings.circleCenter) {
-          gameMap.setView(settings.circleCenter, 17);
-        }
+        } else if (settings.circleCenter) { gameMap.setView(settings.circleCenter, 17); }
         drawActiveZoneOnGameMap(1);
         renderVisibleChestOnMap();
         renderGameMarkers(false);
@@ -1898,7 +1733,7 @@
             const nextChest = generateRandomChestInZone();
             if (nextChest) {
               db.ref(`rooms/${roomCode}/chest`).set(nextChest);
-              db.ref(`rooms/${roomCode}/feed`).set("📦 A new Mystery Chest appeared on the map!");
+              db.ref(`rooms/${roomCode}/feed`).set("📦 A new Mystery Chest appeared!");
             }
           }
         }, (settings.chestTime || 45) * 1000);
@@ -1932,7 +1767,6 @@
         const huntSec = elapsedSec - headstartSec;
         const rem = interval - (huntSec % interval);
         document.getElementById('hudPingClock').innerText = `Next Ping: ${rem}s`;
-
         if (rem === interval && huntSec > 0) triggerBriefPingFlash();
       }, 1000);
     }
@@ -1941,12 +1775,9 @@
     function drawActiveZoneOnGameMap(shrinkFactor) {
       if (!gameMap) return;
       if (boundaryShape) { gameMap.removeLayer(boundaryShape); boundaryShape = null; }
-
       if (settings.boundaryType === 'Circle' && settings.circleCenter) {
         currentEffectiveRadius = Math.round((settings.circleRadius || 250) * shrinkFactor);
-        boundaryShape = L.circle(settings.circleCenter, {
-          radius: currentEffectiveRadius, color: '#a855f7', fillColor: '#a855f7', fillOpacity: 0.1
-        }).addTo(gameMap);
+        boundaryShape = L.circle(settings.circleCenter, { radius: currentEffectiveRadius, color: '#a855f7', fillColor: '#a855f7', fillOpacity: 0.1 }).addTo(gameMap);
       } else if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length >= 3) {
         boundaryShape = L.polygon(settings.boundaryPoints, { color: '#a855f7', fillOpacity: 0.12 }).addTo(gameMap);
       }
@@ -1968,8 +1799,7 @@
     function triggerBriefPingFlash() {
       document.getElementById('feedPill').innerText = "📡 Location Ping! Opponents visible for 4s...";
       renderGameMarkers(true);
-      if (hideOpponentsTimeout) clearTimeout(hideOpponentsTimeout);
-      hideOpponentsTimeout = setTimeout(() => {
+      setTimeout(() => {
         if (!radarActive && myRole !== 'SPECTATOR') {
           removeOpponentMarkers();
           document.getElementById('feedPill').innerText = "Opponents hidden again.";
@@ -1981,16 +1811,13 @@
       if (!gameMap || myRole === 'SPECTATOR') return;
       Object.entries(allPlayers).forEach(([id, p]) => {
         if (id !== playerId && p.role !== myRole && otherMarkers[id]) {
-          gameMap.removeLayer(otherMarkers[id]);
-          delete otherMarkers[id];
+          gameMap.removeLayer(otherMarkers[id]); delete otherMarkers[id];
         }
       });
     }
 
     function createAvatarMarker(role, status, aType, aData) {
-      if (status === 'CAUGHT') {
-        return L.divIcon({ html: `<div style="font-size:24px;">💀</div>`, className: '', iconSize: [26,26], iconAnchor: [13,13] });
-      }
+      if (status === 'CAUGHT') return L.divIcon({ html: `<div style="font-size:24px;">💀</div>`, className: '', iconSize: [26,26], iconAnchor: [13,13] });
       const inner = aType === 'image' ? `<img src="${aData}" />` : `<span>${aData || '🤡'}</span>`;
       const cls = role === 'HUNTER' ? 'hunter-avatar-pin' : 'runner-avatar-pin';
       return L.divIcon({ html: `<div class="${cls}">${inner}</div>`, className: '', iconSize: [36,36], iconAnchor: [18,18] });
@@ -2028,7 +1855,7 @@
         myStatus = 'CAUGHT';
         if (checkpointMarker) { gameMap.removeLayer(checkpointMarker); checkpointMarker = null; }
         const catcherName = allPlayers[playerId]?.caughtBy || "a Hunter";
-        document.getElementById('caughtByText').innerText = `${catcherName} caught you! Choose your next move:`;
+        document.getElementById('caughtByText').innerText = `${catcherName} caught you!`;
         document.getElementById('caughtRedScreen').classList.add('active');
         if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
         updateGameRoleUI();
@@ -2057,31 +1884,24 @@
             otherMarkers[id].setIcon(icon);
           }
         } else if (!isTeammate && otherMarkers[id]) {
-          gameMap.removeLayer(otherMarkers[id]);
-          delete otherMarkers[id];
+          gameMap.removeLayer(otherMarkers[id]); delete otherMarkers[id];
         }
       });
 
       if (myRole === 'RUNNER' && myStatus === 'ALIVE' && settings.showDist && nearestHunterDist < Infinity) {
         document.getElementById('nearestHunterText').innerText = `Hunter: ${Math.round(nearestHunterDist)}m`;
-      } else {
-        document.getElementById('nearestHunterText').innerText = "";
-      }
+      } else { document.getElementById('nearestHunterText').innerText = ""; }
     }
 
     function chooseAfterCaught(choice) {
       document.getElementById('caughtRedScreen').classList.remove('active');
       if (choice === 'HUNTER') {
-        myRole = 'HUNTER'; myStatus = 'ALIVE';
-        pushMyPlayer(); updateGameRoleUI(); removeOpponentMarkers();
-        document.getElementById('feedPill').innerText = `👻 ${getDisplayName()} joined the Hunters!`;
+        myRole = 'HUNTER'; myStatus = 'ALIVE'; pushMyPlayer(); updateGameRoleUI(); removeOpponentMarkers();
+        document.getElementById('feedPill').innerText = `👻 Joined Hunters!`;
       } else if (choice === 'SPECTATOR') {
-        myRole = 'SPECTATOR'; myStatus = 'ALIVE';
-        pushMyPlayer(); updateGameRoleUI(); renderGameMarkers(true);
-        document.getElementById('feedPill').innerText = `👁️ Spectating live match`;
-      } else {
-        leaveLobby();
-      }
+        myRole = 'SPECTATOR'; myStatus = 'ALIVE'; pushMyPlayer(); updateGameRoleUI(); renderGameMarkers(true);
+        document.getElementById('feedPill').innerText = `👁️ Spectating match`;
+      } else { leaveLobby(); }
     }
 
     function continueHunterGame() {
@@ -2091,13 +1911,10 @@
 
     function openCatchSelectScreen() {
       if (myRole !== 'HUNTER' || myStatus !== 'ALIVE') return;
-      if (isHeadstartPhase) {
-        document.getElementById('feedPill').innerText = "⏳ Wait for Hide Time to finish before catching!";
-        return;
-      }
+      if (isHeadstartPhase) { document.getElementById('feedPill').innerText = "⏳ Wait for Hide Time!"; return; }
       if (!myCoords) return;
 
-      document.getElementById('catchSelectStatusMsg').innerText = "Tap where the Runner is standing on the map.";
+      document.getElementById('catchSelectStatusMsg').innerText = "Tap Runner's spot on map.";
       showScreen('catchSelectScreen');
       setTimeout(() => {
         if (!catchSelectMap) {
@@ -2105,12 +1922,9 @@
           addCrispDarkMap(catchSelectMap);
           catchSelectMap.on('click', (e) => handleCatchMapTap(e.latlng.lat, e.latlng.lng));
         }
-        catchSelectMap.invalidateSize();
-        catchSelectMap.setView(myCoords, 19);
-
+        catchSelectMap.invalidateSize(); catchSelectMap.setView(myCoords, 19);
         if (catchSelfMarker) catchSelectMap.removeLayer(catchSelfMarker);
         catchSelfMarker = L.marker(myCoords, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(catchSelectMap);
-
         if (catchRangeRing) catchSelectMap.removeLayer(catchRangeRing);
         catchRangeRing = L.circle(myCoords, { radius: 15, color: '#c084fc', dashArray: '6,6', fillColor: '#a855f7', fillOpacity: 0.1 }).addTo(catchSelectMap);
       }, 150);
@@ -2120,22 +1934,17 @@
       if (catchTapPulse) catchSelectMap.removeLayer(catchTapPulse);
       catchTapPulse = L.circle([tapLat, tapLng], { radius: 5, color: '#facc15', fillColor: '#facc15', fillOpacity: 0.35 }).addTo(catchSelectMap);
 
-      let caughtNames = [];
-      let tooFarWarning = false;
-
+      let caughtNames = [], tooFarWarning = false;
       Object.entries(allPlayers).forEach(([pid, p]) => {
         if (pid !== playerId && p.role === 'RUNNER' && p.status === 'ALIVE' && p.lat && p.lng) {
-          const distHunterToRunner = getDist(myCoords[0], myCoords[1], p.lat, p.lng);
-          const distTapToRunner = getDist(tapLat, tapLng, p.lat, p.lng);
-
-          if (distTapToRunner <= 5) {
-            if (distHunterToRunner <= 15) {
+          const dHunter = getDist(myCoords[0], myCoords[1], p.lat, p.lng);
+          const dTap = getDist(tapLat, tapLng, p.lat, p.lng);
+          if (dTap <= 5) {
+            if (dHunter <= 15) {
               caughtNames.push(p.name);
               db.ref(`rooms/${roomCode}/players/${pid}`).update({ status: 'CAUGHT', caughtBy: getDisplayName() });
-              db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${p.name} has been caught by ${getDisplayName()}!`);
-            } else {
-              tooFarWarning = true;
-            }
+              db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${p.name} caught by ${getDisplayName()}!`);
+            } else { tooFarWarning = true; }
           }
         }
       });
@@ -2144,11 +1953,8 @@
         if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
         document.getElementById('hunterGotTitle').innerText = `YOU CAUGHT ${caughtNames.join(' & ').toUpperCase()}!`;
         document.getElementById('hunterGotGreenScreen').classList.add('active');
-      } else if (tooFarWarning) {
-        triggerDeniedShakeAndRedBlink('catchSelectScreen', "❌ Too far! Get within 15m of the Runner.");
-      } else {
-        triggerDeniedShakeAndRedBlink('catchSelectScreen', "❌ Missed! No Runner within 5m of your tap.");
-      }
+      } else if (tooFarWarning) { triggerDeniedShakeAndRedBlink('catchSelectScreen', "❌ Too far! Within 15m required."); }
+      else { triggerDeniedShakeAndRedBlink('catchSelectScreen', "❌ Missed! No Runner near tap."); }
     }
 
     function closeCatchSelectScreen() {
@@ -2162,7 +1968,7 @@
       if (activeChest && !activeChest.openedBy) {
         chestMarker = L.marker([activeChest.lat, activeChest.lng], {
           icon: L.divIcon({ html: `<div class="chest-map-pin">📦</div>`, className: '', iconSize: [32, 32], iconAnchor: [16, 16] })
-        }).addTo(gameMap).bindPopup("<b>Mystery Chest</b><br>Walk within 20m to unlock a code!");
+        }).addTo(gameMap).bindPopup("<b>Mystery Chest</b>");
       }
     }
 
@@ -2170,36 +1976,28 @@
       if (!myCoords || !activeChest || activeChest.openedBy || myRole === 'SPECTATOR') return;
       const d = getDist(myCoords[0], myCoords[1], activeChest.lat, activeChest.lng);
       if (d <= 20) {
-        const randomCode = Math.floor(1000 + Math.random() * 9000).toString();
-        mySavedCodes.push(randomCode);
-        updateSavedCodesBadge();
+        const rc = Math.floor(1000 + Math.random() * 9000).toString();
+        mySavedCodes.push(rc); updateSavedCodesBadge();
         db.ref(`rooms/${roomCode}/chest/openedBy`).set(getDisplayName());
-        db.ref(`rooms/${roomCode}/feed`).set(`📦 ${getDisplayName()} unlocked Chest Code ${randomCode}!`);
+        db.ref(`rooms/${roomCode}/feed`).set(`📦 ${getDisplayName()} unlocked Chest Code ${rc}!`);
         if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
       }
     }
 
-    function updateSavedCodesBadge() {
-      document.getElementById('savedCodesBtn').innerText = `🎒 Saved Codes (${mySavedCodes.length})`;
-    }
+    function updateSavedCodesBadge() { document.getElementById('savedCodesBtn').innerText = `🎒 Saved Codes (${mySavedCodes.length})`; }
 
     function openSavedCodesModal() {
       const box = document.getElementById('savedCodesListContainer');
       box.innerHTML = '';
       if (mySavedCodes.length === 0) {
-        box.innerHTML = `<div style="padding:14px; color:var(--muted); font-size:13px;">Your inventory is empty! Walk to a 📦 Chest on the map to find codes, or enter secret code <b>757576</b>.</div>`;
+        box.innerHTML = `<div style="padding:14px; color:var(--muted); font-size:13px;">Inventory empty! Find 📦 Chests or enter master code <b>757576</b>.</div>`;
       } else {
         mySavedCodes.forEach((code, idx) => {
           const card = document.createElement('div');
           card.className = 'saved-code-card';
           card.innerHTML = `
-            <div style="text-align:left;">
-              <div style="font-family:monospace; font-size:18px; font-weight:900; color:var(--gold); letter-spacing:1px;">${code}</div>
-              <div style="font-size:11px; color:var(--muted);">Active Special Ability Code</div>
-            </div>
-            <button onclick="activateSavedCode(${idx})" style="background:var(--purple); color:#fff; border:none; border-radius:10px; padding:8px 12px; font-size:12px; font-weight:900; cursor:pointer;">
-              Activate
-            </button>
+            <div style="text-align:left;"><div style="font-family:monospace; font-size:18px; font-weight:900; color:var(--gold);">${code}</div><div style="font-size:11px; color:var(--muted);">Ability Code</div></div>
+            <button onclick="activateSavedCode(${idx})" style="background:var(--purple); color:#fff; border:none; border-radius:10px; padding:8px 12px; font-size:12px; font-weight:900; cursor:pointer;">Activate</button>
           `;
           box.appendChild(card);
         });
@@ -2208,12 +2006,8 @@
     }
 
     function grantMasterSecretCodes() {
-      const newSpecialCodes = ["1MIN", "30SEC", "BUZZ10", "TELE", "INVS"];
-      newSpecialCodes.forEach(c => {
-        if (!mySavedCodes.includes(c)) mySavedCodes.push(c);
-      });
-      updateSavedCodesBadge();
-      openSavedCodesModal();
+      ["1MIN", "30SEC", "BUZZ10", "TELE", "INVS"].forEach(c => { if (!mySavedCodes.includes(c)) mySavedCodes.push(c); });
+      updateSavedCodesBadge(); openSavedCodesModal();
       document.getElementById('feedPill').innerText = "⚡ Master Code 757576 Unlocked 5 Special Abilities!";
       if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
     }
@@ -2221,54 +2015,37 @@
     function activateSavedCode(index) {
       const code = mySavedCodes[index];
       if (!code) return;
-      mySavedCodes.splice(index, 1);
-      updateSavedCodesBadge();
-      closeModal('savedCodesModal');
+      mySavedCodes.splice(index, 1); updateSavedCodesBadge(); closeModal('savedCodesModal');
 
       if (code === "1MIN") {
         activateTimedRadar(60);
-        db.ref(`rooms/${roomCode}/feed`).set(`📡 ${getDisplayName()} activated 1-Minute Full Radar!`);
+        db.ref(`rooms/${roomCode}/feed`).set(`📡 ${getDisplayName()} activated 1-Minute Radar!`);
       } else if (code === "30SEC") {
         activateTimedRadar(30);
         db.ref(`rooms/${roomCode}/feed`).set(`📡 ${getDisplayName()} activated 30-Second Radar!`);
       } else if (code === "BUZZ10") {
         playLoudSuperAlarm(10);
         db.ref(`rooms/${roomCode}/siren`).set({ id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), senderId: playerId, code: "BUZZ10" });
-        db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} triggered High-Volume Panic Alarm!`);
-      } else if (code === "TELE") {
-        playLoudSuperAlarm(3);
-        db.ref(`rooms/${roomCode}/feed`).set(`⚠️ HUNTER IS VERY NEAR!`);
+        db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} triggered Panic Alarm!`);
       } else if (code === "INVS") {
-        isLocallyInvisible = true;
-        pushMyPlayer();
-        document.getElementById('feedPill').innerText = `👻 You are now INVISIBLE on the map!`;
-        setTimeout(() => {
-          isLocallyInvisible = false;
-          pushMyPlayer();
-          document.getElementById('feedPill').innerText = `👁️ Invisibility expired.`;
-        }, 30000);
+        isLocallyInvisible = true; pushMyPlayer();
+        document.getElementById('feedPill').innerText = `👻 You are now INVISIBLE!`;
+        setTimeout(() => { isLocallyInvisible = false; pushMyPlayer(); document.getElementById('feedPill').innerText = `👁️ Invisibility expired.`; }, 30000);
       } else {
         activateTimedRadar(15);
         db.ref(`rooms/${roomCode}/siren`).set({ id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), senderId: playerId, code: code });
-        db.ref(`rooms/${roomCode}/feed`).set(`⚡ ${getDisplayName()} activated Code ${code}!`);
+        db.ref(`rooms/${roomCode}/feed`).set(`⚡ ${getDisplayName()} activated ${code}!`);
       }
     }
 
     function activateTimedRadar(seconds) {
-      radarActive = true;
-      renderGameMarkers(true);
+      radarActive = true; renderGameMarkers(true);
       const banner = document.getElementById('radarAlertBanner');
       const countEl = document.getElementById('radarCountdown');
-      banner.style.display = 'block';
-      let t = seconds; countEl.innerText = t;
+      banner.style.display = 'block'; let t = seconds; countEl.innerText = t;
       const iv = setInterval(() => {
         t--; countEl.innerText = t;
-        if (t <= 0) {
-          clearInterval(iv);
-          banner.style.display = 'none';
-          radarActive = false;
-          removeOpponentMarkers();
-        }
+        if (t <= 0) { clearInterval(iv); banner.style.display = 'none'; radarActive = false; removeOpponentMarkers(); }
       }, 1000);
     }
 
@@ -2279,12 +2056,10 @@
         for (let i = 0; i < durationSeconds; i++) {
           setTimeout(() => {
             if (ctx.state === 'suspended') ctx.resume();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
+            const osc = ctx.createOscillator(); const gain = ctx.createGain();
             osc.type = 'sawtooth'; gain.gain.value = 3.0;
             osc.frequency.setValueAtTime(700, ctx.currentTime);
             osc.frequency.linearRampToValueAtTime(1500, ctx.currentTime + 0.25);
-            osc.frequency.linearRampToValueAtTime(700, ctx.currentTime + 0.5);
             osc.connect(gain); gain.connect(ctx.destination);
             osc.start(); osc.stop(ctx.currentTime + 0.5);
           }, i * 1000);
@@ -2292,75 +2067,48 @@
       } catch (e) {}
     }
 
-    let spyTargetCoords = null;
-    let spyTargetName = "";
-
+    let spyTargetCoords = null, spyTargetName = "";
     function openDedicatedSpyScreen() {
       showScreen('spyScreen');
       document.getElementById('spyCompassBox').style.display = 'flex';
       setTimeout(() => {
-        if (!spyMap) {
-          spyMap = L.map('spyMap', { zoomControl: false });
-          addCrispDarkMap(spyMap);
-        }
-        spyMap.invalidateSize();
-        if (myCoords) spyMap.setView(myCoords, 18);
+        if (!spyMap) { spyMap = L.map('spyMap', { zoomControl: false }); addCrispDarkMap(spyMap); }
+        spyMap.invalidateSize(); if (myCoords) spyMap.setView(myCoords, 18);
         renderSpyScreenData();
       }, 150);
     }
 
     function renderSpyScreenData() {
       if (!spyMap) return;
-      Object.keys(spyMarkers).forEach(id => {
-        if (!allPlayers[id]) { spyMap.removeLayer(spyMarkers[id]); delete spyMarkers[id]; }
-      });
-
-      const listBox = document.getElementById('spyRosterList');
-      listBox.innerHTML = '';
-
+      Object.keys(spyMarkers).forEach(id => { if (!allPlayers[id]) { spyMap.removeLayer(spyMarkers[id]); delete spyMarkers[id]; } });
+      const listBox = document.getElementById('spyRosterList'); listBox.innerHTML = '';
       Object.entries(allPlayers).forEach(([id, p]) => {
         if (!p.lat || !p.lng) return;
         const icon = createAvatarMarker(p.role, p.status, p.avatarType, p.avatarData);
         if (!spyMarkers[id]) {
           spyMarkers[id] = L.marker([p.lat, p.lng], { icon }).addTo(spyMap).bindPopup(`<b>${p.name}</b> (${p.role})`);
-        } else {
-          spyMarkers[id].setLatLng([p.lat, p.lng]);
-          spyMarkers[id].setIcon(icon);
-        }
+        } else { spyMarkers[id].setLatLng([p.lat, p.lng]); spyMarkers[id].setIcon(icon); }
 
         const row = document.createElement('div');
-        row.className = 'row-between';
-        row.style.padding = '8px 4px';
-        row.style.borderBottom = '1px solid var(--border)';
-        row.innerHTML = `
-          <span style="font-size:13px; font-weight:800;">${p.name} <span style="color:var(--purple-bright);">(${p.role})</span></span>
-          <button onclick="setSpyTarget('${id}', '${p.name}', ${p.lat}, ${p.lng})" style="background:var(--purple); color:#fff; border:none; padding:5px 10px; border-radius:8px; font-size:11px; font-weight:900; cursor:pointer;">Track 🎯</button>
-        `;
+        row.className = 'row-between'; row.style.padding = '8px 4px'; row.style.borderBottom = '1px solid var(--border)';
+        row.innerHTML = `<span style="font-size:13px; font-weight:800;">${p.name} <span style="color:var(--purple-bright);">(${p.role})</span></span><button onclick="setSpyTarget('${id}', '${p.name}', ${p.lat}, ${p.lng})" style="background:var(--purple); color:#fff; border:none; padding:5px 10px; border-radius:8px; font-size:11px; font-weight:900; cursor:pointer;">Track 🎯</button>`;
         listBox.appendChild(row);
       });
     }
 
     function setSpyTarget(id, name, lat, lng) {
-      spyTargetName = name;
-      spyTargetCoords = [lat, lng];
+      spyTargetName = name; spyTargetCoords = [lat, lng];
       document.getElementById('spyTargetNameLabel').innerText = `TARGET: ${name}`;
-      updateSpyCompassDirections();
-      spyMap.flyTo([lat, lng], 19);
+      updateSpyCompassDirections(); spyMap.flyTo([lat, lng], 19);
     }
 
     function updateSpyCompassDirections() {
       if (!myCoords || !spyTargetCoords) return;
       const dMeters = Math.round(getDist(myCoords[0], myCoords[1], spyTargetCoords[0], spyTargetCoords[1]));
       document.getElementById('spyTargetDistLabel').innerText = `${dMeters}m away`;
-
-      const dLat = spyTargetCoords[0] - myCoords[0];
-      const dLng = spyTargetCoords[1] - myCoords[1];
+      const dLat = spyTargetCoords[0] - myCoords[0], dLng = spyTargetCoords[1] - myCoords[1];
       const angle = Math.atan2(dLng, dLat) * (180 / Math.PI);
-
-      ['N','NE','E','SE','S','SW','W','NW'].forEach(dir => {
-        const el = document.getElementById(`arr-${dir}`);
-        if (el) el.classList.remove('active');
-      });
+      ['N','NE','E','SE','S','SW','W','NW'].forEach(dir => { document.getElementById(`arr-${dir}`)?.classList.remove('active'); });
 
       let activeDir = 'N';
       if (angle >= -22.5 && angle < 22.5) activeDir = 'N';
@@ -2371,24 +2119,18 @@
       else if (angle >= -157.5 && angle < -112.5) activeDir = 'SW';
       else if (angle >= -112.5 && angle < -67.5) activeDir = 'W';
       else if (angle >= -67.5 && angle < -22.5) activeDir = 'NW';
-
-      const activeEl = document.getElementById(`arr-${activeDir}`);
-      if (activeEl) activeEl.classList.add('active');
+      document.getElementById(`arr-${activeDir}`)?.classList.add('active');
     }
 
     function exitSpyScreen() {
       document.getElementById('spyCompassBox').style.display = 'none';
       showScreen('mapScreen');
-      setTimeout(() => {
-        if (gameMap) gameMap.invalidateSize();
-        removeOpponentMarkers();
-      }, 100);
+      setTimeout(() => { if (gameMap) gameMap.invalidateSize(); removeOpponentMarkers(); }, 100);
     }
 
     let mediaRec = null, audioChunks = [], voiceChannel = null, walkieBound = false;
     function initWalkieTalkie() {
-      if (walkieBound) return;
-      walkieBound = true;
+      if (walkieBound) return; walkieBound = true;
       const bind = (btn, chanFn) => {
         if (!btn) return;
         const start = async (e) => {
@@ -2411,18 +2153,14 @@
                 reader.readAsDataURL(blob);
               }
             };
-            mediaRec.start();
-            btn.classList.add('recording');
-          } catch { alert("Enable microphone permission for Walkie-Talkie."); }
+            mediaRec.start(); btn.classList.add('recording');
+          } catch { alert("Microphone permission required for Walkie-Talkie."); }
         };
         const stop = (e) => {
-          e.preventDefault();
-          btn.classList.remove('recording');
+          e.preventDefault(); btn.classList.remove('recording');
           if (mediaRec && mediaRec.state === 'recording') mediaRec.stop();
         };
-        btn.addEventListener('pointerdown', start);
-        btn.addEventListener('pointerup', stop);
-        btn.addEventListener('pointerleave', stop);
+        btn.addEventListener('pointerdown', start); btn.addEventListener('pointerup', stop); btn.addEventListener('pointerleave', stop);
       };
       bind(document.getElementById('pttTeamBtn'), () => myRole);
       bind(document.getElementById('pttAllBtn'), () => 'ALL');
