@@ -1,3 +1,6 @@
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -184,7 +187,7 @@
     .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .mode-card {
       background: var(--surface-2); border: 2px solid var(--border); border-radius: 14px;
-      padding: 14px; text-align: center; font-weight: 800; font-size: 14px; cursor: pointer;
+      padding: 14px; text-align: center; font-weight: 800; font-size: 13px; cursor: pointer;
     }
     .mode-card.active { border-color: var(--purple-bright); background: rgba(168, 85, 247, 0.25); color: #f3e8ff; }
 
@@ -268,6 +271,11 @@
       background: #dc2626; color: #fff; padding: 9px;
       border-radius: 12px; font-weight: 900; font-size: 13px; text-align: center;
       border: 1px solid #fecaca; display: none;
+    }
+    .indoor-warn-alert {
+      background: #b45309; color: #fff; padding: 9px;
+      border-radius: 12px; font-weight: 900; font-size: 12px; text-align: center;
+      border: 1px solid #fde68a; display: none;
     }
     .feed-pill {
       background: rgba(16, 11, 30, 0.92); border: 1px solid var(--border); color: #f3e8ff;
@@ -484,6 +492,15 @@
       </div>
       <div class="panel" id="lobbyPlayersBox" style="padding:10px 14px;"></div>
 
+      <span class="sec-title">Area Type (Public vs Residential)</span>
+      <div class="mode-grid">
+        <div class="mode-card active" id="areaPublic" onclick="hostSetAreaType('PUBLIC')">🌳 Public Place</div>
+        <div class="mode-card" id="areaResidential" onclick="hostSetAreaType('RESIDENTIAL')">🏘️ Residential Place</div>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-top:-6px; padding:0 4px;" id="areaTypeHint">
+        Public Place: Open parks/streets. Chests avoid buildings and stay on open paths.
+      </div>
+
       <span class="sec-title">Play Zone & Shrinking Circle</span>
       <div class="panel">
         <div class="setting-item" onclick="hostOpenBoundary()" style="cursor:pointer;">
@@ -496,6 +513,12 @@
           <div class="row-between">
             <span style="font-weight:700; font-size:14px;">🟣 Shrinking Circle (Storm)</span>
             <label class="switch"><input type="checkbox" id="chkStorm" checked onchange="hostUpdateSettings()"><span class="slider"></span></label>
+          </div>
+        </div>
+        <div class="setting-item">
+          <div class="row-between">
+            <span style="font-weight:700; font-size:14px;">🚫 No Hiding Inside Buildings Alert</span>
+            <label class="switch"><input type="checkbox" id="chkNoIndoor" checked onchange="hostUpdateSettings()"><span class="slider"></span></label>
           </div>
         </div>
       </div>
@@ -645,6 +668,7 @@
       <div id="headstartBanner" class="headstart-alert">🏃 HIDE TIME: <span id="headstartCountdown">30</span>s - RUNNERS HIDE!</div>
       <div id="radarAlertBanner" class="radar-alert">📡 RADAR ACTIVE: <span id="radarCountdown">15</span>s LEFT!</div>
       <div id="zoneWarnBanner" class="zone-warn-alert">⚠️ OUTSIDE SAFE ZONE! RETURN TO CIRCLE!</div>
+      <div id="indoorWarnBanner" class="indoor-warn-alert">🏢 DO NOT HIDE INSIDE BUILDINGS! Stay on open streets/paths!</div>
       <div id="feedPill" class="feed-pill">Hunt started!</div>
     </div>
 
@@ -826,7 +850,7 @@
     </div>
   </div>
 
-  <!-- Saved Codes Modal (Empty dashes as requested) -->
+  <!-- Saved Codes Modal -->
   <div id="savedCodesModal" class="modal">
     <div class="modal-box">
       <h3>🎒 Saved Codes</h3>
@@ -1045,11 +1069,20 @@
     let myRole = "PENDING";
     let myStatus = "ALIVE";
     let myCoords = null;
+    let currentGpsAccuracy = 999;
+    let bestAccuracy = Infinity;
+    let isInsideBuilding = false;
+    let osmRoadPoints = [];
+    let osmBuildingPolys = [];
+    let lastOsmFetchKey = "";
     let matchStartTime = 0;
     let pingTimerInterval = null;
     let chestRespawnInterval = null;
     let hideOpponentsTimeout = null;
     let lastBeepSecond = -1;
+    let isLiveMapLaunched = false;
+    let guestTransitionTimer = null;
+    let activeRoomListeners = [];
 
     let radarActive = false;
     let isHeadstartPhase = false;
@@ -1064,6 +1097,8 @@
     let checkpointMarker = null;
 
     let settings = {
+      areaType: "PUBLIC",
+      noIndoorHide: true,
       mode: "Manhunt",
       revealInterval: 30,
       headstart: 30,
@@ -1092,10 +1127,10 @@
     let deviceHeading = 0;
 
     window.addEventListener('deviceorientation', (e) => {
-      if (e.alpha !== null) {
-        deviceHeading = e.alpha;
-      } else if (e.webkitCompassHeading !== null) {
+      if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
         deviceHeading = e.webkitCompassHeading;
+      } else if (e.alpha !== null) {
+        deviceHeading = e.alpha;
       }
     }, true);
 
@@ -1107,16 +1142,81 @@
       }).addTo(mapObj);
     }
 
+    // جلب الطرق المفتوحة والمباني من OpenStreetMap لتجنب البيوت والجناين وكشف الاستخباء جوه المباني
+    async function fetchOpenStreetMapAreaData(centerLat, centerLng, radiusMeters = 320) {
+      const key = `${centerLat.toFixed(3)}_${centerLng.toFixed(3)}_${settings.areaType}`;
+      if (key === lastOsmFetchKey && osmRoadPoints.length > 0) return;
+      lastOsmFetchKey = key;
+
+      const r = Math.min(Math.max(radiusMeters, 150), 700);
+      const query = `[out:json][timeout:10];(way["highway"~"footway|path|pedestrian|residential|tertiary|secondary|service|living_street"](around:${r},${centerLat},${centerLng});way["building"](around:${r},${centerLat},${centerLng}););out body geom;`;
+      try {
+        const res = await fetch("https://overpass-api.de/api/interpreter", {
+          method: "POST",
+          body: "data=" + encodeURIComponent(query)
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const roads = [];
+        const buildings = [];
+
+        (data.elements || []).forEach(el => {
+          if (!Array.isArray(el.geometry) || el.geometry.length === 0) return;
+          if (el.tags && el.tags.highway) {
+            el.geometry.forEach(pt => {
+              roads.push({ lat: pt.lat, lng: pt.lon, highway: el.tags.highway });
+            });
+          } else if (el.tags && el.tags.building && el.geometry.length >= 3) {
+            buildings.push(el.geometry.map(pt => [pt.lat, pt.lon]));
+          }
+        });
+
+        if (roads.length > 0) osmRoadPoints = roads;
+        osmBuildingPolys = buildings;
+      } catch {}
+    }
+
+    function isPointInsideAnyBuilding(lat, lng) {
+      for (let i = 0; i < osmBuildingPolys.length; i++) {
+        if (isPointInPolygon([lat, lng], osmBuildingPolys[i])) return true;
+      }
+      return false;
+    }
+
+    function evaluateIndoorStatus() {
+      const warnEl = document.getElementById('indoorWarnBanner');
+      if (!warnEl) return;
+      if (!settings.noIndoorHide || !myCoords || myRole === 'SPECTATOR') {
+        isInsideBuilding = false;
+        warnEl.style.display = 'none';
+        return;
+      }
+
+      const insidePoly = isPointInsideAnyBuilding(myCoords[0], myCoords[1]);
+      // تدهور مفاجئ في دقة GPS مع بقاء الإشارة غالباً يشير لوجود داخل مبنى مغلق
+      const poorSignalIndoors = currentGpsAccuracy > 38;
+      isInsideBuilding = insidePoly || poorSignalIndoors;
+      warnEl.style.display = isInsideBuilding ? 'block' : 'none';
+    }
+
     function handleNewGpsFix(pos) {
+      const acc = pos.coords.accuracy || 999;
+      currentGpsAccuracy = acc;
+      if (myCoords && acc > 120 && bestAccuracy < 80) return;
+      bestAccuracy = Math.min(bestAccuracy, acc);
+
       const isFirstFix = !myCoords;
       myCoords = [pos.coords.latitude, pos.coords.longitude];
 
-      document.getElementById('homeGpsStatus').innerText = `Locked (±${Math.round(pos.coords.accuracy)}m)`;
+      document.getElementById('homeGpsStatus').innerText = `Locked (±${Math.round(acc)}m)`;
       document.getElementById('homeGpsStatus').style.color = 'var(--green)';
 
       if (!settings.circleCenter) {
         settings.circleCenter = [...myCoords];
       }
+
+      fetchOpenStreetMapAreaData(myCoords[0], myCoords[1], Math.max(settings.circleRadius || 250, 250));
+      evaluateIndoorStatus();
 
       if (gameMap) {
         if (!myMarker) {
@@ -1168,7 +1268,7 @@
       if (roomCode && myCoords && myRole !== 'PENDING') {
         pushMyPlayer();
       }
-    }, 3000);
+    }, 2500);
 
     function recenterToMyGps() {
       if (!myCoords) return;
@@ -1184,9 +1284,48 @@
       return myName || ("Runner_" + Math.floor(100 + Math.random() * 899));
     }
 
+    function cleanupRoomListeners() {
+      activeRoomListeners.forEach(({ ref, eventType, cb }) => {
+        try { ref.off(eventType, cb); } catch {}
+      });
+      activeRoomListeners = [];
+      if (guestTransitionTimer) {
+        clearTimeout(guestTransitionTimer);
+        guestTransitionTimer = null;
+      }
+    }
+
+    function attachRoomListener(ref, eventType, cb) {
+      ref.on(eventType, cb);
+      activeRoomListeners.push({ ref, eventType, cb });
+    }
+
+    function onGuestApprovedWithRole(roleValue) {
+      if (!roleValue || roleValue === 'PENDING') return;
+      myRole = roleValue;
+      myStatus = allPlayers[playerId]?.status || 'ALIVE';
+
+      document.getElementById('guestStatusIcon').innerText = "✅";
+      document.getElementById('guestStatusTitle').innerText = "Approved!";
+      document.getElementById('guestStatusDesc').innerText = "Entering the live arena now...";
+      document.getElementById('guestAssignedRoleText').innerText = myRole;
+      document.getElementById('guestRoleBox').style.display = 'block';
+
+      if (myCoords) pushMyPlayer();
+
+      if (!isLiveMapLaunched && !guestTransitionTimer) {
+        guestTransitionTimer = setTimeout(() => {
+          guestTransitionTimer = null;
+          launchLiveMap();
+        }, 450);
+      }
+    }
+
     function openHostLobby() {
       saveLocalProfile();
       enableBackgroundKeepAlive();
+      cleanupRoomListeners();
+      isLiveMapLaunched = false;
       isHost = true;
       myRole = "HUNTER";
       myStatus = "ALIVE";
@@ -1203,6 +1342,8 @@
       const code = document.getElementById('joinCodeInput').value.trim();
       if (!/^\d{4}$/.test(code)) return alert("Please enter the 4-digit numeric Room PIN!");
       closeModal('joinModal');
+      cleanupRoomListeners();
+      isLiveMapLaunched = false;
       isHost = false;
       myRole = "PENDING";
       myStatus = "ALIVE";
@@ -1227,7 +1368,7 @@
 
     function connectRoom(code) {
       const ref = db.ref(`rooms/${code}`);
-      
+
       if (!isHost) {
         ref.child(`pendingRequests/${playerId}`).set({
           name: getDisplayName(),
@@ -1235,33 +1376,25 @@
           avatarData: myAvatarData,
           requestedAt: Date.now()
         });
+        ref.child(`pendingRequests/${playerId}`).onDisconnect().remove();
+        ref.child(`players/${playerId}`).onDisconnect().remove();
       } else {
         ref.child(`players/${playerId}`).onDisconnect().remove();
       }
 
-      ref.child('players').on('value', (snap) => {
+      const playersRef = ref.child('players');
+      attachRoomListener(playersRef, 'value', (snap) => {
         allPlayers = snap.val() || {};
 
-        if (allPlayers[playerId]) {
-          if (myRole === 'PENDING' && allPlayers[playerId].role && allPlayers[playerId].role !== 'PENDING') {
-            myRole = allPlayers[playerId].role;
-            document.getElementById('guestStatusIcon').innerText = "✅";
-            document.getElementById('guestStatusTitle').innerText = "Approved!";
-            document.getElementById('guestStatusDesc').innerText = "You have been admitted to the match.";
-            document.getElementById('guestAssignedRoleText').innerText = myRole;
-            document.getElementById('guestRoleBox').style.display = 'block';
-            
-            setTimeout(() => {
-              launchLiveMap();
-            }, 800);
-          } else if (myRole !== 'PENDING' && allPlayers[playerId].role !== myRole) {
-            myRole = allPlayers[playerId].role;
-          }
+        if (!isHost && allPlayers[playerId] && allPlayers[playerId].role && allPlayers[playerId].role !== 'PENDING') {
+          onGuestApprovedWithRole(allPlayers[playerId].role);
+        } else if (myRole !== 'PENDING' && allPlayers[playerId]?.role && allPlayers[playerId].role !== myRole) {
+          myRole = allPlayers[playerId].role;
         }
 
         if (isHost) {
           renderHostRoster();
-        } else {
+        } else if (!isLiveMapLaunched) {
           renderGuestRoster();
         }
 
@@ -1274,8 +1407,19 @@
         }
       });
 
+      if (!isHost) {
+        const myRoleRef = ref.child(`players/${playerId}/role`);
+        attachRoomListener(myRoleRef, 'value', (snap) => {
+          const r = snap.val();
+          if (r && r !== 'PENDING') {
+            onGuestApprovedWithRole(r);
+          }
+        });
+      }
+
       if (isHost) {
-        ref.child('pendingRequests').on('value', (snap) => {
+        const reqRef = ref.child('pendingRequests');
+        attachRoomListener(reqRef, 'value', (snap) => {
           pendingApprovalList = snap.val() || {};
           const keys = Object.keys(pendingApprovalList);
           if (keys.length > 0 && !activeApprovalReqId) {
@@ -1287,39 +1431,26 @@
         });
       }
 
-      if (!isHost) {
-        ref.child(`players/${playerId}/role`).on('value', (snap) => {
-          const r = snap.val();
-          if (r && r !== 'PENDING') {
-            myRole = r;
-            document.getElementById('guestStatusIcon').innerText = "✅";
-            document.getElementById('guestStatusTitle').innerText = "Approved!";
-            document.getElementById('guestStatusDesc').innerText = "You have been admitted to the match.";
-            document.getElementById('guestAssignedRoleText').innerText = myRole;
-            document.getElementById('guestRoleBox').style.display = 'block';
-
-            setTimeout(() => {
-              launchLiveMap();
-            }, 800);
-          }
-        });
-      }
-
-      ref.child('settings').on('value', (snap) => {
+      const settingsRef = ref.child('settings');
+      attachRoomListener(settingsRef, 'value', (snap) => {
         if (snap.val()) {
           settings = { ...settings, ...snap.val() };
+          syncAreaTypeUI();
           if (document.getElementById('mapScreen').classList.contains('active')) {
             drawActiveZoneOnGameMap(1);
+            evaluateIndoorStatus();
           }
         }
       });
 
-      ref.child('chest').on('value', (snap) => {
+      const chestRef = ref.child('chest');
+      attachRoomListener(chestRef, 'value', (snap) => {
         activeChest = snap.val();
         renderVisibleChestOnMap();
       });
 
-      ref.child('winner').on('value', (snap) => {
+      const winnerRef = ref.child('winner');
+      attachRoomListener(winnerRef, 'value', (snap) => {
         const winData = snap.val();
         if (winData && winData.winnerName) {
           document.getElementById('winnerAnnouncementText').innerText = `${winData.winnerName} reached all 3 Green Checkpoints and escaped!`;
@@ -1327,30 +1458,36 @@
         }
       });
 
-      ref.child('startedAt').on('value', (snap) => {
+      const startedRef = ref.child('startedAt');
+      attachRoomListener(startedRef, 'value', (snap) => {
         const ts = snap.val();
-        if (ts && myRole !== 'PENDING' && !document.getElementById('mapScreen').classList.contains('active') && !document.getElementById('spyScreen').classList.contains('active')) {
+        if (ts) {
           matchStartTime = ts;
-          launchLiveMap();
+          if (myRole !== 'PENDING' && !isLiveMapLaunched) {
+            launchLiveMap();
+          }
         }
       });
 
-      ref.child('feed').on('value', (snap) => {
+      const feedRef = ref.child('feed');
+      attachRoomListener(feedRef, 'value', (snap) => {
         if (snap.val()) document.getElementById('feedPill').innerText = snap.val();
       });
 
-      ref.child('siren').on('value', (snap) => {
+      const sirenRef = ref.child('siren');
+      attachRoomListener(sirenRef, 'value', (snap) => {
         const s = snap.val();
         if (!s || s.id === lastSirenId) return;
         lastSirenId = s.id;
         playLoudSuperAlarm(10);
       });
 
-      ref.child('voice').on('value', (snap) => {
+      const voiceRef = ref.child('voice');
+      attachRoomListener(voiceRef, 'value', (snap) => {
         const v = snap.val();
         if (!v || v.id === lastVoiceId || v.senderId === playerId) return;
         lastVoiceId = v.id;
-        
+
         let canHear = false;
         if (v.channel === 'ALL') canHear = true;
         else if (myRole === 'SPECTATOR') canHear = true;
@@ -1365,38 +1502,42 @@
 
     function answerHostApproval(approved) {
       if (!isHost || !activeApprovalReqId) return;
-      const req = pendingApprovalList[activeApprovalReqId];
+      const reqId = activeApprovalReqId;
+      const req = pendingApprovalList[reqId];
       closeModal('hostApprovalModal');
 
-      if (approved) {
+      if (approved && req) {
         const chosenRole = document.getElementById('approvalRoleSelect').value;
-        db.ref(`rooms/${roomCode}/players/${activeApprovalReqId}`).set({
+        db.ref(`rooms/${roomCode}/players/${reqId}`).set({
           name: req.name,
           avatarType: req.avatarType || 'emoji',
           avatarData: req.avatarData || '🤡',
           role: chosenRole,
           status: 'ALIVE',
-          lat: myCoords ? myCoords[0] : 30.0444,
-          lng: myCoords ? myCoords[1] : 31.2357,
-          isHost: false
+          lat: myCoords ? myCoords[0] : null,
+          lng: myCoords ? myCoords[1] : null,
+          isHost: false,
+          approvedAt: Date.now()
         });
         db.ref(`rooms/${roomCode}/feed`).set(`👋 ${req.name} joined the arena as ${chosenRole}!`);
       }
 
-      db.ref(`rooms/${roomCode}/pendingRequests/${activeApprovalReqId}`).remove();
+      db.ref(`rooms/${roomCode}/pendingRequests/${reqId}`).remove();
       activeApprovalReqId = null;
 
-      const keys = Object.keys(pendingApprovalList).filter(k => k !== activeApprovalReqId);
-      if (keys.length > 0) {
-        activeApprovalReqId = keys[0];
+      const remainingKeys = Object.keys(pendingApprovalList).filter(k => k !== reqId);
+      if (remainingKeys.length > 0) {
+        activeApprovalReqId = remainingKeys[0];
         const nextReq = pendingApprovalList[activeApprovalReqId];
-        document.getElementById('hostApprovalText').innerText = `${nextReq.name} is waiting for your approval.`;
-        openModal('hostApprovalModal');
+        if (nextReq) {
+          document.getElementById('hostApprovalText').innerText = `${nextReq.name} is waiting for your approval.`;
+          openModal('hostApprovalModal');
+        }
       }
     }
 
     function pushMyPlayer() {
-      if (myRole === 'PENDING') return;
+      if (!roomCode || myRole === 'PENDING') return;
       db.ref(`rooms/${roomCode}/players/${playerId}`).set({
         name: getDisplayName(),
         avatarType: myAvatarType,
@@ -1467,6 +1608,24 @@
       });
     }
 
+    function syncAreaTypeUI() {
+      const isRes = settings.areaType === 'RESIDENTIAL';
+      document.getElementById('areaPublic')?.classList.toggle('active', !isRes);
+      document.getElementById('areaResidential')?.classList.toggle('active', isRes);
+      const hint = document.getElementById('areaTypeHint');
+      if (hint) {
+        hint.innerText = isRes
+          ? "Residential Place: Chests stay strictly on open streets/paths and avoid buildings & private yards."
+          : "Public Place: Open parks/streets. Chests avoid buildings and stay on open paths.";
+      }
+    }
+
+    function hostSetAreaType(type) {
+      settings.areaType = type;
+      syncAreaTypeUI();
+      hostUpdateSettings();
+    }
+
     function hostSetMode(mode) {
       settings.mode = mode;
       document.getElementById('modeManhunt').classList.toggle('active', mode === 'Manhunt');
@@ -1483,6 +1642,7 @@
       settings.showDist = document.getElementById('chkShowDist').checked;
       settings.storm = document.getElementById('chkStorm').checked;
       settings.randomChest = document.getElementById('chkRandomChest').checked;
+      settings.noIndoorHide = document.getElementById('chkNoIndoor').checked;
 
       document.getElementById('lblHeadstart').innerText = settings.headstart + 's';
       document.getElementById('lblReveal').innerText = settings.revealInterval + 's';
@@ -1496,8 +1656,12 @@
     }
 
     function leaveLobby() {
+      cleanupRoomListeners();
+      if (pingTimerInterval) clearInterval(pingTimerInterval);
+      if (chestRespawnInterval) clearInterval(chestRespawnInterval);
       if (roomCode) db.ref(`rooms/${roomCode}/players/${playerId}`).remove();
       roomCode = "";
+      isLiveMapLaunched = false;
       document.getElementById('caughtRedScreen').classList.remove('active');
       document.getElementById('hunterGotGreenScreen').classList.remove('active');
       document.getElementById('winnerScreen').classList.remove('active');
@@ -1611,15 +1775,39 @@
       return inside;
     }
 
-    function generateRandomPointInZone(minMetersFallback = 60, maxMetersFallback = 150) {
+    function isPointInsideZone(lat, lng) {
       if (settings.boundaryType === 'Circle' && settings.circleCenter) {
-        const angle = Math.random() * Math.PI * 2;
-        const rMeters = (0.3 + Math.random() * 0.6) * settings.circleRadius;
-        const degOffset = rMeters / 111320;
-        return {
-          lat: settings.circleCenter[0] + Math.cos(angle) * degOffset,
-          lng: settings.circleCenter[1] + Math.sin(angle) * degOffset
-        };
+        return getDist(lat, lng, settings.circleCenter[0], settings.circleCenter[1]) <= currentEffectiveRadius;
+      }
+      if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length >= 3) {
+        return isPointInPolygon([lat, lng], settings.boundaryPoints);
+      }
+      return true;
+    }
+
+    function generateRandomPointInZone(minMetersFallback = 60, maxMetersFallback = 150) {
+      if (osmRoadPoints.length > 0) {
+        const candidates = osmRoadPoints.filter(pt => {
+          if (!isPointInsideZone(pt.lat, pt.lng)) return false;
+          if (isPointInsideAnyBuilding(pt.lat, pt.lng)) return false;
+          if (settings.areaType === 'RESIDENTIAL' && pt.highway === 'service') return false;
+          return true;
+        });
+        if (candidates.length > 0) {
+          const pick = candidates[Math.floor(Math.random() * candidates.length)];
+          return { lat: pick.lat, lng: pick.lng };
+        }
+      }
+
+      if (settings.boundaryType === 'Circle' && settings.circleCenter) {
+        for (let i = 0; i < 20; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const rMeters = (0.3 + Math.random() * 0.6) * settings.circleRadius;
+          const degOffset = rMeters / 111320;
+          const lat = settings.circleCenter[0] + Math.cos(angle) * degOffset;
+          const lng = settings.circleCenter[1] + Math.sin(angle) * degOffset;
+          if (!isPointInsideAnyBuilding(lat, lng)) return { lat, lng };
+        }
       }
       const pts = settings.boundaryPoints;
       if (settings.boundaryType === 'Custom' && pts && pts.length >= 3) {
@@ -1633,7 +1821,7 @@
         for (let attempt = 0; attempt < 50; attempt++) {
           const lat = minLat + Math.random() * (maxLat - minLat);
           const lng = minLng + Math.random() * (maxLng - minLng);
-          if (isPointInPolygon([lat, lng], pts)) return { lat, lng };
+          if (isPointInPolygon([lat, lng], pts) && !isPointInsideAnyBuilding(lat, lng)) return { lat, lng };
         }
       }
       if (!myCoords) return null;
@@ -1712,9 +1900,14 @@
       }
     }
 
-    function hostStartMatch() {
+    async function hostStartMatch() {
       const now = Date.now();
       matchStartTime = now;
+
+      const basePt = settings.circleCenter || myCoords;
+      if (basePt) {
+        await fetchOpenStreetMapAreaData(basePt[0], basePt[1], Math.max(settings.circleRadius || 250, 250));
+      }
 
       if (settings.randomChest) {
         const chest = generateRandomChestInZone();
@@ -1724,16 +1917,20 @@
       }
 
       db.ref(`rooms/${roomCode}/startedAt`).set(now);
-      db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} started the hunt!`);
+      db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} started the hunt (${settings.areaType === 'RESIDENTIAL' ? 'Residential' : 'Public'} area)!`);
       launchLiveMap();
     }
 
     function launchLiveMap() {
+      if (myRole === 'PENDING') return;
+      isLiveMapLaunched = true;
       showScreen('mapScreen');
       document.getElementById('hudRoomPin').innerText = `ROOM: ${roomCode}`;
       document.getElementById('walkieContainer').style.display = settings.walkie ? 'flex' : 'none';
       updateGameRoleUI();
       initWalkieTalkie();
+      pushMyPlayer();
+      evaluateIndoorStatus();
 
       setTimeout(() => {
         if (!gameMap) {
@@ -1746,6 +1943,9 @@
           gameMap.setView(myCoords, 18);
           if (!myMarker) {
             myMarker = L.marker(myCoords, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(gameMap);
+          } else {
+            myMarker.setLatLng(myCoords);
+            myMarker.setIcon(createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData));
           }
           if (myRole === 'RUNNER' && myStatus === 'ALIVE') initRunnerThreeCheckpoints();
         } else if (settings.circleCenter) {
@@ -1755,16 +1955,18 @@
         drawActiveZoneOnGameMap(1);
         renderVisibleChestOnMap();
         renderGameMarkers(false);
-      }, 150);
+      }, 100);
 
       if (chestRespawnInterval) clearInterval(chestRespawnInterval);
       if (isHost && settings.randomChest) {
-        chestRespawnInterval = setInterval(() => {
+        chestRespawnInterval = setInterval(async () => {
           if (!activeChest || activeChest.openedBy) {
+            const basePt = settings.circleCenter || myCoords;
+            if (basePt) await fetchOpenStreetMapAreaData(basePt[0], basePt[1], Math.max(settings.circleRadius || 250, 250));
             const nextChest = generateRandomChestInZone();
             if (nextChest) {
               db.ref(`rooms/${roomCode}/chest`).set(nextChest);
-              db.ref(`rooms/${roomCode}/feed`).set("📦 A new Mystery Chest appeared on the map!");
+              db.ref(`rooms/${roomCode}/feed`).set("📦 A new Mystery Chest appeared on an open path!");
             }
           }
         }, (settings.chestTime || 45) * 1000);
@@ -1795,7 +1997,7 @@
         }
 
         const interval = settings.revealInterval || 30;
-        const huntSec = elapsedSec - headstartSec;
+        const huntSec = Math.max(0, elapsedSec - headstartSec);
         const rem = interval - (huntSec % interval);
         document.getElementById('hudPingClock').innerText = `Next Ping: ${rem}s`;
 
@@ -2179,15 +2381,15 @@
 
     function activateHostSpecialCode() {
       const codeInput = document.getElementById('hostSecretInput').value.trim();
-      
+
       if (codeInput === "757576") {
         document.getElementById('hostSecretInput').value = '';
-        
+
         const newSpecialCodes = ["1MIN", "30SEC", "BUZZ10", "TELE", "INVS"];
         newSpecialCodes.forEach(c => {
           if (!mySavedCodes.includes(c)) mySavedCodes.push(c);
         });
-        
+
         updateSavedCodesBadge();
         openSavedCodesModal();
         document.getElementById('feedPill').innerText = "⚡ Master Code 757576 Unlocked 5 Special Abilities!";
@@ -2208,11 +2410,11 @@
       if (code === "1MIN") {
         activateTimedRadar(60);
         db.ref(`rooms/${roomCode}/feed`).set(`📡 ${getDisplayName()} activated 1-Minute Full Radar Location!`);
-      } 
+      }
       else if (code === "30SEC") {
         activateTimedRadar(30);
         db.ref(`rooms/${roomCode}/feed`).set(`📡 ${getDisplayName()} activated 30-Second Radar Location!`);
-      } 
+      }
       else if (code === "BUZZ10") {
         playLoudSuperAlarm(10);
         db.ref(`rooms/${roomCode}/siren`).set({
@@ -2221,12 +2423,12 @@
           code: "BUZZ10"
         });
         db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} triggered High-Volume Panic Alarm!`);
-      } 
+      }
       else if (code === "TELE") {
         playLoudSuperAlarm(3);
         db.ref(`rooms/${roomCode}/feed`).set(`⚠️ HUNTER IS VERY NEAR! ${getDisplayName()} appeared right next to you!`);
         if (navigator.vibrate) navigator.vibrate([400, 100, 400]);
-      } 
+      }
       else if (code === "INVS") {
         isLocallyInvisible = true;
         pushMyPlayer();
@@ -2273,7 +2475,7 @@
       try {
         if (navigator.vibrate) navigator.vibrate(Array(durationSeconds * 6).fill(250));
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        
+
         for(let i = 0; i < durationSeconds; i++) {
           setTimeout(() => {
             if (ctx.state === 'suspended') ctx.resume();
@@ -2281,7 +2483,7 @@
             const gain = ctx.createGain();
             osc.type = 'sawtooth';
             gain.gain.value = 3.0;
-            
+
             osc.frequency.setValueAtTime(700, ctx.currentTime);
             osc.frequency.linearRampToValueAtTime(1500, ctx.currentTime + 0.25);
             osc.frequency.linearRampToValueAtTime(700, ctx.currentTime + 0.5);
