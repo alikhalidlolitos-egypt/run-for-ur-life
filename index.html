@@ -1,6 +1,3 @@
-
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -190,6 +187,16 @@
       padding: 14px; text-align: center; font-weight: 800; font-size: 13px; cursor: pointer;
     }
     .mode-card.active { border-color: var(--purple-bright); background: rgba(168, 85, 247, 0.25); color: #f3e8ff; }
+    .area-note-box {
+      background: rgba(24, 15, 46, 0.9);
+      border: 1px dashed rgba(192, 132, 252, 0.45);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #e9d5ff;
+      margin-top: -4px;
+    }
 
     .sticky-footer {
       position: fixed; bottom: 0; left: 0; right: 0; padding: 14px 16px;
@@ -463,7 +470,7 @@
       <div class="panel">
         <div class="row-between">
           <span style="font-size:13px; font-weight:800;">🛰️ Live GPS Location</span>
-          <span id="homeGpsStatus" style="font-size:12px; color:var(--purple-bright); font-weight:800;">Acquiring GPS...</span>
+          <span id="homeGpsStatus" style="font-size:12px; color:var(--purple-bright); font-weight:800;" onclick="forceRefreshGps()">Acquiring GPS...</span>
         </div>
       </div>
 
@@ -497,8 +504,8 @@
         <div class="mode-card active" id="areaPublic" onclick="hostSetAreaType('PUBLIC')">🌳 Public Place</div>
         <div class="mode-card" id="areaResidential" onclick="hostSetAreaType('RESIDENTIAL')">🏘️ Residential Place</div>
       </div>
-      <div style="font-size:11px; color:var(--muted); margin-top:-6px; padding:0 4px;" id="areaTypeHint">
-        Public Place: Open parks/streets. Chests avoid buildings and stay on open paths.
+      <div class="area-note-box" id="areaTypeNote">
+        <b>Public Place:</b> Choose this in parks, promenades, or open public streets. Chests & checkpoints stay on open paths/areas and avoid building roofs.
       </div>
 
       <span class="sec-title">Play Zone & Shrinking Circle</span>
@@ -672,13 +679,14 @@
       <div id="feedPill" class="feed-pill">Hunt started!</div>
     </div>
 
-    <button class="gps-locate-btn" onclick="recenterToMyGps()" title="Center on me">📍</button>
+    <button class="gps-locate-btn" onclick="recenterToMyGps()" title="Center & refresh GPS">📍</button>
 
     <div id="map"></div>
 
     <div class="game-dock">
       <div class="row-between" style="font-size:11px; color:var(--muted); padding:0 4px;">
         <span id="checkpointStatusText" style="color:var(--green); font-weight:800;"></span>
+        <span id="gpsAccuracyMini" style="color:var(--muted); font-weight:700;">GPS: --</span>
         <span id="nearestHunterText" style="color:var(--purple-bright); font-weight:800;"></span>
       </div>
 
@@ -975,9 +983,12 @@
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && roomCode) {
-        enableBackgroundKeepAlive();
-        if (myCoords) pushMyPlayer();
+      if (document.visibilityState === 'visible') {
+        startGpsTracking(true);
+        if (roomCode) {
+          enableBackgroundKeepAlive();
+          if (myCoords) pushMyPlayer();
+        }
       }
     });
 
@@ -1071,6 +1082,8 @@
     let myCoords = null;
     let currentGpsAccuracy = 999;
     let bestAccuracy = Infinity;
+    let lastGpsFixTime = 0;
+    let gpsWatchId = null;
     let isInsideBuilding = false;
     let osmRoadPoints = [];
     let osmBuildingPolys = [];
@@ -1142,7 +1155,6 @@
       }).addTo(mapObj);
     }
 
-    // جلب الطرق المفتوحة والمباني من OpenStreetMap لتجنب البيوت والجناين وكشف الاستخباء جوه المباني
     async function fetchOpenStreetMapAreaData(centerLat, centerLng, radiusMeters = 320) {
       const key = `${centerLat.toFixed(3)}_${centerLng.toFixed(3)}_${settings.areaType}`;
       if (key === lastOsmFetchKey && osmRoadPoints.length > 0) return;
@@ -1193,23 +1205,32 @@
       }
 
       const insidePoly = isPointInsideAnyBuilding(myCoords[0], myCoords[1]);
-      // تدهور مفاجئ في دقة GPS مع بقاء الإشارة غالباً يشير لوجود داخل مبنى مغلق
-      const poorSignalIndoors = currentGpsAccuracy > 38;
+      const poorSignalIndoors = currentGpsAccuracy > 45;
       isInsideBuilding = insidePoly || poorSignalIndoors;
       warnEl.style.display = isInsideBuilding ? 'block' : 'none';
     }
 
     function handleNewGpsFix(pos) {
       const acc = pos.coords.accuracy || 999;
-      currentGpsAccuracy = acc;
-      if (myCoords && acc > 120 && bestAccuracy < 80) return;
-      bestAccuracy = Math.min(bestAccuracy, acc);
+      const now = Date.now();
+      const staleTooLong = lastGpsFixTime > 0 && (now - lastGpsFixTime) > 12000;
+
+      // على iOS قد تصل قراءات دقتها 350m أو 6000m؛ نقبلها فقط لو مفيش إحداثيات أو لو الدقة الجديدة تحسنت أو مرت فترة طويلة
+      if (myCoords && acc > 150 && bestAccuracy < 90 && !staleTooLong) {
+        currentGpsAccuracy = acc;
+        updateGpsLabels(acc, true);
+        return;
+      }
 
       const isFirstFix = !myCoords;
-      myCoords = [pos.coords.latitude, pos.coords.longitude];
+      currentGpsAccuracy = acc;
+      lastGpsFixTime = now;
+      if (acc <= 150) {
+        bestAccuracy = Math.min(bestAccuracy, acc);
+      }
 
-      document.getElementById('homeGpsStatus').innerText = `Locked (±${Math.round(acc)}m)`;
-      document.getElementById('homeGpsStatus').style.color = 'var(--green)';
+      myCoords = [pos.coords.latitude, pos.coords.longitude];
+      updateGpsLabels(acc, false);
 
       if (!settings.circleCenter) {
         settings.circleCenter = [...myCoords];
@@ -1223,6 +1244,7 @@
           myMarker = L.marker(myCoords, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(gameMap);
         } else {
           myMarker.setLatLng(myCoords);
+          myMarker.setIcon(createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData));
         }
         if (isFirstFix) gameMap.setView(myCoords, 18);
       }
@@ -1252,27 +1274,81 @@
       }
     }
 
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(handleNewGpsFix, () => {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
-      navigator.geolocation.watchPosition(
-        handleNewGpsFix,
-        () => {
-          document.getElementById('homeGpsStatus').innerText = "Please turn ON Location/GPS!";
-          document.getElementById('homeGpsStatus').style.color = '#ef4444';
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-      );
+    function updateGpsLabels(acc, filteredOut) {
+      const homeEl = document.getElementById('homeGpsStatus');
+      const miniEl = document.getElementById('gpsAccuracyMini');
+      const rounded = Math.round(acc);
+      if (homeEl) {
+        homeEl.innerText = filteredOut
+          ? `Refining (±${rounded}m)...`
+          : `Locked (±${rounded}m)`;
+        homeEl.style.color = rounded > 120 ? '#facc15' : 'var(--green)';
+      }
+      if (miniEl) {
+        miniEl.innerText = `±${rounded}m`;
+      }
     }
 
+    function startGpsTracking(forceFresh = false) {
+      if (!("geolocation" in navigator)) return;
+      if (forceFresh && gpsWatchId !== null) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+      if (gpsWatchId === null) {
+        navigator.geolocation.getCurrentPosition(
+          handleNewGpsFix,
+          () => {},
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+        );
+        gpsWatchId = navigator.geolocation.watchPosition(
+          handleNewGpsFix,
+          () => {
+            const homeEl = document.getElementById('homeGpsStatus');
+            if (homeEl) {
+              homeEl.innerText = "Please turn ON Location/GPS!";
+              homeEl.style.color = '#ef4444';
+            }
+          },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 3000 }
+        );
+      }
+    }
+
+    function forceRefreshGps() {
+      const homeEl = document.getElementById('homeGpsStatus');
+      if (homeEl) {
+        homeEl.innerText = "Refreshing GPS...";
+        homeEl.style.color = "var(--purple-bright)";
+      }
+      bestAccuracy = Infinity;
+      startGpsTracking(true);
+    }
+
+    startGpsTracking(false);
+
     setInterval(() => {
-      if (roomCode && myCoords && myRole !== 'PENDING') {
+      if (!myCoords) {
+        startGpsTracking(true);
+      } else if (roomCode && myRole !== 'PENDING') {
         pushMyPlayer();
       }
     }, 2500);
 
     function recenterToMyGps() {
-      if (!myCoords) return;
-      if (gameMap) gameMap.flyTo(myCoords, 18);
+      startGpsTracking(true);
+      if (!myCoords) {
+        document.getElementById('feedPill').innerText = "🛰️ Searching for iOS GPS signal...";
+        return;
+      }
+      if (gameMap) {
+        gameMap.invalidateSize();
+        gameMap.flyTo(myCoords, 18);
+      }
+      if (!myMarker && gameMap) {
+        myMarker = L.marker(myCoords, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(gameMap);
+      }
+      pushMyPlayer();
     }
 
     function showScreen(id) {
@@ -1324,6 +1400,7 @@
     function openHostLobby() {
       saveLocalProfile();
       enableBackgroundKeepAlive();
+      startGpsTracking(false);
       cleanupRoomListeners();
       isLiveMapLaunched = false;
       isHost = true;
@@ -1339,6 +1416,7 @@
     function joinRoomByCode() {
       saveLocalProfile();
       enableBackgroundKeepAlive();
+      startGpsTracking(false);
       const code = document.getElementById('joinCodeInput').value.trim();
       if (!/^\d{4}$/.test(code)) return alert("Please enter the 4-digit numeric Room PIN!");
       closeModal('joinModal');
@@ -1612,11 +1690,11 @@
       const isRes = settings.areaType === 'RESIDENTIAL';
       document.getElementById('areaPublic')?.classList.toggle('active', !isRes);
       document.getElementById('areaResidential')?.classList.toggle('active', isRes);
-      const hint = document.getElementById('areaTypeHint');
-      if (hint) {
-        hint.innerText = isRes
-          ? "Residential Place: Chests stay strictly on open streets/paths and avoid buildings & private yards."
-          : "Public Place: Open parks/streets. Chests avoid buildings and stay on open paths.";
+      const note = document.getElementById('areaTypeNote');
+      if (note) {
+        note.innerHTML = isRes
+          ? "<b>Residential Place:</b> Use this in neighborhoods with houses, villas, or private yards. Chests & checkpoints stay strictly on open streets/paths and avoid buildings."
+          : "<b>Public Place:</b> Choose this in parks, promenades, or open public streets. Chests & checkpoints stay on open paths/areas and avoid building roofs.";
       }
     }
 
@@ -1924,6 +2002,7 @@
     function launchLiveMap() {
       if (myRole === 'PENDING') return;
       isLiveMapLaunched = true;
+      startGpsTracking(false);
       showScreen('mapScreen');
       document.getElementById('hudRoomPin').innerText = `ROOM: ${roomCode}`;
       document.getElementById('walkieContainer').style.display = settings.walkie ? 'flex' : 'none';
@@ -2038,12 +2117,15 @@
       const warnEl = document.getElementById('zoneWarnBanner');
       if (!myCoords || myRole === 'SPECTATOR') { warnEl.style.display = 'none'; return; }
 
+      // هامش تسامح مع خطأ GPS على iOS حتى لا يظهر خروج وهمي بسبب دقة الإشارة
+      const gpsBuffer = Math.min(Math.max(currentGpsAccuracy * 0.4, 8), 35);
+
       let outside = false;
       if (settings.boundaryType === 'Circle' && settings.circleCenter) {
         const d = getDist(myCoords[0], myCoords[1], settings.circleCenter[0], settings.circleCenter[1]);
-        if (d > currentEffectiveRadius) outside = true;
+        if (d > (currentEffectiveRadius + gpsBuffer)) outside = true;
       } else if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length >= 3) {
-        if (!isPointInPolygon(myCoords, settings.boundaryPoints)) outside = true;
+        if (!isPointInPolygon(myCoords, settings.boundaryPoints) && currentGpsAccuracy < 45) outside = true;
       }
       warnEl.style.display = outside ? 'block' : 'none';
     }
