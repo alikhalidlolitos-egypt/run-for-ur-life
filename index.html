@@ -435,15 +435,15 @@
     #winnerScreen.active { display: flex; }
 
     #bottomLeftSpyTrigger {
-      position: fixed; bottom: 2px; left: 2px; width: 34px; height: 34px;
-      background: transparent; border: none; opacity: 0; z-index: 2900; cursor: pointer;
+      position: fixed; bottom: 2px; left: 2px; width: 42px; height: 42px;
+      background: transparent; border: none; opacity: 0; z-index: 3600; cursor: pointer;
     }
     #adminMoveBoxBtn {
-      position: fixed; top: 84px; right: 14px; z-index: 2950;
-      display: none; padding: 8px 12px; border-radius: 12px;
+      position: fixed; top: 120px; right: 14px; z-index: 3650;
+      display: none; padding: 9px 13px; border-radius: 12px;
       border: 2px solid #ffffff; background: #18181b; color: #ffffff;
       font-size: 11px; font-weight: 900; cursor: pointer;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
     }
 
     #spyScreen { z-index: 2800; }
@@ -1036,12 +1036,12 @@
     <div class="modal-box">
       <h3>🎒 Saved Codes & Abilities</h3>
       <p style="font-size:12px; color:var(--muted); margin:6px 0 10px;">
-        Find 📦 Chests on the map or enter master codes (757576 / 767675).
+        Find 📦 Chests on the map or enter a special code.
       </p>
       <div id="savedCodesListContainer" style="max-height:175px; overflow-y:auto; margin-bottom:10px;"></div>
 
       <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:6px;">
-        <div style="font-size:11px; color:var(--red-dark); font-weight:800; margin-bottom:4px;">SECRET MASTER CODE ENTRY</div>
+        <div style="font-size:11px; color:var(--red-dark); font-weight:800; margin-bottom:4px;">SPECIAL CODE ENTRY</div>
         <div style="display:flex; gap:6px;">
           <input type="tel" inputmode="numeric" id="hostSecretInput" placeholder="- - - - - -" maxlength="6" style="margin:0; padding:10px; font-size:16px;" />
           <button onclick="activateHostSpecialCode()" class="btn-main" style="width:auto; padding:10px 16px; font-size:13px;">Unlock</button>
@@ -2932,7 +2932,7 @@
         updateSavedCodesBadge();
 
         db.ref(`rooms/${roomCode}/chest/openedBy`).set(getDisplayName());
-        db.ref(`rooms/${roomCode}/feed`).set(`📦 ${getDisplayName()} unlocked Chest Code ${randomCode}!`);
+        db.ref(`rooms/${roomCode}/feed`).set(`📦 ${getDisplayName()} unlocked a Chest Code!`);
         if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
       }
     }
@@ -2946,7 +2946,7 @@
       box.innerHTML = '';
 
       if (mySavedCodes.length === 0) {
-        box.innerHTML = `<div style="padding:14px; color:var(--muted); font-size:13px;">No codes in inventory yet. Open 📦 Chests or enter 757576 / 767675.</div>`;
+        box.innerHTML = `<div style="padding:14px; color:var(--muted); font-size:13px;">No codes in inventory yet. Open 📦 Chests or enter a special code.</div>`;
       } else {
         mySavedCodes.forEach((code, idx) => {
           const card = document.createElement('div');
@@ -2988,7 +2988,7 @@
         });
         updateSavedCodesBadge();
         openSavedCodesModal();
-        document.getElementById('feedPill').innerText = "⚡ Code 757576 Unlocked 5 Abilities!";
+        document.getElementById('feedPill').innerText = "⚡ Special Abilities Unlocked!";
         if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
       } else if (codeInput === "767675") {
         document.getElementById('hostSecretInput').value = '';
@@ -2997,7 +2997,7 @@
         });
         updateSavedCodesBadge();
         openSavedCodesModal();
-        document.getElementById('feedPill').innerText = "🔥 Code 767675 Unlocked Pulse20, Shield15 & TurboPing!";
+        document.getElementById('feedPill').innerText = "🔥 Special Abilities Unlocked!";
         if (navigator.vibrate) navigator.vibrate([150, 60, 150, 60, 250]);
       } else {
         triggerDeniedShakeAndRedBlink('savedCodesModal');
@@ -3025,12 +3025,12 @@
           });
           if (minD < Infinity) closestMsg = ` • Closest target: ${closestName} (${minD}m)`;
         }
-        db.ref(`rooms/${roomCode}/feed`).set(`🎯 ${getDisplayName()} triggered PULSE20 Radar${closestMsg}!`);
+        db.ref(`rooms/${roomCode}/feed`).set(`🎯 ${getDisplayName()} triggered Pulse Radar${closestMsg}!`);
       }
       else if (code === "SHIELD15") {
         isShieldProtected = true;
         pushMyPlayer();
-        document.getElementById('feedPill').innerText = `🛡️ SHIELD15 Active: Hidden from pings for 15s!`;
+        document.getElementById('feedPill').innerText = `🛡️ Stealth Shield Active for 15s!`;
         setTimeout(() => {
           isShieldProtected = false;
           pushMyPlayer();
@@ -3040,11 +3040,11 @@
       else if (code === "TURBOPING") {
         triggerPingRevealCycle(10);
         playCountdownTick(880);
-        db.ref(`rooms/${roomCode}/feed`).set(`⚡ ${getDisplayName()} fired TURBOPING! All locations pinged!`);
+        db.ref(`rooms/${roomCode}/feed`).set(`⚡ ${getDisplayName()} fired a Room Ping!`);
       }
       else if (code === "1MIN") {
         activateTimedRadar(60);
-        db.ref(`rooms/${roomCode}/feed`).set(`📡 ${getDisplayName()} activated 1-Minute Full Radar!`);
+        db.ref(`rooms/${roomCode}/feed`).set(`📡 ${getDisplayName()} activated 1-Minute Radar!`);
       }
       else if (code === "30SEC") {
         activateTimedRadar(30);
@@ -3076,7 +3076,7 @@
       }
       else {
         activateTimedRadar(15);
-        db.ref(`rooms/${roomCode}/feed`).set(`⚡ ${getDisplayName()} activated Code ${code}!`);
+        db.ref(`rooms/${roomCode}/feed`).set(`⚡ ${getDisplayName()} activated an ability!`);
       }
     }
 
@@ -3142,7 +3142,7 @@
         const moveBtn = document.getElementById('adminMoveBoxBtn');
         moveBtn.style.display = 'block';
         renderHunterCheckpointsOnMap();
-        document.getElementById('feedPill').innerText = "🔓 Admin 6767 Active: Move/Hide Box enabled & Runner Checkpoints revealed to Hunters!";
+        document.getElementById('feedPill').innerText = "🔓 Admin Mode Active: Move/Hide Box enabled & Runner Checkpoints revealed to Hunters!";
       } else {
         triggerDeniedShakeAndRedBlink('mapScreen');
       }
@@ -3156,26 +3156,27 @@
 
       if (boxMoveStep === 1) {
         trigger.style.display = 'block';
-        trigger.style.bottom = 'auto';
-        trigger.style.left = 'auto';
-        trigger.style.top = '110px';
-        trigger.style.right = '14px';
-        moveBtn.innerText = '📦 Move Box (2/4)';
+        trigger.style.setProperty('bottom', 'auto', 'important');
+        trigger.style.setProperty('left', 'auto', 'important');
+        trigger.style.setProperty('top', '125px', 'important');
+        trigger.style.setProperty('right', '18px', 'important');
+        moveBtn.innerText = '📦 Move Box (Top-Right)';
       } else if (boxMoveStep === 2) {
-        trigger.style.top = 'auto';
-        trigger.style.right = 'auto';
-        trigger.style.bottom = '210px';
-        trigger.style.left = '14px';
-        moveBtn.innerText = '📦 Move Box (3/4)';
+        trigger.style.display = 'block';
+        trigger.style.setProperty('top', 'auto', 'important');
+        trigger.style.setProperty('right', 'auto', 'important');
+        trigger.style.setProperty('bottom', '240px', 'important');
+        trigger.style.setProperty('left', '18px', 'important');
+        moveBtn.innerText = '📦 Move Box (Mid-Left)';
       } else if (boxMoveStep === 3) {
-        trigger.style.display = 'none';
+        trigger.style.setProperty('display', 'none', 'important');
         moveBtn.innerText = '👁️ Show Box';
       } else {
-        trigger.style.display = 'block';
-        trigger.style.top = 'auto';
-        trigger.style.right = 'auto';
-        trigger.style.bottom = '2px';
-        trigger.style.left = '2px';
+        trigger.style.setProperty('display', 'block', 'important');
+        trigger.style.setProperty('top', 'auto', 'important');
+        trigger.style.setProperty('right', 'auto', 'important');
+        trigger.style.setProperty('bottom', '4px', 'important');
+        trigger.style.setProperty('left', '4px', 'important');
         moveBtn.innerText = '📦 Move / Hide Box';
       }
     }
