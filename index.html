@@ -16,17 +16,16 @@
   <style>
     :root {
       --bg: #ffffff;
-      --surface: rgba(255, 255, 255, 0.96);
+      --surface: rgba(255, 255, 255, 0.97);
       --surface-2: #fff5f5;
-      --border: rgba(220, 38, 38, 0.24);
+      --border: rgba(220, 38, 38, 0.25);
       --text: #18181b;
       --muted: #6b7280;
       --red: #dc2626;
       --red-dark: #b91c1c;
       --red-bright: #ef4444;
       --green: #059669;
-      --pink: #e11d48;
-      --gold: #d97706;
+      --blue: #2563eb;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; }
@@ -61,6 +60,17 @@
       50% { opacity: 0.22; }
       100% { opacity: 0; }
     }
+    @keyframes redPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(220, 38, 38, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    @keyframes greenPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.75); }
+      70% { transform: scale(1.08); box-shadow: 0 0 0 16px rgba(5, 150, 105, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+    }
+
     .shake-denied { animation: denyShake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
     #redBlinkOverlay {
       position: fixed; inset: 0; z-index: 4000;
@@ -74,14 +84,14 @@
       animation: redBlinkFlash 0.48s ease-out forwards;
     }
 
-    .scroll-area { flex: 1; overflow-y: auto; padding: 20px 16px 36px; display: flex; flex-direction: column; gap: 14px; }
+    .scroll-area { flex: 1; overflow-y: auto; padding: 18px 16px 36px; display: flex; flex-direction: column; gap: 13px; }
 
     .install-banner {
       background: linear-gradient(135deg, #dc2626, #991b1b);
       color: #ffffff;
       border: 1px solid #fca5a5;
       border-radius: 18px;
-      padding: 13px 15px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -93,18 +103,17 @@
       color: #b91c1c;
       border: none;
       border-radius: 11px;
-      padding: 9px 13px;
+      padding: 8px 12px;
       font-size: 12px;
       font-weight: 900;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
     }
 
-    .home-top { display: flex; align-items: center; justify-content: space-between; }
-    .profile-trigger { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+    .home-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .profile-trigger { display: flex; align-items: center; gap: 12px; cursor: pointer; }
     .avatar-circle {
-      width: 60px; height: 60px; border-radius: 20px; background: #ffffff;
+      width: 58px; height: 58px; border-radius: 20px; background: #ffffff;
       border: 2px solid var(--red); overflow: hidden; display: flex; align-items: center;
       justify-content: center; font-size: 28px; position: relative;
       box-shadow: 0 6px 20px rgba(220, 38, 38, 0.18);
@@ -115,23 +124,19 @@
       font-size: 9px; padding: 2px 6px; border-top-left-radius: 8px; font-weight: 900;
     }
 
-    .brand-title {
-      font-size: 24px;
-      font-weight: 900;
-      color: var(--red-dark);
-    }
+    .brand-title { font-size: 24px; font-weight: 900; color: var(--red-dark); }
 
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 16px;
+      border-radius: 20px;
+      padding: 15px;
       box-shadow: 0 6px 22px rgba(220, 38, 38, 0.07);
     }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
     .action-card {
-      border-radius: 22px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between;
+      border-radius: 20px; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between;
       cursor: pointer; transition: transform 0.12s; border: 1px solid var(--border);
     }
     .action-card:active { transform: scale(0.98); }
@@ -146,21 +151,32 @@
       box-shadow: 0 6px 18px rgba(220, 38, 38, 0.07);
     }
     .card-icon {
-      width: 48px; height: 48px; border-radius: 15px; display: flex; align-items: center;
-      justify-content: center; font-size: 22px; font-weight: 900;
+      width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center;
+      justify-content: center; font-size: 21px; font-weight: 900;
     }
     .card-host .card-icon { background: rgba(220, 38, 38, 0.12); color: var(--red-dark); }
     .card-join .card-icon { background: rgba(225, 29, 72, 0.12); color: var(--red); }
 
     .clean-input {
-      width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(220, 38, 38, 0.3);
+      width: 100%; padding: 13px 15px; border-radius: 13px; border: 1px solid rgba(220, 38, 38, 0.3);
       background: #ffffff; color: var(--text); font-size: 15px; font-weight: 700; outline: none;
     }
     .clean-input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14); }
 
+    .btn-first-time {
+      width: 100%; margin-top: 8px; padding: 11px 14px; border-radius: 12px;
+      border: 1.5px solid var(--red); background: #fef2f2; color: var(--red-dark);
+      font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+    .btn-secondary-red {
+      padding: 10px 14px; border-radius: 12px; border: 1px solid var(--red);
+      background: #fff5f5; color: var(--red-dark); font-size: 12px; font-weight: 900; cursor: pointer;
+      white-space: nowrap;
+    }
+
     .site-footer {
       margin-top: auto;
-      padding: 16px 10px 6px;
+      padding: 14px 10px 6px;
       text-align: center;
       border-top: 1px solid rgba(220, 38, 38, 0.16);
       color: var(--muted);
@@ -174,9 +190,9 @@
       border-bottom: 1px solid var(--border); background: rgba(255, 255, 255, 0.96);
     }
     .back-btn { background: #fff5f5; border: 1px solid var(--border); color: var(--red-dark); width: 40px; height: 40px; border-radius: 12px; font-size: 18px; font-weight: 800; cursor: pointer; }
-    .sec-title { font-size: 12px; font-weight: 800; color: var(--red-dark); text-transform: uppercase; letter-spacing: 0.8px; }
+    .sec-title { font-size: 12px; font-weight: 800; color: var(--red-dark); text-transform: uppercase; letter-spacing: 0.7px; }
 
-    .setting-item { display: flex; flex-direction: column; gap: 10px; padding: 13px 0; border-bottom: 1px solid rgba(220, 38, 38, 0.12); }
+    .setting-item { display: flex; flex-direction: column; gap: 10px; padding: 12px 0; border-bottom: 1px solid rgba(220, 38, 38, 0.12); }
     .setting-item:last-child { border-bottom: none; padding-bottom: 0; }
     .setting-item:first-child { padding-top: 0; }
     .val-badge { background: #fef2f2; border: 1px solid rgba(220, 38, 38, 0.45); padding: 4px 10px; border-radius: 8px; font-size: 13px; font-weight: 800; color: var(--red-dark); }
@@ -189,22 +205,24 @@
     input:checked + .slider { background: var(--red); }
     input:checked + .slider:before { transform: translateX(20px); }
 
+    .mode-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .mode-card {
       background: #ffffff; border: 2px solid rgba(220, 38, 38, 0.22); border-radius: 14px;
-      padding: 14px; text-align: center; font-weight: 800; font-size: 13px; cursor: pointer; color: var(--text);
+      padding: 12px 10px; text-align: center; font-weight: 800; font-size: 12.5px; cursor: pointer; color: var(--text);
     }
     .mode-card.active { border-color: var(--red); background: #fef2f2; color: var(--red-dark); }
-    .area-note-box {
+
+    .mode-rules-box {
       background: #fff8f8;
-      border: 1px dashed rgba(220, 38, 38, 0.45);
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 11.5px;
-      line-height: 1.5;
-      color: #7f1d1d;
-      margin-top: -4px;
+      border: 1px solid rgba(220, 38, 38, 0.28);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.65;
+      color: #3f3f46;
     }
+    .mode-rules-box strong { color: var(--red-dark); }
 
     .sticky-footer {
       position: fixed; bottom: 0; left: 0; right: 0; padding: 14px 16px;
@@ -216,31 +234,21 @@
       box-shadow: 0 6px 20px rgba(220, 38, 38, 0.28);
     }
 
-    #map, #boundaryMap, #spyMap, #catchSelectMap { height: 100%; width: 100%; background: #f8fafc !important; }
+    #map, #boundaryMap, #spyMap { height: 100%; width: 100%; background: #f8fafc !important; }
 
     .game-hud {
       position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1000;
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid var(--border); border-radius: 16px; padding: 11px 16px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px;
       display: flex; align-items: center; justify-content: space-between;
       box-shadow: 0 4px 16px rgba(0,0,0,0.08);
     }
     .role-tag { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; }
-    .tag-hunter { background: var(--red); color: #fff; box-shadow: 0 2px 10px rgba(220,38,38,0.35); }
+    .tag-hunter { background: var(--red); color: #fff; }
     .tag-runner { background: var(--green); color: #ffffff; }
-    .tag-spectator { background: #2563eb; color: #fff; }
+    .tag-spectator { background: var(--blue); color: #fff; }
     .tag-caught { background: #7f1d1d; color: #fff; }
 
-    @keyframes redPulse {
-      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65); }
-      70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(220, 38, 38, 0); }
-      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
-    }
-    @keyframes greenPulse {
-      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.75); }
-      70% { transform: scale(1.08); box-shadow: 0 0 0 16px rgba(5, 150, 105, 0); }
-      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
-    }
     .hunter-avatar-pin {
       width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
       border: 2px solid #ffffff; background: #dc2626; animation: redPulse 1.2s infinite;
@@ -261,7 +269,6 @@
       animation: redPulse 1.6s infinite;
       display: flex; align-items: center; justify-content: center;
     }
-
     .checkpoint-pin {
       width: 34px; height: 34px; border-radius: 50%;
       background: #059669; border: 3px solid #ffffff; color: #ffffff;
@@ -272,7 +279,7 @@
     }
 
     .banner-stack {
-      position: absolute; top: 68px; left: 12px; right: 12px; z-index: 1000;
+      position: absolute; top: 66px; left: 12px; right: 12px; z-index: 1000;
       display: flex; flex-direction: column; gap: 6px; pointer-events: none;
     }
     .radar-alert {
@@ -299,11 +306,11 @@
       background: rgba(255, 255, 255, 0.96); border: 1px solid var(--border); color: var(--red-dark);
       font-weight: 700;
       padding: 6px 14px; border-radius: 999px; font-size: 12px; align-self: center;
-      text-align: center; max-width: 92%; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      text-align: center; max-width: 94%; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
     }
 
     .gps-locate-btn {
-      position: absolute; right: 14px; bottom: 185px; z-index: 1000;
+      position: absolute; right: 14px; bottom: 235px; z-index: 1000;
       width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--border);
       background: #ffffff; color: var(--red-dark); font-size: 20px;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
@@ -311,12 +318,38 @@
     }
 
     .game-dock {
-      position: absolute; bottom: 14px; left: 12px; right: 12px; z-index: 1000;
-      background: rgba(255, 255, 255, 0.97);
-      border: 1px solid var(--border); border-radius: 20px; padding: 12px;
+      position: absolute; bottom: 12px; left: 12px; right: 12px; z-index: 1000;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid var(--border); border-radius: 20px; padding: 11px;
       display: flex; flex-direction: column; gap: 8px;
-      box-shadow: 0 6px 24px rgba(0,0,0,0.1);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.12);
     }
+
+    .section-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .sec-tab-btn {
+      padding: 8px 6px; border-radius: 11px; border: 1px solid var(--border);
+      background: #fff8f8; color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .sec-tab-btn.active {
+      background: var(--red); color: #ffffff; border-color: var(--red);
+    }
+
+    .sub-panel { display: none; flex-direction: column; gap: 8px; }
+    .sub-panel.active { display: flex; }
+
+    .chat-box {
+      max-height: 92px; overflow-y: auto; background: #fffafa;
+      border: 1px solid rgba(220, 38, 38, 0.18); border-radius: 12px; padding: 8px;
+      display: flex; flex-direction: column; gap: 5px; font-size: 12px;
+    }
+    .chat-msg-row {
+      background: #ffffff; border: 1px solid rgba(220, 38, 38, 0.12);
+      border-radius: 8px; padding: 5px 8px;
+    }
+    .chat-input-row { display: flex; gap: 6px; }
+
     .walkie-bar { display: flex; gap: 6px; }
     .ptt-btn {
       flex: 1; padding: 11px 6px; border-radius: 12px; border: 1px solid rgba(220, 38, 38, 0.28);
@@ -328,7 +361,7 @@
     }
     .dock-row { display: flex; gap: 6px; }
     .dock-btn {
-      flex: 1; padding: 12px 6px; border-radius: 12px; border: 1px solid rgba(220, 38, 38, 0.25);
+      flex: 1; padding: 11px 6px; border-radius: 12px; border: 1px solid rgba(220, 38, 38, 0.25);
       background: #ffffff; color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
@@ -363,7 +396,6 @@
     }
 
     #spyScreen { z-index: 2800; }
-    #catchSelectScreen { z-index: 2700; }
 
     .spy-top-bar {
       position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1000;
@@ -405,14 +437,14 @@
     }
     .modal-box {
       background: #ffffff; border: 1px solid var(--border); border-radius: 22px;
-      padding: 20px; width: 100%; max-width: 340px; text-align: center;
+      padding: 20px; width: 100%; max-width: 350px; text-align: center;
       box-shadow: 0 12px 35px rgba(0,0,0,0.18);
       color: var(--text);
     }
     .modal-box input {
       width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(220, 38, 38, 0.3);
-      background: #fffafa; color: var(--text); font-size: 18px; text-align: center; margin: 10px 0;
-      letter-spacing: 3px; text-transform: uppercase;
+      background: #fffafa; color: var(--text); font-size: 17px; text-align: center; margin: 10px 0;
+      letter-spacing: 2px;
     }
     .emoji-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0; }
     .emoji-opt {
@@ -421,8 +453,8 @@
     }
     .saved-code-card {
       background: #fff5f5; border: 1px solid var(--red);
-      border-radius: 14px; padding: 12px; margin-bottom: 8px;
-      display: flex; align-items: center; justify-content: space-between;
+      border-radius: 14px; padding: 11px 12px; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
   </style>
 </head>
@@ -435,10 +467,10 @@
     <div class="scroll-area">
       <div class="install-banner" id="installAppBanner">
         <div style="display:flex; align-items:center; gap:10px;">
-          <span style="font-size:24px;">📲</span>
+          <span style="font-size:22px;">📲</span>
           <div>
             <div style="font-size:13px; font-weight:900;">Download as an App</div>
-            <div style="font-size:11px; color:#fee2e2;">Install on Android & iOS Home Screen</div>
+            <div style="font-size:11px; color:#fee2e2;">Full Screen & Home Screen Support</div>
           </div>
         </div>
         <button class="install-btn" onclick="triggerInstallApp()">Download App</button>
@@ -452,14 +484,27 @@
           </div>
           <div>
             <div class="brand-title">Run For Ur Life</div>
-            <div style="font-size:13px; color:var(--muted);">Tap avatar to upload photo</div>
+            <div style="font-size:12px; color:var(--muted);" id="myLinkedCodeBadge">Tap avatar for photo • No code linked yet</div>
           </div>
         </div>
+        <button class="btn-secondary-red" onclick="requestFullScreenMode()">⛶ Full Screen</button>
       </div>
 
       <div class="panel">
-        <div style="font-size:11px; font-weight:800; color:var(--red-dark); margin-bottom:8px; letter-spacing:0.6px;">PLAYER CALLSIGN</div>
-        <input type="text" id="nicknameInput" class="clean-input" placeholder="Enter your callsign..." maxlength="15" oninput="saveLocalProfile()" />
+        <div class="row-between" style="margin-bottom:8px;">
+          <span style="font-size:11px; font-weight:800; color:var(--red-dark); letter-spacing:0.6px;">UNIQUE CALLSIGN & 4-DIGIT CODE</span>
+          <span id="nameLockStatus" style="font-size:11px; font-weight:800; color:var(--muted);">Unique Name Required</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="nicknameInput" class="clean-input" placeholder="Enter unique callsign..." maxlength="15" oninput="handleNameInputChange()" />
+          <input type="tel" inputmode="numeric" id="accountCodeInput" class="clean-input" style="max-width:105px; text-align:center; letter-spacing:3px;" placeholder="0000" maxlength="4" oninput="handleAccountCodeLogin()" />
+        </div>
+        <div id="nameValidationMsg" style="font-size:11.5px; font-weight:700; color:var(--muted); margin-top:6px;">
+          Enter your name or type your 4-digit code to sign in automatically.
+        </div>
+        <button class="btn-first-time" onclick="openFirstTimeModal()">
+          ✨ First Time Using the App (Create Name + 4-Digit Code)
+        </button>
       </div>
 
       <div class="action-card card-host" onclick="openHostLobby()">
@@ -467,7 +512,7 @@
           <div class="card-icon">+</div>
           <div>
             <div style="font-size:17px; font-weight:800;">Create Arena</div>
-            <div style="font-size:13px; color:var(--muted);">Host match, assign roles & set zone</div>
+            <div style="font-size:13px; color:var(--muted);">Host match, pick mode & rules</div>
           </div>
         </div>
         <span style="color:var(--red-dark); font-size:22px;">›</span>
@@ -477,8 +522,8 @@
         <div style="display:flex; align-items:center; gap:14px;">
           <div class="card-icon">↪</div>
           <div>
-            <div style="font-size:17px; font-weight:800;">Enter 4-Digit PIN</div>
-            <div style="font-size:13px; color:var(--muted);">Join a friend's live hunt</div>
+            <div style="font-size:17px; font-weight:800;">Enter 4-Digit Room PIN</div>
+            <div style="font-size:13px; color:var(--muted);">Join or rejoin a live room by PIN</div>
           </div>
         </div>
         <span style="color:var(--red); font-size:22px;">›</span>
@@ -504,25 +549,32 @@
       <button class="back-btn" onclick="leaveLobby()">←</button>
       <div style="text-align:center;">
         <div style="font-weight:900; font-size:16px;">Room PIN: <span id="lobbyCodeText" style="color:var(--red-dark);">----</span></div>
-        <div style="font-size:11px; color:var(--muted);">Tap a player to switch Hunter / Runner</div>
+        <div style="font-size:11px; color:var(--muted);">Tap a player role to switch</div>
       </div>
       <button onclick="copyRoomCode()" style="background:#fef2f2; border:1px solid var(--border); color:var(--red-dark); padding:7px 11px; border-radius:10px; font-size:12px; font-weight:800;">Copy</button>
     </div>
 
     <div class="scroll-area" style="padding-bottom:105px;">
       <div class="row-between">
-        <span class="sec-title">Players (Tap Role to Assign)</span>
+        <span class="sec-title">Players in Room (Unique Names)</span>
         <span id="lobbyCountText" style="font-size:12px; color:var(--muted); font-weight:700;">1 / 50</span>
       </div>
       <div class="panel" id="lobbyPlayersBox" style="padding:10px 14px;"></div>
+
+      <span class="sec-title">Game Mode & Rules</span>
+      <div class="mode-grid-3">
+        <div class="mode-card active" id="modeManhunt" onclick="hostSetMode('Manhunt')">🎯 Manhunt</div>
+        <div class="mode-card" id="modeInfection" onclick="hostSetMode('Infection')">🧟 Infection</div>
+        <div class="mode-card" id="modeClassic" onclick="hostSetMode('Classic')">🎮 Classic</div>
+      </div>
+      <div class="mode-rules-box" id="modeRulesDisplay">
+        <strong>Manhunt Rules:</strong> Runners get a head start to hide while Hunters track pings and catch Runners within 15m. Caught Runners join as Hunters or Spectators. Unique names are strictly enforced—no duplicate names allowed.
+      </div>
 
       <span class="sec-title">Area Type (Public vs Residential)</span>
       <div class="mode-grid">
         <div class="mode-card active" id="areaPublic" onclick="hostSetAreaType('PUBLIC')">🌳 Public Place</div>
         <div class="mode-card" id="areaResidential" onclick="hostSetAreaType('RESIDENTIAL')">🏘️ Residential Place</div>
-      </div>
-      <div class="area-note-box" id="areaTypeNote">
-        <b>Public Place:</b> Choose this in parks, promenades, or open public streets. Chests & checkpoints stay on open paths/areas and avoid building roofs.
       </div>
 
       <span class="sec-title">Play Zone & Shrinking Circle</span>
@@ -547,7 +599,34 @@
         </div>
       </div>
 
-      <span class="sec-title">Mystery Chests & Spawn Timer</span>
+      <span class="sec-title">Hide Time & Ping Interval (Up to 5 Minutes)</span>
+      <div class="panel">
+        <div class="setting-item">
+          <div class="row-between">
+            <span style="font-weight:700; font-size:14px;">🏃 Runner Hide / Escape Time</span>
+            <span class="val-badge" id="lblHeadstart">30s</span>
+          </div>
+          <input type="range" id="rngHeadstart" min="0" max="180" step="10" value="30" oninput="hostUpdateSettings()" />
+        </div>
+
+        <div class="setting-item">
+          <div class="row-between">
+            <span style="font-weight:700; font-size:14px;">👁️ Ping Interval (10s – 300s / 5m)</span>
+            <span class="val-badge" id="lblReveal">60s (1m)</span>
+          </div>
+          <input type="range" id="rngReveal" min="10" max="300" step="10" value="60" oninput="hostUpdateSettings()" />
+        </div>
+
+        <div class="setting-item">
+          <div class="row-between">
+            <span style="font-weight:700; font-size:14px;">📡 Ping Visible Duration on Map</span>
+            <span class="val-badge" id="lblPingStay">10s</span>
+          </div>
+          <input type="range" id="rngPingStay" min="4" max="30" step="2" value="10" oninput="hostUpdateSettings()" />
+        </div>
+      </div>
+
+      <span class="sec-title">Chests & Match Rules</span>
       <div class="panel">
         <div class="setting-item">
           <div class="row-between">
@@ -562,35 +641,6 @@
           </div>
           <input type="range" id="rngChestTime" min="15" max="180" step="15" value="45" oninput="hostUpdateSettings()" />
         </div>
-      </div>
-
-      <span class="sec-title">Game Mode</span>
-      <div class="mode-grid">
-        <div class="mode-card active" id="modeManhunt" onclick="hostSetMode('Manhunt')">🎮 Classic Manhunt</div>
-        <div class="mode-card" id="modeInfection" onclick="hostSetMode('Infection')">🧟 Infection Hunt</div>
-      </div>
-
-      <span class="sec-title">Hide Time & Ping Timers</span>
-      <div class="panel">
-        <div class="setting-item">
-          <div class="row-between">
-            <span style="font-weight:700; font-size:14px;">🏃 Runner Hide / Escape Time</span>
-            <span class="val-badge" id="lblHeadstart">30s</span>
-          </div>
-          <input type="range" id="rngHeadstart" min="0" max="120" step="10" value="30" oninput="hostUpdateSettings()" />
-        </div>
-
-        <div class="setting-item">
-          <div class="row-between">
-            <span style="font-weight:700; font-size:14px;">👁️ Location Ping Interval</span>
-            <span class="val-badge" id="lblReveal">30s</span>
-          </div>
-          <input type="range" id="rngReveal" min="10" max="120" step="10" value="30" oninput="hostUpdateSettings()" />
-        </div>
-      </div>
-
-      <span class="sec-title">Match Rules</span>
-      <div class="panel">
         <div class="setting-item">
           <div class="row-between">
             <span style="font-weight:700; font-size:14px;">🎙️ Walkie-Talkie Radio</span>
@@ -684,13 +734,13 @@
   <div id="mapScreen" class="screen">
     <div class="game-hud">
       <span id="hudRoleTag" class="role-tag tag-runner">RUNNER</span>
-      <div id="hudPingClock" style="font-size:13px; font-weight:900; color:var(--red-dark);">Next Ping: 30s</div>
+      <div id="hudPingClock" style="font-size:13px; font-weight:900; color:var(--red-dark);">Next Ping: 60s</div>
       <div style="font-family:monospace; font-size:14px; font-weight:900; color:var(--red-dark);" id="hudRoomPin">ROOM: ----</div>
     </div>
 
     <div class="banner-stack">
       <div id="headstartBanner" class="headstart-alert">🏃 HIDE TIME: <span id="headstartCountdown">30</span>s - RUNNERS HIDE!</div>
-      <div id="radarAlertBanner" class="radar-alert">📡 RADAR ACTIVE: <span id="radarCountdown">15</span>s LEFT!</div>
+      <div id="radarAlertBanner" class="radar-alert">📡 PING ACTIVE: <span id="radarCountdown">10</span>s LEFT!</div>
       <div id="zoneWarnBanner" class="zone-warn-alert">⚠️ OUTSIDE SAFE ZONE! RETURN TO CIRCLE!</div>
       <div id="indoorWarnBanner" class="indoor-warn-alert">🏢 DO NOT HIDE INSIDE BUILDINGS! Stay on open streets/paths!</div>
       <div id="feedPill" class="feed-pill">Hunt started!</div>
@@ -707,20 +757,44 @@
         <span id="nearestHunterText" style="color:var(--red-dark); font-weight:800;"></span>
       </div>
 
-      <div class="walkie-bar" id="walkieContainer">
-        <button id="pttTeamBtn" class="ptt-btn">🎙️ Hold: Team Radio</button>
-        <button id="pttAllBtn" class="ptt-btn">📢 Hold: All Radio</button>
+      <!-- Separate Sections: Map / Radio & Chat / Players -->
+      <div class="section-tabs" id="gameSectionTabs">
+        <button class="sec-tab-btn active" id="tabSecMap" onclick="switchGameSection('map')">🗺️ Map</button>
+        <button class="sec-tab-btn" id="tabSecRadio" onclick="switchGameSection('radio')">📻 Radio & Chat</button>
+        <button class="sec-tab-btn" id="tabSecPlayers" onclick="switchGameSection('players')">👥 Players</button>
       </div>
 
-      <div class="dock-row" id="activePlayerDockRow">
-        <button class="dock-btn" id="savedCodesBtn" onclick="openSavedCodesModal()">🎒 Saved Codes (- - -)</button>
-        <button class="dock-btn" onclick="openPlayersListModal()">👥 Players</button>
-        <button class="dock-btn" id="hunterCatchPlaceBtn" style="background:linear-gradient(90deg,#dc2626,#991b1b); color:#fff; border-color:#fca5a5; display:none;" onclick="openCatchSelectScreen()">🎯 Catch (15m)</button>
+      <!-- SECTION 1: MAP ACTIONS -->
+      <div class="sub-panel active" id="panelSecMap">
+        <div class="dock-row" id="activePlayerDockRow">
+          <button class="dock-btn" id="savedCodesBtn" onclick="openSavedCodesModal()">🎒 Codes (0)</button>
+          <button class="dock-btn" id="hunterAutoCatchBtn" style="background:linear-gradient(90deg,#dc2626,#991b1b); color:#fff; border-color:#fca5a5; display:none;" onclick="autoCatchNearbyRunners()">⚡ Auto Catch (15m)</button>
+        </div>
+
+        <div class="dock-row" id="spectatorJoinDock" style="display:none;">
+          <button class="dock-btn" style="background:#dc2626; color:#fff;" onclick="spectatorJoinAsRole('HUNTER')">👹 Join as Hunter</button>
+          <button class="dock-btn" style="background:#059669; color:#fff;" onclick="spectatorJoinAsRole('RUNNER')">🏃 Ask to Join (Runner)</button>
+        </div>
       </div>
 
-      <div class="dock-row" id="spectatorJoinDock" style="display:none;">
-        <button class="dock-btn" style="background:#dc2626; color:#fff;" onclick="spectatorJoinAsRole('HUNTER')">👹 Join as Hunter</button>
-        <button class="dock-btn" style="background:#059669; color:#fff;" onclick="spectatorJoinAsRole('RUNNER')">🏃 Ask to Join (Runner)</button>
+      <!-- SECTION 2: SEPARATE RADIO & CHAT -->
+      <div class="sub-panel" id="panelSecRadio">
+        <div class="walkie-bar" id="walkieContainer">
+          <button id="pttTeamBtn" class="ptt-btn">🎙️ Hold: Team Radio</button>
+          <button id="pttAllBtn" class="ptt-btn">📢 Hold: All Radio</button>
+        </div>
+        <div class="chat-box" id="roomChatBox">
+          <div style="color:var(--muted); text-align:center;">Room chat & radio log...</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="roomChatInput" class="clean-input" style="padding:8px 10px; font-size:12px;" placeholder="Send message to room..." maxlength="120" />
+          <button class="btn-secondary-red" onclick="sendRoomChatMessage()">Send</button>
+        </div>
+      </div>
+
+      <!-- SECTION 3: SEPARATE PLAYERS LIST -->
+      <div class="sub-panel" id="panelSecPlayers">
+        <div id="inlinePlayersList" style="max-height:110px; overflow-y:auto; font-size:12px;"></div>
       </div>
 
       <div style="text-align:center; font-size:10px; color:var(--muted); padding-top:2px;">
@@ -733,42 +807,45 @@
 
   <!-- 5A. RED CAUGHT SCREEN -->
   <div id="caughtRedScreen">
-    <div style="font-size:64px; margin-bottom:12px;">🚨</div>
+    <div style="font-size:60px; margin-bottom:10px;">🚨</div>
     <div style="font-size:32px; font-weight:900; color:#fff; letter-spacing:1px; text-shadow:0 4px 20px rgba(0,0,0,0.35);">
-      YOU HAVE BEEN CAUGHT
+      GOT CAUGHT
     </div>
-    <p id="caughtByText" style="font-size:14px; color:#ffffff; margin:10px 0 28px; font-weight:700;">
+    <div id="caughtTargetBanner" style="margin:12px 0; padding:12px 18px; border-radius:16px; background:rgba(255,255,255,0.18); border:2px solid #ffffff; color:#ffffff; font-size:26px; font-weight:900; letter-spacing:1px;">
+      TARGET: RUNNER
+    </div>
+    <p id="caughtByText" style="font-size:14px; color:#ffffff; margin:4px 0 24px; font-weight:700;">
       A Hunter caught you! Choose how you want to continue:
     </p>
 
     <div style="width:100%; max-width:320px; display:flex; flex-direction:column; gap:12px;">
-      <button onclick="chooseAfterCaught('HUNTER')" style="padding:16px; border-radius:16px; border:2px solid #ffffff; background:#991b1b; color:#fff; font-size:16px; font-weight:900; cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,0.22);">
+      <button onclick="chooseAfterCaught('HUNTER')" style="padding:15px; border-radius:16px; border:2px solid #ffffff; background:#991b1b; color:#fff; font-size:16px; font-weight:900; cursor:pointer;">
         👹 Join as a Hunter
       </button>
-      <button onclick="chooseAfterCaught('SPECTATOR')" style="padding:16px; border-radius:16px; border:1px solid #ffffff; background:#ffffff; color:#991b1b; font-size:16px; font-weight:900; cursor:pointer;">
+      <button onclick="chooseAfterCaught('SPECTATOR')" style="padding:15px; border-radius:16px; border:1px solid #ffffff; background:#ffffff; color:#991b1b; font-size:16px; font-weight:900; cursor:pointer;">
         👁️ Join as a Spectator
       </button>
-      <button onclick="chooseAfterCaught('LEAVE')" style="padding:14px; border-radius:16px; border:1px solid rgba(255,255,255,0.65); background:rgba(0,0,0,0.18); color:#ffffff; font-size:14px; font-weight:800; cursor:pointer;">
+      <button onclick="chooseAfterCaught('LEAVE')" style="padding:13px; border-radius:16px; border:1px solid rgba(255,255,255,0.65); background:rgba(0,0,0,0.18); color:#ffffff; font-size:14px; font-weight:800; cursor:pointer;">
         🚪 Leave Match
       </button>
     </div>
   </div>
 
-  <!-- 5B. GREEN CATCH SUCCESS SCREEN (WHITE & RED) -->
+  <!-- 5B. HUNTER YOU CAUGHT SCREEN (LARGE TEXT FILLING SCREEN) -->
   <div id="hunterGotGreenScreen">
-    <div style="font-size:68px; margin-bottom:12px;">🎯</div>
-    <div id="hunterGotTitle" style="font-size:30px; font-weight:900; color:var(--red-dark); letter-spacing:0.8px;">
-      YOU CAUGHT RUNNER!
+    <div style="font-size:56px; margin-bottom:8px;">🎯</div>
+    <div id="hunterGotTargetSub" style="font-size:18px; font-weight:900; color:var(--red); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">
+      TARGET CAUGHT
     </div>
-    <p style="font-size:14px; color:var(--muted); margin:10px 0 28px; font-weight:700;">
-      Announce your catch on the All-Player Walkie-Talkie or continue the hunt!
-    </p>
+    <div id="hunterGotTitle" style="font-size:48px; line-height:1.05; font-weight:900; color:var(--red-dark); letter-spacing:1px; margin-bottom:22px;">
+      YOU CAUGHT
+    </div>
 
-    <div style="width:100%; max-width:330px; display:flex; flex-direction:column; gap:14px;">
-      <button id="hunterWinWalkieBtn" class="ptt-btn" style="padding:18px; border-radius:16px; border:2px solid var(--red); background:#dc2626; color:#fff; font-size:16px; font-weight:900; box-shadow:0 8px 20px rgba(220,38,38,0.25);">
+    <div style="width:100%; max-width:330px; display:flex; flex-direction:column; gap:12px;">
+      <button id="hunterWinWalkieBtn" class="ptt-btn" style="padding:16px; border-radius:16px; border:2px solid var(--red); background:#dc2626; color:#fff; font-size:15px; font-weight:900;">
         🎙️ Hold: Tell Everyone on Walkie-Talkie
       </button>
-      <button onclick="continueHunterGame()" style="padding:16px; border-radius:16px; border:2px solid var(--red); background:#ffffff; color:var(--red-dark); font-size:16px; font-weight:900; cursor:pointer;">
+      <button onclick="continueHunterGame()" style="padding:15px; border-radius:16px; border:2px solid var(--red); background:#ffffff; color:var(--red-dark); font-size:15px; font-weight:900; cursor:pointer;">
         ▶ Continue Game
       </button>
     </div>
@@ -786,27 +863,7 @@
     <button onclick="leaveLobby()" class="btn-main" style="max-width:260px;">Back to Home</button>
   </div>
 
-  <!-- 7. SELECT CATCH SCREEN -->
-  <div id="catchSelectScreen" class="screen">
-    <div class="spy-top-bar">
-      <div style="display:flex; align-items:center; gap:8px;">
-        <span style="background:var(--red); color:#fff; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:900;">CATCH MODE</span>
-        <span style="font-size:12px; font-weight:800; color:var(--red-dark);">Tap Runner's spot (within 15m)</span>
-      </div>
-      <button onclick="closeCatchSelectScreen()" style="background:#fef2f2; color:var(--red-dark); border:1px solid var(--border); border-radius:10px; padding:7px 14px; font-size:12px; font-weight:900; cursor:pointer;">
-        Cancel
-      </button>
-    </div>
-
-    <div id="catchSelectMap"></div>
-
-    <div class="spy-roster-drawer" style="text-align:center;">
-      <div id="catchSelectStatusMsg" style="font-size:13px; font-weight:800; color:var(--red-dark);">Tap where the Runner is standing on the map.</div>
-      <div style="font-size:11px; color:var(--muted); margin-top:4px;">The Runner must be within 15m of you, and your tap within 5m of the Runner.</div>
-    </div>
-  </div>
-
-  <!-- 8. SPY SCREEN -->
+  <!-- 7. SPY SCREEN -->
   <div id="spyScreen" class="screen">
     <div class="spy-top-bar">
       <div style="display:flex; align-items:center; gap:8px;">
@@ -834,6 +891,25 @@
     </div>
   </div>
 
+  <!-- FIRST TIME MODAL (UNIQUE NAME + 4-DIGIT CODE) -->
+  <div id="firstTimeModal" class="modal">
+    <div class="modal-box">
+      <h3>✨ First Time Using the App</h3>
+      <p style="font-size:12px; color:var(--muted); margin-top:4px;">
+        Pick a unique name (cannot be duplicated) and get your 4-digit account code.
+      </p>
+      <input type="text" id="firstTimeNameInput" placeholder="Your Unique Name" maxlength="15" style="letter-spacing:0; font-size:15px;" />
+      <div style="background:#fff5f5; border:1px dashed var(--red); border-radius:12px; padding:10px; margin-bottom:10px;">
+        <div style="font-size:11px; font-weight:800; color:var(--muted);">YOUR 4-DIGIT CODE</div>
+        <div id="generatedFourDigitPreview" style="font-family:monospace; font-size:24px; font-weight:900; color:var(--red-dark); letter-spacing:6px;">----</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="dock-btn" style="padding:12px;" onclick="closeModal('firstTimeModal')">Cancel</button>
+        <button class="btn-main" style="padding:12px;" onclick="confirmFirstTimeAccount()">Save & Lock Name</button>
+      </div>
+    </div>
+  </div>
+
   <!-- HOST APPROVAL MODAL -->
   <div id="hostApprovalModal" class="modal">
     <div class="modal-box">
@@ -853,16 +929,7 @@
     </div>
   </div>
 
-  <!-- PLAYERS LIST MODAL -->
-  <div id="playersModal" class="modal">
-    <div class="modal-box">
-      <h3>👥 Active Players</h3>
-      <div id="playersListContainer" style="max-height:180px; overflow-y:auto; margin:12px 0; text-align:left;"></div>
-      <button class="dock-btn" style="width:100%; padding:12px;" onclick="closeModal('playersModal')">Close</button>
-    </div>
-  </div>
-
-  <!-- MODALS -->
+  <!-- IOS / INSTALL MODAL -->
   <div id="iosInstallModal" class="modal">
     <div class="modal-box">
       <h3>Install Run For Ur Life</h3>
@@ -878,11 +945,11 @@
   <!-- Saved Codes Modal -->
   <div id="savedCodesModal" class="modal">
     <div class="modal-box">
-      <h3>🎒 Saved Codes</h3>
+      <h3>🎒 Saved Codes & Abilities</h3>
       <p style="font-size:12px; color:var(--muted); margin:6px 0 10px;">
-        Inventory is empty. Find 📦 Chests on the map or enter secret master code below.
+        Find 📦 Chests on the map or enter master codes (757576 / 767675).
       </p>
-      <div id="savedCodesListContainer" style="max-height:170px; overflow-y:auto; margin-bottom:10px;"></div>
+      <div id="savedCodesListContainer" style="max-height:175px; overflow-y:auto; margin-bottom:10px;"></div>
 
       <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:6px;">
         <div style="font-size:11px; color:var(--red-dark); font-weight:800; margin-bottom:4px;">SECRET MASTER CODE ENTRY</div>
@@ -918,11 +985,11 @@
   <div id="joinModal" class="modal">
     <div class="modal-box">
       <h3>Enter 4-Digit Room PIN</h3>
-      <p style="font-size:13px; color:var(--muted); margin-top:4px;">Type the 4 numbers shown on the Host's screen.</p>
+      <p style="font-size:13px; color:var(--muted); margin-top:4px;">Join a room or re-enter your current room PIN if you exited by mistake.</p>
       <input type="tel" inputmode="numeric" id="joinCodeInput" placeholder="1234" maxlength="4" />
       <div style="display:flex; gap:8px;">
         <button class="dock-btn" style="padding:12px;" onclick="closeModal('joinModal')">Cancel</button>
-        <button class="btn-main" style="padding:12px;" onclick="joinRoomByCode()">Join</button>
+        <button class="btn-main" style="padding:12px;" onclick="joinRoomByCode()">Join / Rejoin</button>
       </div>
     </div>
   </div>
@@ -946,7 +1013,7 @@
       name: "Run For Ur Life",
       short_name: "RunForUrLife",
       start_url: window.location.href,
-      display: "standalone",
+      display: "fullscreen",
       background_color: "#ffffff",
       theme_color: "#ffffff",
       icons: [{
@@ -964,6 +1031,25 @@
       navigator.serviceWorker.register(swUrl).catch(() => {});
     }
 
+    function requestFullScreenMode() {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        el.requestFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('pointerdown', () => {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    }, { once: false });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && roomCode && document.getElementById('mapScreen').classList.contains('active')) {
+        setTimeout(() => requestFullScreenMode(), 300);
+      }
+    });
+
     let deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -971,6 +1057,7 @@
     });
 
     async function triggerInstallApp() {
+      requestFullScreenMode();
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         const { outcome } = await deferredInstallPrompt.userChoice;
@@ -985,6 +1072,7 @@
 
     let wakeLock = null;
     async function enableBackgroundKeepAlive() {
+      requestFullScreenMode();
       try {
         if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
       } catch {}
@@ -1009,7 +1097,7 @@
       }
     });
 
-    function triggerDeniedShakeAndRedBlink(screenId, statusMessage) {
+    function triggerDeniedShakeAndRedBlink(screenId, message) {
       if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
       const overlay = document.getElementById('redBlinkOverlay');
       overlay.classList.remove('flash');
@@ -1022,12 +1110,11 @@
         void targetScreen.offsetWidth;
         targetScreen.classList.add('shake-denied');
       }
-
-      if (statusMessage) {
-        const statusEl = document.getElementById('catchSelectStatusMsg');
-        if (statusEl) {
-          statusEl.innerText = statusMessage;
-          statusEl.style.color = '#b91c1c';
+      if (message) {
+        const msgEl = document.getElementById('nameValidationMsg');
+        if (msgEl) {
+          msgEl.innerText = message;
+          msgEl.style.color = '#b91c1c';
         }
       }
     }
@@ -1042,15 +1129,154 @@
     const playerId = "u_" + Math.random().toString(36).substring(2, 9);
 
     let myName = localStorage.getItem('rfyl_name') || "";
+    let myAccountCode = localStorage.getItem('rfyl_account_code') || "";
     let myAvatarType = localStorage.getItem('rfyl_avatar_type') || "emoji";
     let myAvatarData = localStorage.getItem('rfyl_avatar_data') || "🤡";
 
     document.getElementById('nicknameInput').value = myName;
+    if (myAccountCode) {
+      document.getElementById('accountCodeInput').value = myAccountCode;
+      document.getElementById('myLinkedCodeBadge').innerText = `Linked 4-Digit Code: ${myAccountCode}`;
+      document.getElementById('nameLockStatus').innerText = `Code ${myAccountCode} Linked`;
+      document.getElementById('nameLockStatus').style.color = 'var(--green)';
+    }
     renderHomeAvatar();
 
-    function saveLocalProfile() {
-      myName = document.getElementById('nicknameInput').value.trim();
+    function normalizeName(n) {
+      return (n || "").trim().toLowerCase();
+    }
+
+    function openFirstTimeModal() {
+      const existingTyped = document.getElementById('nicknameInput').value.trim();
+      document.getElementById('firstTimeNameInput').value = existingTyped;
+      const randomCode = myAccountCode || Math.floor(1000 + Math.random() * 9000).toString();
+      document.getElementById('generatedFourDigitPreview').innerText = randomCode;
+      openModal('firstTimeModal');
+    }
+
+    async function isNameAlreadyTakenOrActive(candidateName) {
+      const targetNorm = normalizeName(candidateName);
+      if (!targetNorm) return false;
+
+      const regSnap = await db.ref('registeredCallsigns').once('value');
+      const regMap = regSnap.val() || {};
+      for (const [code, entry] of Object.entries(regMap)) {
+        if (normalizeName(entry.name) === targetNorm && code !== myAccountCode) {
+          return true;
+        }
+      }
+
+      const roomsSnap = await db.ref('rooms').once('value');
+      const roomsMap = roomsSnap.val() || {};
+      for (const roomObj of Object.values(roomsMap)) {
+        const players = (roomObj && roomObj.players) || {};
+        for (const [pid, p] of Object.entries(players)) {
+          if (pid !== playerId && normalizeName(p.name) === targetNorm) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    async function confirmFirstTimeAccount() {
+      const chosenName = document.getElementById('firstTimeNameInput').value.trim();
+      if (chosenName.length < 2) {
+        alert("Please enter a callsign with at least 2 characters.");
+        return;
+      }
+
+      const taken = await isNameAlreadyTakenOrActive(chosenName);
+      if (taken) {
+        triggerDeniedShakeAndRedBlink('homeScreen', "❌ That name is already taken or active! Enter your 4-digit code if it belongs to you.");
+        alert("This name is already reserved or active. Only the owner with its 4-digit code can use it.");
+        return;
+      }
+
+      const code = document.getElementById('generatedFourDigitPreview').innerText.trim();
+      myName = chosenName;
+      myAccountCode = code;
+
       localStorage.setItem('rfyl_name', myName);
+      localStorage.setItem('rfyl_account_code', myAccountCode);
+
+      document.getElementById('nicknameInput').value = myName;
+      document.getElementById('accountCodeInput').value = myAccountCode;
+      document.getElementById('myLinkedCodeBadge').innerText = `Linked 4-Digit Code: ${myAccountCode}`;
+      document.getElementById('nameLockStatus').innerText = `Locked (#${myAccountCode})`;
+      document.getElementById('nameLockStatus').style.color = 'var(--green)';
+      document.getElementById('nameValidationMsg').innerText = `✅ Name "${myName}" locked with 4-digit code ${myAccountCode}.`;
+      document.getElementById('nameValidationMsg').style.color = 'var(--green)';
+
+      await db.ref(`registeredCallsigns/${myAccountCode}`).set({
+        name: myName,
+        avatarType: myAvatarType,
+        avatarData: myAvatarData,
+        updatedAt: Date.now()
+      });
+
+      closeModal('firstTimeModal');
+      if (roomCode) pushMyPlayer();
+    }
+
+    async function handleAccountCodeLogin() {
+      const code = document.getElementById('accountCodeInput').value.trim();
+      if (!/^\d{4}$/.test(code)) return;
+
+      const snap = await db.ref(`registeredCallsigns/${code}`).once('value');
+      if (snap.exists()) {
+        const data = snap.val();
+        myName = data.name;
+        myAccountCode = code;
+        if (data.avatarData) {
+          myAvatarType = data.avatarType || 'emoji';
+          myAvatarData = data.avatarData;
+          localStorage.setItem('rfyl_avatar_type', myAvatarType);
+          localStorage.setItem('rfyl_avatar_data', myAvatarData);
+          renderHomeAvatar();
+        }
+        localStorage.setItem('rfyl_name', myName);
+        localStorage.setItem('rfyl_account_code', myAccountCode);
+
+        document.getElementById('nicknameInput').value = myName;
+        document.getElementById('myLinkedCodeBadge').innerText = `Linked 4-Digit Code: ${myAccountCode}`;
+        document.getElementById('nameLockStatus').innerText = `Auto-Signed In`;
+        document.getElementById('nameLockStatus').style.color = 'var(--green)';
+        document.getElementById('nameValidationMsg').innerText = `✅ Signed in automatically as "${myName}" (Code ${myAccountCode}).`;
+        document.getElementById('nameValidationMsg').style.color = 'var(--green)';
+        if (roomCode) pushMyPlayer();
+      }
+    }
+
+    let nameCheckDebounce = null;
+    function handleNameInputChange() {
+      const typed = document.getElementById('nicknameInput').value.trim();
+      if (nameCheckDebounce) clearTimeout(nameCheckDebounce);
+      nameCheckDebounce = setTimeout(async () => {
+        if (!typed) {
+          myName = "";
+          localStorage.setItem('rfyl_name', "");
+          return;
+        }
+        const taken = await isNameAlreadyTakenOrActive(typed);
+        if (taken) {
+          triggerDeniedShakeAndRedBlink('homeScreen', `❌ "${typed}" is already in use! Type its 4-digit code to sign in.`);
+        } else {
+          myName = typed;
+          localStorage.setItem('rfyl_name', myName);
+          if (myAccountCode) {
+            db.ref(`registeredCallsigns/${myAccountCode}`).set({
+              name: myName,
+              avatarType: myAvatarType,
+              avatarData: myAvatarData,
+              updatedAt: Date.now()
+            });
+          }
+          document.getElementById('nameValidationMsg').innerText = `✅ Callsign "${myName}" is available.`;
+          document.getElementById('nameValidationMsg').style.color = 'var(--green)';
+          if (roomCode) pushMyPlayer();
+        }
+      }, 300);
     }
 
     function renderHomeAvatar() {
@@ -1066,6 +1292,10 @@
       myAvatarType = 'emoji'; myAvatarData = emoji;
       localStorage.setItem('rfyl_avatar_type', 'emoji');
       localStorage.setItem('rfyl_avatar_data', emoji);
+      if (myAccountCode && myName) {
+        db.ref(`registeredCallsigns/${myAccountCode}/avatarType`).set('emoji');
+        db.ref(`registeredCallsigns/${myAccountCode}/avatarData`).set(emoji);
+      }
       renderHomeAvatar();
       closeModal('avatarModal');
     }
@@ -1084,6 +1314,10 @@
           myAvatarData = canvas.toDataURL('image/jpeg', 0.75);
           localStorage.setItem('rfyl_avatar_type', 'image');
           localStorage.setItem('rfyl_avatar_data', myAvatarData);
+          if (myAccountCode && myName) {
+            db.ref(`registeredCallsigns/${myAccountCode}/avatarType`).set('image');
+            db.ref(`registeredCallsigns/${myAccountCode}/avatarData`).set(myAvatarData);
+          }
           renderHomeAvatar();
           closeModal('avatarModal');
         };
@@ -1118,8 +1352,9 @@
     let isHeadstartPhase = false;
     let lastVoiceId = null;
     let lastSirenId = null;
+    let lastChatId = null;
     let isLocallyInvisible = false;
-
+    let isShieldProtected = false;
     let mySavedCodes = [];
 
     let runnerCheckpoints = [];
@@ -1130,7 +1365,8 @@
       areaType: "PUBLIC",
       noIndoorHide: true,
       mode: "Manhunt",
-      revealInterval: 30,
+      revealInterval: 60,
+      pingStaySeconds: 10,
       headstart: 30,
       chestTime: 45,
       walkie: true,
@@ -1145,9 +1381,8 @@
 
     let allPlayers = {};
     let activeChest = null;
-    let gameMap = null, boundaryMap = null, spyMap = null, catchSelectMap = null;
+    let gameMap = null, boundaryMap = null, spyMap = null;
     let myMarker = null, otherMarkers = {}, spyMarkers = {}, chestMarker = null, boundaryShape = null;
-    let catchSelfMarker = null, catchZoneShape = null, catchTapPulse = null, catchRangeRing = null;
     let editorTool = "Circle";
     let editorDots = [], editorPoly = null, editorCircle = null;
 
@@ -1219,7 +1454,6 @@
         warnEl.style.display = 'none';
         return;
       }
-
       const insidePoly = isPointInsideAnyBuilding(myCoords[0], myCoords[1]);
       const poorSignalIndoors = currentGpsAccuracy > 45;
       isInsideBuilding = insidePoly || poorSignalIndoors;
@@ -1240,16 +1474,12 @@
       const isFirstFix = !myCoords;
       currentGpsAccuracy = acc;
       lastGpsFixTime = now;
-      if (acc <= 150) {
-        bestAccuracy = Math.min(bestAccuracy, acc);
-      }
+      if (acc <= 150) bestAccuracy = Math.min(bestAccuracy, acc);
 
       myCoords = [pos.coords.latitude, pos.coords.longitude];
       updateGpsLabels(acc, false);
 
-      if (!settings.circleCenter) {
-        settings.circleCenter = [...myCoords];
-      }
+      if (!settings.circleCenter) settings.circleCenter = [...myCoords];
 
       fetchOpenStreetMapAreaData(myCoords[0], myCoords[1], Math.max(settings.circleRadius || 250, 250));
       evaluateIndoorStatus();
@@ -1273,9 +1503,6 @@
         spyMap.setView(myCoords, 18);
       }
 
-      if (catchSelfMarker) catchSelfMarker.setLatLng(myCoords);
-      if (catchRangeRing) catchRangeRing.setLatLng(myCoords);
-
       if (roomCode && myRole !== 'PENDING') {
         pushMyPlayer();
         if (document.getElementById('mapScreen').classList.contains('active')) {
@@ -1294,14 +1521,10 @@
       const miniEl = document.getElementById('gpsAccuracyMini');
       const rounded = Math.round(acc);
       if (homeEl) {
-        homeEl.innerText = filteredOut
-          ? `Refining (±${rounded}m)...`
-          : `Locked (±${rounded}m)`;
+        homeEl.innerText = filteredOut ? `Refining (±${rounded}m)...` : `Locked (±${rounded}m)`;
         homeEl.style.color = rounded > 120 ? '#d97706' : 'var(--green)';
       }
-      if (miniEl) {
-        miniEl.innerText = `±${rounded}m`;
-      }
+      if (miniEl) miniEl.innerText = `±${rounded}m`;
     }
 
     function startGpsTracking(forceFresh = false) {
@@ -1343,25 +1566,19 @@
     startGpsTracking(false);
 
     setInterval(() => {
-      if (!myCoords) {
-        startGpsTracking(true);
-      } else if (roomCode && myRole !== 'PENDING') {
-        pushMyPlayer();
-      }
+      if (!myCoords) startGpsTracking(true);
+      else if (roomCode && myRole !== 'PENDING') pushMyPlayer();
     }, 2500);
 
     function recenterToMyGps() {
       startGpsTracking(true);
       if (!myCoords) {
-        document.getElementById('feedPill').innerText = "🛰️ Searching for iOS GPS signal...";
+        document.getElementById('feedPill').innerText = "🛰️ Searching for GPS signal...";
         return;
       }
       if (gameMap) {
         gameMap.invalidateSize();
         gameMap.flyTo(myCoords, 18);
-      }
-      if (!myMarker && gameMap) {
-        myMarker = L.marker(myCoords, { icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData) }).addTo(gameMap);
       }
       pushMyPlayer();
     }
@@ -1372,7 +1589,7 @@
     }
 
     function getDisplayName() {
-      return myName || ("Runner_" + Math.floor(100 + Math.random() * 899));
+      return myName || ("Player_" + Math.floor(100 + Math.random() * 899));
     }
 
     function cleanupRoomListeners() {
@@ -1408,13 +1625,27 @@
         guestTransitionTimer = setTimeout(() => {
           guestTransitionTimer = null;
           launchLiveMap();
-        }, 450);
+        }, 400);
       }
     }
 
-    function openHostLobby() {
-      saveLocalProfile();
+    async function openHostLobby() {
       enableBackgroundKeepAlive();
+      const typedName = document.getElementById('nicknameInput').value.trim();
+      if (!typedName) {
+        triggerDeniedShakeAndRedBlink('homeScreen', "❌ Enter your callsign or use First Time Using the App first.");
+        return;
+      }
+      if (typedName !== myName) {
+        const taken = await isNameAlreadyTakenOrActive(typedName);
+        if (taken) {
+          triggerDeniedShakeAndRedBlink('homeScreen', "❌ That name is already taken! Use your 4-digit code or pick another name.");
+          return;
+        }
+        myName = typedName;
+        localStorage.setItem('rfyl_name', myName);
+      }
+
       startGpsTracking(false);
       cleanupRoomListeners();
       isLiveMapLaunched = false;
@@ -1428,41 +1659,64 @@
       showScreen('lobbyScreen');
     }
 
-    function joinRoomByCode() {
-      saveLocalProfile();
+    async function joinRoomByCode() {
       enableBackgroundKeepAlive();
-      startGpsTracking(false);
       const code = document.getElementById('joinCodeInput').value.trim();
       if (!/^\d{4}$/.test(code)) return alert("Please enter the 4-digit numeric Room PIN!");
+
+      const typedName = document.getElementById('nicknameInput').value.trim();
+      if (typedName && typedName !== myName) {
+        const taken = await isNameAlreadyTakenOrActive(typedName);
+        if (taken) {
+          alert("❌ This name is already taken or active in a room! Enter your 4-digit account code if it's your name.");
+          return;
+        }
+        myName = typedName;
+        localStorage.setItem('rfyl_name', myName);
+      }
+
       closeModal('joinModal');
       cleanupRoomListeners();
       isLiveMapLaunched = false;
+      roomCode = code;
+
+      const roomSnap = await db.ref(`rooms/${code}`).once('value');
+      if (!roomSnap.exists()) {
+        alert("No room found with this 4-digit PIN.");
+        roomCode = "";
+        return;
+      }
+
+      const roomData = roomSnap.val() || {};
+      if (roomData.settings) settings = { ...settings, ...roomData.settings };
+
+      const existingPlayer = roomData.players && roomData.players[playerId];
+      if (existingPlayer && existingPlayer.role && existingPlayer.role !== 'PENDING') {
+        isHost = !!existingPlayer.isHost;
+        myRole = existingPlayer.role;
+        myStatus = existingPlayer.status || 'ALIVE';
+        connectRoom(code);
+        launchLiveMap();
+        return;
+      }
+
       isHost = false;
       myRole = "PENDING";
       myStatus = "ALIVE";
-      roomCode = code;
+      document.getElementById('guestRoomCodeText').innerText = roomCode;
+      document.getElementById('guestStatusIcon').innerText = "⏳";
+      document.getElementById('guestStatusTitle').innerText = "Waiting for Host Approval";
+      document.getElementById('guestStatusDesc').innerText = "The Host must approve your entry into this arena.";
+      document.getElementById('guestRoleBox').style.display = 'none';
 
-      db.ref(`rooms/${code}`).once('value').then(snap => {
-        if (!snap.exists()) {
-          alert(`No room has been created with this code.`);
-          roomCode = "";
-          return;
-        }
-        document.getElementById('guestRoomCodeText').innerText = roomCode;
-        document.getElementById('guestStatusIcon').innerText = "⏳";
-        document.getElementById('guestStatusTitle').innerText = "Waiting for Host Approval";
-        document.getElementById('guestStatusDesc').innerText = "The Host must approve your entry into this arena.";
-        document.getElementById('guestRoleBox').style.display = 'none';
-
-        connectRoom(code);
-        showScreen('guestLobbyScreen');
-      });
+      connectRoom(code);
+      showScreen('guestLobbyScreen');
     }
 
     function connectRoom(code) {
       const ref = db.ref(`rooms/${code}`);
 
-      if (!isHost) {
+      if (!isHost && myRole === 'PENDING') {
         ref.child(`pendingRequests/${playerId}`).set({
           name: getDisplayName(),
           avatarType: myAvatarType,
@@ -1485,11 +1739,10 @@
           myRole = allPlayers[playerId].role;
         }
 
-        if (isHost) {
-          renderHostRoster();
-        } else if (!isLiveMapLaunched) {
-          renderGuestRoster();
-        }
+        if (isHost) renderHostRoster();
+        else if (!isLiveMapLaunched) renderGuestRoster();
+
+        renderInlinePlayersList();
 
         if (document.getElementById('mapScreen').classList.contains('active')) {
           updateGameRoleUI();
@@ -1504,9 +1757,7 @@
         const myRoleRef = ref.child(`players/${playerId}/role`);
         attachRoomListener(myRoleRef, 'value', (snap) => {
           const r = snap.val();
-          if (r && r !== 'PENDING') {
-            onGuestApprovedWithRole(r);
-          }
+          if (r && r !== 'PENDING') onGuestApprovedWithRole(r);
         });
       }
 
@@ -1529,6 +1780,7 @@
         if (snap.val()) {
           settings = { ...settings, ...snap.val() };
           syncAreaTypeUI();
+          syncModeUI();
           if (document.getElementById('mapScreen').classList.contains('active')) {
             drawActiveZoneOnGameMap(1);
             evaluateIndoorStatus();
@@ -1556,15 +1808,19 @@
         const ts = snap.val();
         if (ts) {
           matchStartTime = ts;
-          if (myRole !== 'PENDING' && !isLiveMapLaunched) {
-            launchLiveMap();
-          }
+          if (myRole !== 'PENDING' && !isLiveMapLaunched) launchLiveMap();
         }
       });
 
       const feedRef = ref.child('feed');
       attachRoomListener(feedRef, 'value', (snap) => {
         if (snap.val()) document.getElementById('feedPill').innerText = snap.val();
+      });
+
+      const chatRef = ref.child('chat');
+      attachRoomListener(chatRef, 'value', (snap) => {
+        const chatObj = snap.val() || {};
+        renderRoomChat(chatObj);
       });
 
       const sirenRef = ref.child('siren');
@@ -1591,6 +1847,60 @@
           new Audio(v.audioData).play().catch(() => {});
         }
       });
+    }
+
+    function switchGameSection(sec) {
+      ['map', 'radio', 'players'].forEach(k => {
+        document.getElementById('tabSec' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === sec);
+        document.getElementById('panelSec' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === sec);
+      });
+      if (sec === 'players') renderInlinePlayersList();
+    }
+
+    function sendRoomChatMessage() {
+      const input = document.getElementById('roomChatInput');
+      const text = input.value.trim();
+      if (!text || !roomCode) return;
+      input.value = '';
+      db.ref(`rooms/${roomCode}/chat`).push({
+        sender: getDisplayName(),
+        role: myRole,
+        text,
+        ts: Date.now()
+      });
+    }
+
+    function renderRoomChat(chatObj) {
+      const box = document.getElementById('roomChatBox');
+      if (!box) return;
+      const items = Object.values(chatObj).slice(-12);
+      if (items.length === 0) {
+        box.innerHTML = `<div style="color:var(--muted); text-align:center;">No messages yet.</div>`;
+        return;
+      }
+      box.innerHTML = items.map(m => `
+        <div class="chat-msg-row">
+          <strong style="color:var(--red-dark);">${m.sender}</strong> <span style="font-size:10px; color:var(--muted);">(${m.role})</span>: ${m.text}
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderInlinePlayersList() {
+      const box = document.getElementById('inlinePlayersList');
+      if (!box) return;
+      const entries = Object.entries(allPlayers);
+      if (entries.length === 0) {
+        box.innerHTML = `<div style="color:var(--muted);">No players active.</div>`;
+        return;
+      }
+      box.innerHTML = entries.map(([id, p]) => {
+        const distStr = (id === playerId) ? 'You' : ((p.lat && p.lng && myCoords) ? `${Math.round(getDist(myCoords[0], myCoords[1], p.lat, p.lng))}m` : 'Live');
+        return `<div class="row-between" style="padding:4px 2px; border-bottom:1px solid rgba(220,38,38,0.1);">
+          <span><b>${p.name}</b> <span style="color:var(--red-dark);">[${p.role}]</span></span>
+          <span style="font-family:monospace; color:var(--muted);">${distStr}</span>
+        </div>`;
+      }).join('');
     }
 
     function answerHostApproval(approved) {
@@ -1637,8 +1947,9 @@
         avatarData: myAvatarData,
         role: myRole,
         status: myStatus,
-        lat: (isLocallyInvisible && myRole === 'RUNNER') ? null : (myCoords ? myCoords[0] : null),
-        lng: (isLocallyInvisible && myRole === 'RUNNER') ? null : (myCoords ? myCoords[1] : null),
+        shield: isShieldProtected,
+        lat: ((isLocallyInvisible || isShieldProtected) && myRole === 'RUNNER') ? null : (myCoords ? myCoords[0] : null),
+        lng: ((isLocallyInvisible || isShieldProtected) && myRole === 'RUNNER') ? null : (myCoords ? myCoords[1] : null),
         isHost: isHost
       });
     }
@@ -1653,7 +1964,7 @@
         const avatarHtml = p.avatarType === 'image'
           ? `<img src="${p.avatarData}" style="width:100%;height:100%;object-fit:cover;">`
           : `<span>${p.avatarData || '🤡'}</span>`;
-        const color = p.role === 'HUNTER' ? 'var(--red-dark)' : p.role === 'SPECTATOR' ? '#2563eb' : 'var(--green)';
+        const color = p.role === 'HUNTER' ? 'var(--red-dark)' : p.role === 'SPECTATOR' ? 'var(--blue)' : 'var(--green)';
         const gpsBadge = (p.lat && p.lng) ? '🛰️' : '⏳';
 
         const div = document.createElement('div');
@@ -1688,7 +1999,7 @@
       const box = document.getElementById('guestPlayersList');
       box.innerHTML = '';
       Object.entries(allPlayers).forEach(([id, p]) => {
-        const color = p.role === 'HUNTER' ? 'var(--red-dark)' : p.role === 'SPECTATOR' ? '#2563eb' : 'var(--green)';
+        const color = p.role === 'HUNTER' ? 'var(--red-dark)' : p.role === 'SPECTATOR' ? 'var(--blue)' : 'var(--green)';
         const row = document.createElement('div');
         row.className = 'row-between';
         row.style.padding = '8px 0';
@@ -1705,11 +2016,22 @@
       const isRes = settings.areaType === 'RESIDENTIAL';
       document.getElementById('areaPublic')?.classList.toggle('active', !isRes);
       document.getElementById('areaResidential')?.classList.toggle('active', isRes);
-      const note = document.getElementById('areaTypeNote');
-      if (note) {
-        note.innerHTML = isRes
-          ? "<b>Residential Place:</b> Use this in neighborhoods with houses, villas, or private yards. Chests & checkpoints stay strictly on open streets/paths and avoid buildings."
-          : "<b>Public Place:</b> Choose this in parks, promenades, or open public streets. Chests & checkpoints stay on open paths/areas and avoid building roofs.";
+    }
+
+    function syncModeUI() {
+      const m = settings.mode || 'Manhunt';
+      document.getElementById('modeManhunt')?.classList.toggle('active', m === 'Manhunt');
+      document.getElementById('modeInfection')?.classList.toggle('active', m === 'Infection');
+      document.getElementById('modeClassic')?.classList.toggle('active', m === 'Classic');
+
+      const rulesBox = document.getElementById('modeRulesDisplay');
+      if (!rulesBox) return;
+      if (m === 'Infection') {
+        rulesBox.innerHTML = `<strong>Infection Rules:</strong> Every Runner caught immediately turns into a Hunter to hunt the remaining Runners. Pings reveal positions on the chosen interval, and unique names cannot be duplicated.`;
+      } else if (m === 'Classic') {
+        rulesBox.innerHTML = `<strong>Classic Rules:</strong> Classic hide-and-seek inside the zone. Runners aim to survive or reach checkpoints while Hunters use pings and 15m auto-catch. Caught players become Spectators or Hunters.`;
+      } else {
+        rulesBox.innerHTML = `<strong>Manhunt Rules:</strong> Runners get a head start to hide while Hunters track pings and catch Runners within 15m. Caught Runners join as Hunters or Spectators. Unique names are strictly enforced.`;
       }
     }
 
@@ -1721,15 +2043,24 @@
 
     function hostSetMode(mode) {
       settings.mode = mode;
-      document.getElementById('modeManhunt').classList.toggle('active', mode === 'Manhunt');
-      document.getElementById('modeInfection').classList.toggle('active', mode === 'Infection');
+      syncModeUI();
       hostUpdateSettings();
+    }
+
+    function formatDurationLabel(sec) {
+      if (sec >= 60) {
+        const mins = Math.floor(sec / 60);
+        const rem = sec % 60;
+        return rem === 0 ? `${sec}s (${mins}m)` : `${sec}s (${mins}m ${rem}s)`;
+      }
+      return `${sec}s`;
     }
 
     function hostUpdateSettings() {
       if (!isHost) return;
       settings.headstart = parseInt(document.getElementById('rngHeadstart').value);
       settings.revealInterval = parseInt(document.getElementById('rngReveal').value);
+      settings.pingStaySeconds = parseInt(document.getElementById('rngPingStay').value);
       settings.chestTime = parseInt(document.getElementById('rngChestTime').value);
       settings.walkie = document.getElementById('chkWalkie').checked;
       settings.showDist = document.getElementById('chkShowDist').checked;
@@ -1737,9 +2068,10 @@
       settings.randomChest = document.getElementById('chkRandomChest').checked;
       settings.noIndoorHide = document.getElementById('chkNoIndoor').checked;
 
-      document.getElementById('lblHeadstart').innerText = settings.headstart + 's';
-      document.getElementById('lblReveal').innerText = settings.revealInterval + 's';
-      document.getElementById('lblChestTime').innerText = settings.chestTime + 's';
+      document.getElementById('lblHeadstart').innerText = formatDurationLabel(settings.headstart);
+      document.getElementById('lblReveal').innerText = formatDurationLabel(settings.revealInterval);
+      document.getElementById('lblPingStay').innerText = `${settings.pingStaySeconds}s`;
+      document.getElementById('lblChestTime').innerText = `${settings.chestTime}s`;
       db.ref(`rooms/${roomCode}/settings`).set(settings);
     }
 
@@ -1958,7 +2290,7 @@
           iconSize: [34, 34],
           iconAnchor: [17, 17]
         })
-      }).addTo(gameMap).bindPopup(`<b>Green Checkpoint ${numLabel}/3</b><br>Reach here to advance!`);
+      }).addTo(gameMap).bindPopup(`<b>Green Checkpoint ${numLabel}/3</b>`);
 
       updateCheckpointDistanceLabel();
     }
@@ -1973,7 +2305,6 @@
     function checkCheckpointProximity() {
       if (myRole !== 'RUNNER' || myStatus !== 'ALIVE' || runnerCheckpoints.length < 3 || !myCoords) return;
       updateCheckpointDistanceLabel();
-
       const target = runnerCheckpoints[currentCheckpointIdx];
       const d = getDist(myCoords[0], myCoords[1], target.lat, target.lng);
 
@@ -1982,7 +2313,7 @@
         if (currentCheckpointIdx < 2) {
           currentCheckpointIdx++;
           renderCurrentCheckpointOnMap();
-          document.getElementById('feedPill').innerText = `✅ Checkpoint ${currentCheckpointIdx}/3 Reached! Proceed to next point!`;
+          document.getElementById('feedPill').innerText = `✅ Checkpoint ${currentCheckpointIdx}/3 Reached!`;
         } else {
           db.ref(`rooms/${roomCode}/winner`).set({
             winnerId: playerId,
@@ -2010,15 +2341,17 @@
       }
 
       db.ref(`rooms/${roomCode}/startedAt`).set(now);
-      db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} started the hunt (${settings.areaType === 'RESIDENTIAL' ? 'Residential' : 'Public'} area)!`);
+      db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} started ${settings.mode} (${settings.areaType === 'RESIDENTIAL' ? 'Residential' : 'Public'})!`);
       launchLiveMap();
     }
 
     function launchLiveMap() {
       if (myRole === 'PENDING') return;
       isLiveMapLaunched = true;
+      requestFullScreenMode();
       startGpsTracking(false);
       showScreen('mapScreen');
+      switchGameSection('map');
       document.getElementById('hudRoomPin').innerText = `ROOM: ${roomCode}`;
       document.getElementById('walkieContainer').style.display = settings.walkie ? 'flex' : 'none';
       updateGameRoleUI();
@@ -2090,10 +2423,10 @@
           drawActiveZoneOnGameMap(shrinkFactor);
         }
 
-        const interval = settings.revealInterval || 30;
+        const interval = settings.revealInterval || 60;
         const huntSec = Math.max(0, elapsedSec - headstartSec);
         const rem = interval - (huntSec % interval);
-        document.getElementById('hudPingClock').innerText = `Next Ping: ${rem}s`;
+        document.getElementById('hudPingClock').innerText = `Next Ping: ${formatDurationLabel(rem)}`;
 
         if (rem <= 3 && rem > 0 && lastBeepSecond !== rem) {
           lastBeepSecond = rem;
@@ -2102,7 +2435,7 @@
 
         if (rem === interval && huntSec > 0) {
           lastBeepSecond = -1;
-          triggerBriefPingFlash();
+          triggerPingRevealCycle(settings.pingStaySeconds || 10);
         }
       }, 1000);
     }
@@ -2111,7 +2444,6 @@
     function drawActiveZoneOnGameMap(shrinkFactor) {
       if (!gameMap) return;
       setTimeout(() => { gameMap.invalidateSize(); }, 100);
-
       if (boundaryShape) { gameMap.removeLayer(boundaryShape); boundaryShape = null; }
 
       if (settings.boundaryType === 'Circle' && settings.circleCenter) {
@@ -2131,9 +2463,7 @@
     function checkZoneCompliance() {
       const warnEl = document.getElementById('zoneWarnBanner');
       if (!myCoords || myRole === 'SPECTATOR') { warnEl.style.display = 'none'; return; }
-
       const gpsBuffer = Math.min(Math.max(currentGpsAccuracy * 0.4, 8), 35);
-
       let outside = false;
       if (settings.boundaryType === 'Circle' && settings.circleCenter) {
         const d = getDist(myCoords[0], myCoords[1], settings.circleCenter[0], settings.circleCenter[1]);
@@ -2159,8 +2489,8 @@
       } catch {}
     }
 
-    function triggerBriefPingFlash() {
-      document.getElementById('feedPill').innerText = "📡 Location Ping! Opponents visible for 4s...";
+    function triggerPingRevealCycle(staySeconds = 10) {
+      document.getElementById('feedPill').innerText = `📡 PING! Locations revealed for ${staySeconds}s!`;
       renderGameMarkers(true);
 
       if (hideOpponentsTimeout) clearTimeout(hideOpponentsTimeout);
@@ -2169,7 +2499,7 @@
           removeOpponentMarkers();
           document.getElementById('feedPill').innerText = "Opponents hidden again.";
         }
-      }, 4000);
+      }, staySeconds * 1000);
     }
 
     function removeOpponentMarkers() {
@@ -2196,19 +2526,24 @@
       if (myRole === 'SPECTATOR') {
         tag.innerText = 'SPECTATOR';
         tag.className = 'role-tag tag-spectator';
+        document.getElementById('gameSectionTabs').style.display = 'none';
+        document.getElementById('panelSecMap').classList.remove('active');
+        document.getElementById('panelSecRadio').classList.add('active');
+        document.getElementById('panelSecPlayers').classList.add('active');
         document.getElementById('walkieContainer').style.display = 'flex';
         document.getElementById('activePlayerDockRow').style.display = 'none';
         document.getElementById('spectatorJoinDock').style.display = 'flex';
       } else {
         tag.innerText = myStatus === 'CAUGHT' ? 'CAUGHT' : myRole;
         tag.className = 'role-tag ' + (myStatus === 'CAUGHT' ? 'tag-caught' : myRole === 'HUNTER' ? 'tag-hunter' : 'tag-runner');
+        document.getElementById('gameSectionTabs').style.display = 'grid';
         document.getElementById('walkieContainer').style.display = settings.walkie ? 'flex' : 'none';
         document.getElementById('activePlayerDockRow').style.display = 'flex';
         document.getElementById('spectatorJoinDock').style.display = 'none';
       }
 
       document.getElementById('pttTeamBtn').innerText = `🎙️ Hold: ${myRole}S`;
-      document.getElementById('hunterCatchPlaceBtn').style.display = (myRole === 'HUNTER' && myStatus === 'ALIVE') ? 'block' : 'none';
+      document.getElementById('hunterAutoCatchBtn').style.display = (myRole === 'HUNTER' && myStatus === 'ALIVE') ? 'block' : 'none';
     }
 
     function spectatorJoinAsRole(targetRole) {
@@ -2228,6 +2563,7 @@
         myStatus = 'CAUGHT';
         if (checkpointMarker) { gameMap.removeLayer(checkpointMarker); checkpointMarker = null; }
         const catcherName = allPlayers[playerId]?.caughtBy || "a Hunter";
+        document.getElementById('caughtTargetBanner').innerText = `TARGET: ${getDisplayName().toUpperCase()}`;
         document.getElementById('caughtByText').innerText = `${catcherName} caught you! Choose your next move:`;
         document.getElementById('caughtRedScreen').classList.add('active');
         if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
@@ -2287,7 +2623,7 @@
         pushMyPlayer();
         updateGameRoleUI();
         renderGameMarkers(true);
-        document.getElementById('feedPill').innerText = `👁️ Spectating live match`;
+        document.getElementById('feedPill').innerText = `👁️ Spectating live match (Map + Players + Walkie-Talkie)`;
       } else {
         leaveLobby();
       }
@@ -2295,108 +2631,49 @@
 
     function continueHunterGame() {
       document.getElementById('hunterGotGreenScreen').classList.remove('active');
-      closeCatchSelectScreen();
     }
 
-    function openCatchSelectScreen() {
+    // Automatic 15m Catch on button press (no manual map tap needed)
+    function autoCatchNearbyRunners() {
       if (myRole !== 'HUNTER' || myStatus !== 'ALIVE') return;
       if (isHeadstartPhase) {
         triggerDeniedShakeAndRedBlink('mapScreen', null);
         document.getElementById('feedPill').innerText = "⏳ Wait for Hide Time to finish before catching!";
         return;
       }
-      if (!myCoords) return;
-
-      document.getElementById('catchSelectStatusMsg').innerText = "Tap where the Runner is standing on the map.";
-      document.getElementById('catchSelectStatusMsg').style.color = "var(--red-dark)";
-
-      showScreen('catchSelectScreen');
-      setTimeout(() => {
-        if (!catchSelectMap) {
-          catchSelectMap = L.map('catchSelectMap', { zoomControl: false });
-          addLightMap(catchSelectMap);
-
-          catchSelectMap.on('click', (e) => {
-            handleCatchMapTap(e.latlng.lat, e.latlng.lng);
-          });
-        }
-        catchSelectMap.invalidateSize();
-        catchSelectMap.setView(myCoords, 19);
-
-        if (catchSelfMarker) catchSelectMap.removeLayer(catchSelfMarker);
-        catchSelfMarker = L.marker(myCoords, {
-          icon: createAvatarMarker(myRole, myStatus, myAvatarType, myAvatarData)
-        }).addTo(catchSelectMap);
-
-        if (catchRangeRing) catchSelectMap.removeLayer(catchRangeRing);
-        catchRangeRing = L.circle(myCoords, {
-          radius: 15,
-          color: '#dc2626',
-          dashArray: '6,6',
-          fillColor: '#dc2626',
-          fillOpacity: 0.1
-        }).addTo(catchSelectMap);
-
-        if (catchZoneShape) { catchSelectMap.removeLayer(catchZoneShape); catchZoneShape = null; }
-        if (settings.boundaryType === 'Circle' && settings.circleCenter) {
-          catchZoneShape = L.circle(settings.circleCenter, {
-            radius: currentEffectiveRadius,
-            color: '#dc2626',
-            fillColor: '#dc2626',
-            fillOpacity: 0.1
-          }).addTo(catchSelectMap);
-        } else if (settings.boundaryType === 'Custom' && settings.boundaryPoints.length >= 3) {
-          catchZoneShape = L.polygon(settings.boundaryPoints, { color: '#dc2626', fillOpacity: 0.12 }).addTo(catchSelectMap);
-        }
-      }, 150);
-    }
-
-    function handleCatchMapTap(tapLat, tapLng) {
-      if (catchTapPulse) catchSelectMap.removeLayer(catchTapPulse);
-      catchTapPulse = L.circle([tapLat, tapLng], {
-        radius: 5,
-        color: '#dc2626',
-        fillColor: '#ef4444',
-        fillOpacity: 0.35
-      }).addTo(catchSelectMap);
+      if (!myCoords) {
+        document.getElementById('feedPill').innerText = "🛰️ Waiting for GPS location...";
+        return;
+      }
 
       let caughtNames = [];
-      let tooFarWarning = false;
-
       Object.entries(allPlayers).forEach(([pid, p]) => {
         if (pid !== playerId && p.role === 'RUNNER' && p.status === 'ALIVE' && p.lat && p.lng) {
-          const distHunterToRunner = getDist(myCoords[0], myCoords[1], p.lat, p.lng);
-          const distTapToRunner = getDist(tapLat, tapLng, p.lat, p.lng);
-
-          if (distTapToRunner <= 5) {
-            if (distHunterToRunner <= 15) {
-              caughtNames.push(p.name);
-              db.ref(`rooms/${roomCode}/players/${pid}`).update({
-                status: 'CAUGHT',
-                caughtBy: getDisplayName()
-              });
-              db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${p.name} has been caught by ${getDisplayName()}!`);
-            } else {
-              tooFarWarning = true;
+          const dist = getDist(myCoords[0], myCoords[1], p.lat, p.lng);
+          if (dist <= 15) {
+            caughtNames.push(p.name);
+            const updates = {
+              status: 'CAUGHT',
+              caughtBy: getDisplayName()
+            };
+            if (settings.mode === 'Infection') {
+              updates.role = 'HUNTER';
             }
+            db.ref(`rooms/${roomCode}/players/${pid}`).update(updates);
+            db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${p.name} caught automatically by ${getDisplayName()} (${Math.round(dist)}m)!`);
           }
         }
       });
 
       if (caughtNames.length > 0) {
         if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
-        document.getElementById('hunterGotTitle').innerText = `YOU CAUGHT ${caughtNames.join(' & ').toUpperCase()}!`;
+        document.getElementById('hunterGotTargetSub').innerText = `TARGET: ${caughtNames.join(' & ').toUpperCase()}`;
+        document.getElementById('hunterGotTitle').innerText = "YOU CAUGHT";
         document.getElementById('hunterGotGreenScreen').classList.add('active');
-      } else if (tooFarWarning) {
-        triggerDeniedShakeAndRedBlink('catchSelectScreen', "❌ Too far! Get within 15m of the Runner.");
       } else {
-        triggerDeniedShakeAndRedBlink('catchSelectScreen', "❌ Missed! No Runner within 5m of your tap.");
+        triggerDeniedShakeAndRedBlink('mapScreen', null);
+        document.getElementById('feedPill').innerText = "❌ No active Runner within 15m right now!";
       }
-    }
-
-    function closeCatchSelectScreen() {
-      showScreen('mapScreen');
-      setTimeout(() => { if (gameMap) gameMap.invalidateSize(); }, 100);
     }
 
     function renderVisibleChestOnMap() {
@@ -2417,7 +2694,6 @@
 
     function checkChestProximity() {
       if (!myCoords || !activeChest || activeChest.openedBy || myRole === 'SPECTATOR') return;
-
       const d = getDist(myCoords[0], myCoords[1], activeChest.lat, activeChest.lng);
       if (d <= 20) {
         const randomCode = Math.floor(1000 + Math.random() * 9000).toString();
@@ -2431,7 +2707,7 @@
     }
 
     function updateSavedCodesBadge() {
-      document.getElementById('savedCodesBtn').innerText = `🎒 Saved Codes (${mySavedCodes.length})`;
+      document.getElementById('savedCodesBtn').innerText = `🎒 Codes (${mySavedCodes.length})`;
     }
 
     function openSavedCodesModal() {
@@ -2439,18 +2715,18 @@
       box.innerHTML = '';
 
       if (mySavedCodes.length === 0) {
-        box.innerHTML = `<div style="padding:14px; color:var(--muted); font-size:13px;">Your inventory is empty! Walk to a 📦 Chest on the map to find codes, or enter secret code below.</div>`;
+        box.innerHTML = `<div style="padding:14px; color:var(--muted); font-size:13px;">No codes in inventory yet. Open 📦 Chests or enter 757576 / 767675.</div>`;
       } else {
         mySavedCodes.forEach((code, idx) => {
           const card = document.createElement('div');
           card.className = 'saved-code-card';
           card.innerHTML = `
             <div style="text-align:left;">
-              <div style="font-family:monospace; font-size:18px; font-weight:900; color:var(--red-dark); letter-spacing:1px;">${code}</div>
-              <div style="font-size:11px; color:var(--muted);">Active Special Ability Code</div>
+              <div style="font-family:monospace; font-size:17px; font-weight:900; color:var(--red-dark);">${code}</div>
+              <div style="font-size:11px; color:var(--muted);">${describeCodeAbility(code)}</div>
             </div>
             <button onclick="activateSavedCode(${idx})" style="background:var(--red); color:#fff; border:none; border-radius:10px; padding:8px 12px; font-size:12px; font-weight:900; cursor:pointer;">
-              Activate
+              Use
             </button>
           `;
           box.appendChild(card);
@@ -2459,20 +2735,16 @@
       openModal('savedCodesModal');
     }
 
-    function openPlayersListModal() {
-      const box = document.getElementById('playersListContainer');
-      box.innerHTML = '';
-      Object.entries(allPlayers).forEach(([id, p]) => {
-        const d = (id === playerId) ? 'You' : (p.lat && p.lng && myCoords ? `${Math.round(getDist(myCoords[0], myCoords[1], p.lat, p.lng))}m away` : 'Active');
-        const row = document.createElement('div');
-        row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; font-weight:800;";
-        row.innerHTML = `
-          <span>${p.name} <span style="color:var(--red-dark);">(${p.role})</span></span>
-          <span style="color:var(--red-dark); font-family:monospace;">${d}</span>
-        `;
-        box.appendChild(row);
-      });
-      openModal('playersModal');
+    function describeCodeAbility(code) {
+      if (code === "PULSE20") return "20s Pulse Scan (Nearest Runner Radar)";
+      if (code === "SHIELD15") return "15s Stealth Shield (Hidden from Pings)";
+      if (code === "TURBOPING") return "Instant Room-Wide Ping Alert";
+      if (code === "1MIN") return "60s Full Radar Reveal";
+      if (code === "30SEC") return "30s Full Radar Reveal";
+      if (code === "BUZZ10") return "10s High-Volume Siren";
+      if (code === "TELE") return "Proximity Warning Pulse";
+      if (code === "INVS") return "30s Map Invisibility";
+      return "Special Ability Code";
     }
 
     function activateHostSpecialCode() {
@@ -2480,18 +2752,24 @@
 
       if (codeInput === "757576") {
         document.getElementById('hostSecretInput').value = '';
-
-        const newSpecialCodes = ["1MIN", "30SEC", "BUZZ10", "TELE", "INVS"];
-        newSpecialCodes.forEach(c => {
+        ["1MIN", "30SEC", "BUZZ10", "TELE", "INVS"].forEach(c => {
           if (!mySavedCodes.includes(c)) mySavedCodes.push(c);
         });
-
         updateSavedCodesBadge();
         openSavedCodesModal();
-        document.getElementById('feedPill').innerText = "⚡ Master Code 757576 Unlocked 5 Special Abilities!";
+        document.getElementById('feedPill').innerText = "⚡ Code 757576 Unlocked 5 Abilities!";
         if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
+      } else if (codeInput === "767675") {
+        document.getElementById('hostSecretInput').value = '';
+        ["PULSE20", "SHIELD15", "TURBOPING"].forEach(c => {
+          if (!mySavedCodes.includes(c)) mySavedCodes.push(c);
+        });
+        updateSavedCodesBadge();
+        openSavedCodesModal();
+        document.getElementById('feedPill').innerText = "🔥 Code 767675 Unlocked Pulse20, Shield15 & TurboPing!";
+        if (navigator.vibrate) navigator.vibrate([150, 60, 150, 60, 250]);
       } else {
-        triggerDeniedShakeAndRedBlink('savedCodesModal', "❌ Invalid Master Secret Code!");
+        triggerDeniedShakeAndRedBlink('savedCodesModal', null);
       }
     }
 
@@ -2503,13 +2781,43 @@
       updateSavedCodesBadge();
       closeModal('savedCodesModal');
 
-      if (code === "1MIN") {
+      if (code === "PULSE20") {
+        activateTimedRadar(20);
+        let closestMsg = "";
+        if (myCoords) {
+          let minD = Infinity, closestName = "";
+          Object.entries(allPlayers).forEach(([id, p]) => {
+            if (id !== playerId && p.status === 'ALIVE' && p.lat && p.lng) {
+              const d = Math.round(getDist(myCoords[0], myCoords[1], p.lat, p.lng));
+              if (d < minD) { minD = d; closestName = p.name; }
+            }
+          });
+          if (minD < Infinity) closestMsg = ` • Closest target: ${closestName} (${minD}m)`;
+        }
+        db.ref(`rooms/${roomCode}/feed`).set(`🎯 ${getDisplayName()} triggered PULSE20 Radar${closestMsg}!`);
+      }
+      else if (code === "SHIELD15") {
+        isShieldProtected = true;
+        pushMyPlayer();
+        document.getElementById('feedPill').innerText = `🛡️ SHIELD15 Active: Hidden from pings for 15s!`;
+        setTimeout(() => {
+          isShieldProtected = false;
+          pushMyPlayer();
+          document.getElementById('feedPill').innerText = `🛡️ Shield expired.`;
+        }, 15000);
+      }
+      else if (code === "TURBOPING") {
+        triggerPingRevealCycle(10);
+        playCountdownTick(880);
+        db.ref(`rooms/${roomCode}/feed`).set(`⚡ ${getDisplayName()} fired TURBOPING! All locations pinged!`);
+      }
+      else if (code === "1MIN") {
         activateTimedRadar(60);
-        db.ref(`rooms/${roomCode}/feed`).set(`📡 ${getDisplayName()} activated 1-Minute Full Radar Location!`);
+        db.ref(`rooms/${roomCode}/feed`).set(`📡 ${getDisplayName()} activated 1-Minute Full Radar!`);
       }
       else if (code === "30SEC") {
         activateTimedRadar(30);
-        db.ref(`rooms/${roomCode}/feed`).set(`📡 ${getDisplayName()} activated 30-Second Radar Location!`);
+        db.ref(`rooms/${roomCode}/feed`).set(`📡 ${getDisplayName()} activated 30-Second Radar!`);
       }
       else if (code === "BUZZ10") {
         playLoudSuperAlarm(10);
@@ -2518,30 +2826,25 @@
           senderId: playerId,
           code: "BUZZ10"
         });
-        db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} triggered High-Volume Panic Alarm!`);
+        db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${getDisplayName()} triggered High-Volume Alarm!`);
       }
       else if (code === "TELE") {
         playLoudSuperAlarm(3);
-        db.ref(`rooms/${roomCode}/feed`).set(`⚠️ HUNTER IS VERY NEAR! ${getDisplayName()} appeared right next to you!`);
+        db.ref(`rooms/${roomCode}/feed`).set(`⚠️ PROXIMITY ALERT! ${getDisplayName()} is very close!`);
         if (navigator.vibrate) navigator.vibrate([400, 100, 400]);
       }
       else if (code === "INVS") {
         isLocallyInvisible = true;
         pushMyPlayer();
-        document.getElementById('feedPill').innerText = `👻 You are now INVISIBLE on the map!`;
+        document.getElementById('feedPill').innerText = `👻 Invisible on map for 30s!`;
         setTimeout(() => {
           isLocallyInvisible = false;
           pushMyPlayer();
-          document.getElementById('feedPill').innerText = `👁️ Invisibility expired. You are visible again.`;
+          document.getElementById('feedPill').innerText = `👁️ Visible again.`;
         }, 30000);
       }
       else {
         activateTimedRadar(15);
-        db.ref(`rooms/${roomCode}/siren`).set({
-          id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          senderId: playerId,
-          code: code
-        });
         db.ref(`rooms/${roomCode}/feed`).set(`⚡ ${getDisplayName()} activated Code ${code}!`);
       }
     }
@@ -2572,7 +2875,7 @@
         if (navigator.vibrate) navigator.vibrate(Array(durationSeconds * 6).fill(250));
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
 
-        for(let i = 0; i < durationSeconds; i++) {
+        for (let i = 0; i < durationSeconds; i++) {
           setTimeout(() => {
             if (ctx.state === 'suspended') ctx.resume();
             const osc = ctx.createOscillator();
