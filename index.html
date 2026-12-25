@@ -86,7 +86,6 @@
       animation: redBlinkFlash 0.65s ease-out forwards;
     }
 
-    /* Full-Screen Red Alert Banner for Events (Join, Ping Prep, Hide Over, Catch) */
     #fullRedEventBanner {
       position: fixed; inset: 0; z-index: 3450;
       background: radial-gradient(circle at center, #ef4444 0%, #dc2626 70%, #991b1b 100%);
@@ -148,6 +147,43 @@
     }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
+    .center-first-time-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 6px 22px rgba(220, 38, 38, 0.07);
+    }
+
+    .btn-top-enter-pin {
+      padding: 11px 22px;
+      border-radius: 13px;
+      border: 1px solid var(--red);
+      background: #ffffff;
+      color: var(--red-dark);
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.09);
+    }
+
+    .btn-center-first-time {
+      padding: 13px 28px;
+      border-radius: 14px;
+      border: 2px solid var(--red);
+      background: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+      color: var(--red-dark);
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.14);
+    }
+
     .action-card {
       border-radius: 20px; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between;
       cursor: pointer; transition: transform 0.12s; border: 1px solid var(--border);
@@ -176,11 +212,6 @@
     }
     .clean-input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14); }
 
-    .btn-first-time {
-      width: 100%; margin-top: 8px; padding: 11px 14px; border-radius: 12px;
-      border: 1.5px solid var(--red); background: #fef2f2; color: var(--red-dark);
-      font-size: 13px; font-weight: 900; cursor: pointer;
-    }
     .btn-secondary-red {
       padding: 10px 14px; border-radius: 12px; border: 1px solid var(--red);
       background: #fff5f5; color: var(--red-dark); font-size: 12px; font-weight: 900; cursor: pointer;
@@ -378,7 +409,6 @@
       background: #ffffff; color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
-    /* Full Red Caught Screen for Caught Player */
     #caughtRedScreen {
       position: fixed; inset: 0; z-index: 3200;
       background: radial-gradient(circle at center, #ef4444 0%, #dc2626 65%, #991b1b 100%);
@@ -476,7 +506,6 @@
 
   <div id="redBlinkOverlay"></div>
 
-  <!-- FULL RED SCREEN BANNER FOR JOIN / PING PREP / HIDE OVER / CATCH -->
   <div id="fullRedEventBanner">
     <div id="fullRedEventIcon" style="font-size:64px; margin-bottom:12px;">🚨</div>
     <div id="fullRedEventTitle" style="font-size:34px; font-weight:900; letter-spacing:1px; line-height:1.15;">
@@ -509,27 +538,21 @@
           </div>
           <div>
             <div class="brand-title">Run For Ur Life</div>
-            <div style="font-size:12px; color:var(--muted);" id="myLinkedCodeBadge">Tap avatar for photo • No code linked yet</div>
+            <div style="font-size:12px; color:var(--muted);" id="myLinkedCodeBadge">Tap avatar for photo • Ready to play</div>
           </div>
         </div>
         <button class="btn-secondary-red" onclick="requestFullScreenMode()">⛶ Full Screen</button>
       </div>
 
-      <div class="panel">
-        <div class="row-between" style="margin-bottom:8px;">
-          <span style="font-size:11px; font-weight:800; color:var(--red-dark); letter-spacing:0.6px;">UNIQUE CALLSIGN & 4-DIGIT CODE</span>
-          <span id="nameLockStatus" style="font-size:11px; font-weight:800; color:var(--muted);">Custom Name Required</span>
-        </div>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="nicknameInput" class="clean-input" placeholder="Rename yourself (e.g. Ali)..." maxlength="15" oninput="handleNameInputChange()" />
-          <input type="tel" inputmode="numeric" id="accountCodeInput" class="clean-input" style="max-width:105px; text-align:center; letter-spacing:3px;" placeholder="0000" maxlength="4" oninput="handleAccountCodeLogin()" />
-        </div>
-        <div id="nameValidationMsg" style="font-size:11.5px; font-weight:700; color:var(--muted); margin-top:6px;">
-          Choose a real name (no random auto-generated names) or enter your 4-digit code.
-        </div>
-        <button class="btn-first-time" onclick="openFirstTimeModal()">
-          ✨ First Time Using the App (Create Name + 4-Digit Code)
+      <!-- ENTER 4-DIGIT PIN BUTTON ABOVE FIRST TIME -->
+      <div class="center-first-time-wrap">
+        <button class="btn-top-enter-pin" onclick="openExistingPinModal()">
+          🔑 Enter 4-Digit PIN
         </button>
+        <button class="btn-center-first-time" onclick="openFirstTimeModal()">
+          ✨ First Time
+        </button>
+        <div id="activeSessionBadge" style="font-size:12px; font-weight:800; color:var(--red-dark);"></div>
       </div>
 
       <div class="action-card card-host" onclick="openHostLobby()">
@@ -548,7 +571,7 @@
           <div class="card-icon">↪</div>
           <div>
             <div style="font-size:17px; font-weight:800;">Enter 4-Digit Room PIN</div>
-            <div style="font-size:13px; color:var(--muted);">Owner auto-rejoins or enter room PIN</div>
+            <div style="font-size:13px; color:var(--muted);">Owner auto-rejoins or request approval</div>
           </div>
         </div>
         <span style="color:var(--red); font-size:22px;">›</span>
@@ -720,7 +743,7 @@
           </div>
         </div>
 
-        <div style="font-size:12px; font-weight:800; color:var(--muted); text-align:left; margin-bottom:8px;">PLAYERS IN ARENA</div>
+        <div style="font-size:12px; color:var(--muted); font-weight:800; text-align:left; margin-bottom:8px;">PLAYERS IN ARENA</div>
         <div id="guestPlayersList" style="text-align:left;"></div>
       </div>
 
@@ -790,14 +813,12 @@
         <span id="nearestHunterText" style="color:var(--red-dark); font-weight:800;"></span>
       </div>
 
-      <!-- Separate Sections: Map / Radio & Chat / Players -->
       <div class="section-tabs" id="gameSectionTabs">
         <button class="sec-tab-btn active" id="tabSecMap" onclick="switchGameSection('map')">🗺️ Map</button>
         <button class="sec-tab-btn" id="tabSecRadio" onclick="switchGameSection('radio')">📻 Radio & Chat</button>
         <button class="sec-tab-btn" id="tabSecPlayers" onclick="switchGameSection('players')">👥 Players</button>
       </div>
 
-      <!-- SECTION 1: MAP ACTIONS -->
       <div class="sub-panel active" id="panelSecMap">
         <div class="dock-row" id="activePlayerDockRow">
           <button class="dock-btn" id="savedCodesBtn" onclick="openSavedCodesModal()">🎒 Codes (0)</button>
@@ -812,7 +833,6 @@
         </div>
       </div>
 
-      <!-- SECTION 2: SEPARATE RADIO & CHAT -->
       <div class="sub-panel" id="panelSecRadio">
         <div class="walkie-bar" id="walkieContainer">
           <button id="pttTeamBtn" class="ptt-btn">🎙️ Hold: Team Radio</button>
@@ -827,7 +847,6 @@
         </div>
       </div>
 
-      <!-- SECTION 3: SEPARATE PLAYERS LIST -->
       <div class="sub-panel" id="panelSecPlayers">
         <div id="inlinePlayersList" style="max-height:110px; overflow-y:auto; font-size:12px;"></div>
       </div>
@@ -869,7 +888,7 @@
     </div>
   </div>
 
-  <!-- 5B. HUNTER YOU CAUGHT SCREEN (LARGE TEXT FILLING SCREEN) -->
+  <!-- 5B. HUNTER YOU CAUGHT SCREEN -->
   <div id="hunterGotGreenScreen">
     <div style="font-size:56px; margin-bottom:8px;">🎯</div>
     <div id="hunterGotTargetSub" style="font-size:18px; font-weight:900; color:var(--red); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">
@@ -932,21 +951,42 @@
     </div>
   </div>
 
-  <!-- FIRST TIME MODAL (UNIQUE NAME + 4-DIGIT CODE) -->
+  <!-- EXISTING 4-DIGIT PIN MODAL -->
+  <div id="existingPinModal" class="modal">
+    <div class="modal-box">
+      <h3>🔑 Enter Your 4-Digit PIN</h3>
+      <p style="font-size:12px; color:var(--muted); margin-top:4px;">
+        Enter your saved 4-digit PIN (and name if you want to update it).
+      </p>
+      <input type="tel" inputmode="numeric" id="existingPinInput" placeholder="0000" maxlength="4" />
+      <input type="text" id="existingPinNameInput" placeholder="Your name (optional)" maxlength="15" style="letter-spacing:0; font-size:14px;" />
+      <div style="display:flex; gap:8px;">
+        <button class="dock-btn" style="padding:12px;" onclick="closeModal('existingPinModal')">Cancel</button>
+        <button class="btn-main" style="padding:12px;" onclick="confirmExistingPin()">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIRST TIME MODAL (TYPE YOUR NAME + RANDOMIZE PIN) -->
   <div id="firstTimeModal" class="modal">
     <div class="modal-box">
-      <h3>✨ First Time Using the App</h3>
+      <h3>✨ First Time</h3>
       <p style="font-size:12px; color:var(--muted); margin-top:4px;">
-        Pick a unique name (cannot be duplicated) and get your 4-digit account code.
+        Type your name and randomize a single-use PIN.
       </p>
-      <input type="text" id="firstTimeNameInput" placeholder="Your Unique Name" maxlength="15" style="letter-spacing:0; font-size:15px;" />
+      <input type="text" id="firstTimeNameInput" placeholder="Type your name" maxlength="15" style="letter-spacing:0; font-size:15px;" />
+
       <div style="background:#fff5f5; border:1px dashed var(--red); border-radius:12px; padding:10px; margin-bottom:10px;">
-        <div style="font-size:11px; font-weight:800; color:var(--muted);">YOUR 4-DIGIT CODE</div>
-        <div id="generatedFourDigitPreview" style="font-family:monospace; font-size:24px; font-weight:900; color:var(--red-dark); letter-spacing:6px;">----</div>
+        <div style="font-size:11px; font-weight:800; color:var(--muted);">RANDOMIZED PIN</div>
+        <div id="generatedFourDigitPreview" style="font-family:monospace; font-size:24px; font-weight:900; color:var(--red-dark); letter-spacing:6px; margin:4px 0;">----</div>
+        <button type="button" onclick="randomizeFirstTimePin()" style="background:#ffffff; border:1px solid var(--red); color:var(--red-dark); border-radius:9px; padding:6px 12px; font-size:12px; font-weight:900; cursor:pointer;">
+          🎲 Randomize PIN
+        </button>
       </div>
+
       <div style="display:flex; gap:8px;">
         <button class="dock-btn" style="padding:12px;" onclick="closeModal('firstTimeModal')">Cancel</button>
-        <button class="btn-main" style="padding:12px;" onclick="confirmFirstTimeAccount()">Save & Lock Name</button>
+        <button class="btn-main" style="padding:12px;" onclick="confirmFirstTimeAccount()">Save PIN</button>
       </div>
     </div>
   </div>
@@ -1027,7 +1067,7 @@
   <div id="joinModal" class="modal">
     <div class="modal-box">
       <h3>Enter 4-Digit Room PIN</h3>
-      <p style="font-size:13px; color:var(--muted); margin-top:4px;">Room owners enter automatically; rejoin your room anytime by PIN.</p>
+      <p style="font-size:13px; color:var(--muted); margin-top:4px;">Owner auto-rejoins or request approval.</p>
       <input type="tel" inputmode="numeric" id="joinCodeInput" placeholder="1234" maxlength="4" />
       <div style="display:flex; gap:8px;">
         <button class="dock-btn" style="padding:12px;" onclick="closeModal('joinModal')">Cancel</button>
@@ -1145,7 +1185,7 @@
     });
 
     let redEventTimer = null;
-    function showFullRedEventBanner(icon, title, sub, durationMs = 2400) {
+    function showFullRedEventBanner(icon, title, sub, durationMs = 2200) {
       const banner = document.getElementById('fullRedEventBanner');
       document.getElementById('fullRedEventIcon').innerText = icon;
       document.getElementById('fullRedEventTitle').innerText = title;
@@ -1158,7 +1198,7 @@
       }, durationMs);
     }
 
-    function triggerDeniedShakeAndRedBlink(screenId, message) {
+    function triggerDeniedShakeAndRedBlink(screenId) {
       if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
       const overlay = document.getElementById('redBlinkOverlay');
       overlay.classList.remove('flash');
@@ -1171,13 +1211,6 @@
         void targetScreen.offsetWidth;
         targetScreen.classList.add('shake-denied');
       }
-      if (message) {
-        const msgEl = document.getElementById('nameValidationMsg');
-        if (msgEl) {
-          msgEl.innerText = message;
-          msgEl.style.color = '#b91c1c';
-        }
-      }
     }
 
     firebase.initializeApp({
@@ -1187,6 +1220,14 @@
     });
     const db = firebase.database();
 
+    // One-time cleanup of old registered users so codes start fresh
+    if (!localStorage.getItem('rfyl_clean_start_done')) {
+      localStorage.setItem('rfyl_clean_start_done', '1');
+      localStorage.removeItem('rfyl_name');
+      localStorage.removeItem('rfyl_account_code');
+      db.ref('registeredCallsigns').remove().catch(() => {});
+    }
+
     const playerId = "u_" + Math.random().toString(36).substring(2, 9);
 
     let myName = localStorage.getItem('rfyl_name') || "";
@@ -1194,150 +1235,107 @@
     let myAvatarType = localStorage.getItem('rfyl_avatar_type') || "emoji";
     let myAvatarData = localStorage.getItem('rfyl_avatar_data') || "🤡";
 
-    document.getElementById('nicknameInput').value = myName;
-    if (myAccountCode) {
-      document.getElementById('accountCodeInput').value = myAccountCode;
-      document.getElementById('myLinkedCodeBadge').innerText = `Linked 4-Digit Code: ${myAccountCode}`;
-      document.getElementById('nameLockStatus').innerText = `Code ${myAccountCode} Linked`;
-      document.getElementById('nameLockStatus').style.color = 'var(--green)';
-    }
     renderHomeAvatar();
+    updateSessionBadge();
 
-    function normalizeName(n) {
-      return (n || "").trim().toLowerCase();
+    function updateSessionBadge() {
+      const badge = document.getElementById('activeSessionBadge');
+      const subBadge = document.getElementById('myLinkedCodeBadge');
+      if (myName && myAccountCode) {
+        badge.innerText = `Name: ${myName} • PIN: ${myAccountCode}`;
+        subBadge.innerText = `${myName} • PIN ${myAccountCode}`;
+      } else {
+        badge.innerText = "";
+        subBadge.innerText = "Tap avatar for photo • Ready to play";
+      }
+    }
+
+    function openExistingPinModal() {
+      document.getElementById('existingPinInput').value = myAccountCode || "";
+      document.getElementById('existingPinNameInput').value = myName || "";
+      openModal('existingPinModal');
+    }
+
+    async function confirmExistingPin() {
+      const pin = document.getElementById('existingPinInput').value.trim();
+      const overrideName = document.getElementById('existingPinNameInput').value.trim();
+      if (!/^\d{4}$/.test(pin)) {
+        triggerDeniedShakeAndRedBlink('existingPinModal');
+        alert("Please enter a valid 4-digit PIN!");
+        return;
+      }
+
+      const snap = await db.ref(`registeredCallsigns/${pin}`).once('value');
+      if (!snap.exists()) {
+        triggerDeniedShakeAndRedBlink('existingPinModal');
+        alert("This 4-digit PIN was not found. Use First Time to create one.");
+        return;
+      }
+
+      const saved = snap.val() || {};
+      myAccountCode = pin;
+      myName = overrideName || saved.name || "Player";
+      if (saved.avatarType && saved.avatarData) {
+        myAvatarType = saved.avatarType;
+        myAvatarData = saved.avatarData;
+      }
+
+      localStorage.setItem('rfyl_name', myName);
+      localStorage.setItem('rfyl_account_code', myAccountCode);
+      localStorage.setItem('rfyl_avatar_type', myAvatarType);
+      localStorage.setItem('rfyl_avatar_data', myAvatarData);
+
+      if (overrideName) {
+        await db.ref(`registeredCallsigns/${pin}/name`).set(myName);
+      }
+
+      renderHomeAvatar();
+      updateSessionBadge();
+      closeModal('existingPinModal');
+      if (roomCode) pushMyPlayer();
+    }
+
+    function randomizeFirstTimePin() {
+      const freshCode = Math.floor(1000 + Math.random() * 9000).toString();
+      document.getElementById('generatedFourDigitPreview').innerText = freshCode;
     }
 
     function openFirstTimeModal() {
-      const existingTyped = document.getElementById('nicknameInput').value.trim();
-      document.getElementById('firstTimeNameInput').value = existingTyped;
-      const randomCode = myAccountCode || Math.floor(1000 + Math.random() * 9000).toString();
-      document.getElementById('generatedFourDigitPreview').innerText = randomCode;
+      document.getElementById('firstTimeNameInput').value = myName || "";
+      randomizeFirstTimePin();
       openModal('firstTimeModal');
-    }
-
-    async function isNameAlreadyTakenOrActive(candidateName) {
-      const targetNorm = normalizeName(candidateName);
-      if (!targetNorm) return false;
-
-      const regSnap = await db.ref('registeredCallsigns').once('value');
-      const regMap = regSnap.val() || {};
-      for (const [code, entry] of Object.entries(regMap)) {
-        if (normalizeName(entry.name) === targetNorm && code !== myAccountCode) {
-          return true;
-        }
-      }
-
-      const roomsSnap = await db.ref('rooms').once('value');
-      const roomsMap = roomsSnap.val() || {};
-      for (const roomObj of Object.values(roomsMap)) {
-        const players = (roomObj && roomObj.players) || {};
-        for (const [pid, p] of Object.entries(players)) {
-          if (pid !== playerId && normalizeName(p.name) === targetNorm) {
-            return true;
-          }
-        }
-      }
-      return false;
     }
 
     async function confirmFirstTimeAccount() {
       const chosenName = document.getElementById('firstTimeNameInput').value.trim();
-      if (chosenName.length < 2) {
-        alert("Please enter your callsign (minimum 2 characters).");
+      if (!chosenName) {
+        alert("Please type your name!");
         return;
       }
-
-      const taken = await isNameAlreadyTakenOrActive(chosenName);
-      if (taken) {
-        triggerDeniedShakeAndRedBlink('homeScreen', "❌ That name is already taken or active! Enter your 4-digit code if it belongs to you.");
-        alert("This name is already reserved or active. Only the owner with its 4-digit code can use it.");
-        return;
-      }
-
       const code = document.getElementById('generatedFourDigitPreview').innerText.trim();
+      const existingSnap = await db.ref(`registeredCallsigns/${code}`).once('value');
+      if (existingSnap.exists()) {
+        randomizeFirstTimePin();
+        alert("This PIN is already taken. Generated a new PIN!");
+        return;
+      }
+
       myName = chosenName;
       myAccountCode = code;
 
       localStorage.setItem('rfyl_name', myName);
       localStorage.setItem('rfyl_account_code', myAccountCode);
 
-      document.getElementById('nicknameInput').value = myName;
-      document.getElementById('accountCodeInput').value = myAccountCode;
-      document.getElementById('myLinkedCodeBadge').innerText = `Linked 4-Digit Code: ${myAccountCode}`;
-      document.getElementById('nameLockStatus').innerText = `Locked (#${myAccountCode})`;
-      document.getElementById('nameLockStatus').style.color = 'var(--green)';
-      document.getElementById('nameValidationMsg').innerText = `✅ Name "${myName}" locked with 4-digit code ${myAccountCode}.`;
-      document.getElementById('nameValidationMsg').style.color = 'var(--green)';
-
       await db.ref(`registeredCallsigns/${myAccountCode}`).set({
         name: myName,
         avatarType: myAvatarType,
         avatarData: myAvatarData,
-        updatedAt: Date.now()
+        createdAt: Date.now()
       });
 
+      updateSessionBadge();
       closeModal('firstTimeModal');
       if (roomCode) pushMyPlayer();
-    }
-
-    async function handleAccountCodeLogin() {
-      const code = document.getElementById('accountCodeInput').value.trim();
-      if (!/^\d{4}$/.test(code)) return;
-
-      const snap = await db.ref(`registeredCallsigns/${code}`).once('value');
-      if (snap.exists()) {
-        const data = snap.val();
-        myName = data.name;
-        myAccountCode = code;
-        if (data.avatarData) {
-          myAvatarType = data.avatarType || 'emoji';
-          myAvatarData = data.avatarData;
-          localStorage.setItem('rfyl_avatar_type', myAvatarType);
-          localStorage.setItem('rfyl_avatar_data', myAvatarData);
-          renderHomeAvatar();
-        }
-        localStorage.setItem('rfyl_name', myName);
-        localStorage.setItem('rfyl_account_code', myAccountCode);
-
-        document.getElementById('nicknameInput').value = myName;
-        document.getElementById('myLinkedCodeBadge').innerText = `Linked 4-Digit Code: ${myAccountCode}`;
-        document.getElementById('nameLockStatus').innerText = `Auto-Signed In`;
-        document.getElementById('nameLockStatus').style.color = 'var(--green)';
-        document.getElementById('nameValidationMsg').innerText = `✅ Signed in automatically as "${myName}" (Code ${myAccountCode}).`;
-        document.getElementById('nameValidationMsg').style.color = 'var(--green)';
-        if (roomCode) pushMyPlayer();
-      }
-    }
-
-    let nameCheckDebounce = null;
-    function handleNameInputChange() {
-      const typed = document.getElementById('nicknameInput').value.trim();
-      if (nameCheckDebounce) clearTimeout(nameCheckDebounce);
-      nameCheckDebounce = setTimeout(async () => {
-        if (!typed) {
-          myName = "";
-          localStorage.setItem('rfyl_name', "");
-          return;
-        }
-        const taken = await isNameAlreadyTakenOrActive(typed);
-        if (taken) {
-          triggerDeniedShakeAndRedBlink('homeScreen', `❌ "${typed}" is already in use! Type its 4-digit code to sign in.`);
-        } else {
-          myName = typed;
-          localStorage.setItem('rfyl_name', myName);
-          if (myAccountCode) {
-            db.ref(`registeredCallsigns/${myAccountCode}`).set({
-              name: myName,
-              avatarType: myAvatarType,
-              avatarData: myAvatarData,
-              updatedAt: Date.now()
-            });
-          }
-          document.getElementById('nameValidationMsg').innerText = `✅ Callsign "${myName}" is set.`;
-          document.getElementById('nameValidationMsg').style.color = 'var(--green)';
-          if (roomCode) pushMyPlayer();
-        }
-      }, 250);
     }
 
     function renderHomeAvatar() {
@@ -1406,7 +1404,7 @@
     let hideOpponentsTimeout = null;
     let lastBeepSecond = -1;
     let lastPrepAlertSecond = -1;
-    let hideTimeOverTriggered = false;
+    let hideTimeOverShownOnce = false;
     let isLiveMapLaunched = false;
     let guestTransitionTimer = null;
     let activeRoomListeners = [];
@@ -1656,20 +1654,8 @@
       requestFullScreenMode();
     }
 
-    function requireRenamedCallsign() {
-      const typed = document.getElementById('nicknameInput').value.trim();
-      const chosen = typed || myName.trim();
-      if (!chosen || chosen.length < 2) {
-        triggerDeniedShakeAndRedBlink('homeScreen', "❌ Please rename yourself first (e.g. Ali) — no random names allowed.");
-        return null;
-      }
-      myName = chosen;
-      localStorage.setItem('rfyl_name', myName);
-      return myName;
-    }
-
     function getDisplayName() {
-      return (document.getElementById('nicknameInput')?.value.trim() || myName || "").trim();
+      return (myName || "Player").trim();
     }
 
     function cleanupRoomListeners() {
@@ -1713,17 +1699,8 @@
       }
     }
 
-    async function openHostLobby() {
+    function openHostLobby() {
       enableBackgroundKeepAlive();
-      const cleanName = requireRenamedCallsign();
-      if (!cleanName) return;
-
-      const taken = await isNameAlreadyTakenOrActive(cleanName);
-      if (taken) {
-        triggerDeniedShakeAndRedBlink('homeScreen', "❌ That name is already taken or active! Use your 4-digit code or rename yourself.");
-        return;
-      }
-
       startGpsTracking(false);
       cleanupRoomListeners();
       isLiveMapLaunched = false;
@@ -1734,11 +1711,11 @@
       localStorage.setItem('rfyl_last_owned_room', roomCode);
       document.getElementById('lobbyCodeText').innerText = roomCode;
 
-      await db.ref(`rooms/${roomCode}/ownerId`).set(playerId);
-      await db.ref(`rooms/${roomCode}/ownerCode`).set(myAccountCode || "");
-      await db.ref(`rooms/${roomCode}/joinedAlert`).set({
+      db.ref(`rooms/${roomCode}/ownerId`).set(playerId);
+      db.ref(`rooms/${roomCode}/ownerCode`).set(myAccountCode || "");
+      db.ref(`rooms/${roomCode}/joinedAlert`).set({
         id: Date.now() + "_" + playerId,
-        name: cleanName
+        name: getDisplayName()
       });
 
       connectRoom(roomCode);
@@ -1748,9 +1725,6 @@
 
     async function joinRoomByCode() {
       enableBackgroundKeepAlive();
-      const cleanName = requireRenamedCallsign();
-      if (!cleanName) return;
-
       const code = document.getElementById('joinCodeInput').value.trim();
       if (!/^\d{4}$/.test(code)) return alert("Please enter the 4-digit numeric Room PIN!");
 
@@ -1782,7 +1756,7 @@
         await db.ref(`rooms/${code}/ownerId`).set(playerId);
         await db.ref(`rooms/${code}/joinedAlert`).set({
           id: Date.now() + "_" + playerId,
-          name: cleanName
+          name: getDisplayName()
         });
         connectRoom(code);
         if (roomData.startedAt) {
@@ -1801,7 +1775,7 @@
         myStatus = existingPlayer.status || 'ALIVE';
         await db.ref(`rooms/${code}/joinedAlert`).set({
           id: Date.now() + "_" + playerId,
-          name: cleanName
+          name: getDisplayName()
         });
         connectRoom(code);
         launchLiveMap();
@@ -1942,7 +1916,7 @@
         const ts = snap.val();
         if (ts) {
           matchStartTime = ts;
-          hideTimeOverTriggered = false;
+          hideTimeOverShownOnce = false;
           lastPingCycleNum = 0;
           if (myRole !== 'PENDING' && !isLiveMapLaunched) launchLiveMap();
         }
@@ -2537,7 +2511,7 @@
     async function hostStartMatch() {
       const now = Date.now();
       matchStartTime = now;
-      hideTimeOverTriggered = false;
+      hideTimeOverShownOnce = false;
       lastPingCycleNum = 0;
 
       const basePt = settings.circleCenter || myCoords;
@@ -2618,7 +2592,7 @@
         const elapsedSec = Math.floor((nowTs - startTs) / 1000);
         const headstartSec = settings.headstart || 0;
 
-        if (elapsedSec < headstartSec) {
+        if (headstartSec > 0 && elapsedSec < headstartSec) {
           isHeadstartPhase = true;
           const hideLeft = headstartSec - elapsedSec;
           document.getElementById('headstartBanner').style.display = 'block';
@@ -2626,11 +2600,11 @@
           document.getElementById('hudPingClock').innerText = `Hide: ${hideLeft}s`;
           return;
         } else {
-          if (isHeadstartPhase || !hideTimeOverTriggered) {
-            isHeadstartPhase = false;
-            hideTimeOverTriggered = true;
-            document.getElementById('headstartBanner').style.display = 'none';
-            showFullRedEventBanner("🔥", "HIDE TIME IS OVER", "RUNNERS START TO HUNT", 2500);
+          isHeadstartPhase = false;
+          document.getElementById('headstartBanner').style.display = 'none';
+          if (headstartSec > 0 && !hideTimeOverShownOnce) {
+            hideTimeOverShownOnce = true;
+            showFullRedEventBanner("🔥", "HIDE TIME IS OVER", "RUNNERS START TO HUNT", 2200);
             document.getElementById('feedPill').innerText = "🔥 HIDE TIME IS OVER — RUNNERS START TO HUNT!";
           }
         }
@@ -2862,7 +2836,7 @@
     function autoCatchNearbyRunners() {
       if (myRole !== 'HUNTER' || myStatus !== 'ALIVE') return;
       if (isHeadstartPhase) {
-        triggerDeniedShakeAndRedBlink('mapScreen', null);
+        triggerDeniedShakeAndRedBlink('mapScreen');
         document.getElementById('feedPill').innerText = "⏳ Wait for Hide Time to finish before catching!";
         return;
       }
@@ -2901,7 +2875,7 @@
         document.getElementById('hunterGotTitle').innerText = "YOU CAUGHT";
         document.getElementById('hunterGotGreenScreen').classList.add('active');
       } else {
-        triggerDeniedShakeAndRedBlink('mapScreen', null);
+        triggerDeniedShakeAndRedBlink('mapScreen');
         document.getElementById('feedPill').innerText = "❌ No active Runner within 15m right now!";
       }
     }
@@ -2999,7 +2973,7 @@
         document.getElementById('feedPill').innerText = "🔥 Code 767675 Unlocked Pulse20, Shield15 & TurboPing!";
         if (navigator.vibrate) navigator.vibrate([150, 60, 150, 60, 250]);
       } else {
-        triggerDeniedShakeAndRedBlink('savedCodesModal', null);
+        triggerDeniedShakeAndRedBlink('savedCodesModal');
       }
     }
 
