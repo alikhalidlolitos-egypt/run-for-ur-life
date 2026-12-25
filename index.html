@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Run For Ur Life" />
   <title>Run For Ur Life</title>
 
@@ -28,9 +28,9 @@
       --blue: #2563eb;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     body, html {
-      height: 100%; width: 100%; color: var(--text); overflow: hidden;
+      height: 100%; min-height: 100dvh; width: 100%; color: var(--text); overflow: hidden;
       background:
         radial-gradient(circle at 15% 12%, rgba(239, 68, 68, 0.14) 0%, transparent 45%),
         radial-gradient(circle at 88% 85%, rgba(220, 38, 38, 0.12) 0%, transparent 50%),
@@ -39,6 +39,8 @@
 
     .screen {
       position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
       background:
         radial-gradient(circle at 18% 10%, rgba(239, 68, 68, 0.13) 0%, transparent 48%),
         radial-gradient(circle at 85% 90%, rgba(185, 28, 28, 0.11) 0%, transparent 52%),
@@ -56,8 +58,8 @@
       90% { transform: translateX(5px); }
     }
     @keyframes redBlinkFlash {
-      0% { opacity: 0.7; }
-      50% { opacity: 0.22; }
+      0% { opacity: 0.85; }
+      50% { opacity: 0.42; }
       100% { opacity: 0; }
     }
     @keyframes redPulse {
@@ -74,17 +76,28 @@
     .shake-denied { animation: denyShake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
     #redBlinkOverlay {
       position: fixed; inset: 0; z-index: 4000;
-      background: rgba(220, 38, 38, 0.32);
-      box-shadow: inset 0 0 70px rgba(220, 38, 38, 0.85);
+      background: rgba(220, 38, 38, 0.42);
+      box-shadow: inset 0 0 85px rgba(185, 28, 28, 0.95);
       pointer-events: none;
       display: none;
     }
     #redBlinkOverlay.flash {
       display: block;
-      animation: redBlinkFlash 0.48s ease-out forwards;
+      animation: redBlinkFlash 0.65s ease-out forwards;
     }
 
-    .scroll-area { flex: 1; overflow-y: auto; padding: 18px 16px 36px; display: flex; flex-direction: column; gap: 13px; }
+    /* Full-Screen Red Alert Banner for Events (Join, Ping Prep, Hide Over, Catch) */
+    #fullRedEventBanner {
+      position: fixed; inset: 0; z-index: 3450;
+      background: radial-gradient(circle at center, #ef4444 0%, #dc2626 70%, #991b1b 100%);
+      color: #ffffff;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px; text-align: center;
+      pointer-events: none;
+    }
+    #fullRedEventBanner.active { display: flex; }
+
+    .scroll-area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px 16px 36px; display: flex; flex-direction: column; gap: 13px; }
 
     .install-banner {
       background: linear-gradient(135deg, #dc2626, #991b1b);
@@ -225,7 +238,7 @@
     .mode-rules-box strong { color: var(--red-dark); }
 
     .sticky-footer {
-      position: fixed; bottom: 0; left: 0; right: 0; padding: 14px 16px;
+      position: fixed; bottom: 0; left: 0; right: 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
       background: rgba(255, 255, 255, 0.97); border-top: 1px solid var(--border); z-index: 60;
     }
     .btn-main {
@@ -237,7 +250,7 @@
     #map, #boundaryMap, #spyMap { height: 100%; width: 100%; background: #f8fafc !important; }
 
     .game-hud {
-      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1000;
+      position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; right: 12px; z-index: 1000;
       background: rgba(255, 255, 255, 0.96);
       border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px;
       display: flex; align-items: center; justify-content: space-between;
@@ -279,7 +292,7 @@
     }
 
     .banner-stack {
-      position: absolute; top: 66px; left: 12px; right: 12px; z-index: 1000;
+      position: absolute; top: calc(66px + env(safe-area-inset-top)); left: 12px; right: 12px; z-index: 1000;
       display: flex; flex-direction: column; gap: 6px; pointer-events: none;
     }
     .radar-alert {
@@ -310,7 +323,7 @@
     }
 
     .gps-locate-btn {
-      position: absolute; right: 14px; bottom: 235px; z-index: 1000;
+      position: absolute; right: 14px; bottom: 255px; z-index: 1000;
       width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--border);
       background: #ffffff; color: var(--red-dark); font-size: 20px;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
@@ -318,7 +331,7 @@
     }
 
     .game-dock {
-      position: absolute; bottom: 12px; left: 12px; right: 12px; z-index: 1000;
+      position: absolute; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; right: 12px; z-index: 1000;
       background: rgba(255, 255, 255, 0.98);
       border: 1px solid var(--border); border-radius: 20px; padding: 11px;
       display: flex; flex-direction: column; gap: 8px;
@@ -359,12 +372,13 @@
       background: var(--red) !important; border-color: #ffffff !important; color: #fff !important;
       animation: redPulse 0.8s infinite;
     }
-    .dock-row { display: flex; gap: 6px; }
+    .dock-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .dock-btn {
-      flex: 1; padding: 11px 6px; border-radius: 12px; border: 1px solid rgba(220, 38, 38, 0.25);
+      flex: 1; min-width: 90px; padding: 11px 6px; border-radius: 12px; border: 1px solid rgba(220, 38, 38, 0.25);
       background: #ffffff; color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
+    /* Full Red Caught Screen for Caught Player */
     #caughtRedScreen {
       position: fixed; inset: 0; z-index: 3200;
       background: radial-gradient(circle at center, #ef4444 0%, #dc2626 65%, #991b1b 100%);
@@ -398,20 +412,20 @@
     #spyScreen { z-index: 2800; }
 
     .spy-top-bar {
-      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1000;
+      position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; right: 12px; z-index: 1000;
       background: rgba(255, 255, 255, 0.97); border: 1px solid var(--red);
       border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
       box-shadow: 0 4px 18px rgba(220, 38, 38, 0.16);
     }
     .spy-roster-drawer {
-      position: absolute; bottom: 14px; left: 12px; right: 12px; z-index: 1000;
+      position: absolute; bottom: calc(14px + env(safe-area-inset-bottom)); left: 12px; right: 12px; z-index: 1000;
       background: rgba(255, 255, 255, 0.97); border: 1px solid var(--red);
       border-radius: 18px; padding: 12px; max-height: 190px; overflow-y: auto;
       box-shadow: 0 6px 20px rgba(0,0,0,0.12);
     }
 
     #spyCompassOverlay {
-      position: absolute; top: 76px; left: 50%; transform: translateX(-50%);
+      position: absolute; top: calc(76px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
       z-index: 1100; background: rgba(255, 255, 255, 0.96); border: 1px solid var(--red);
       border-radius: 14px; padding: 8px 16px; display: none; align-items: center; gap: 10px;
       box-shadow: 0 4px 16px rgba(220, 38, 38, 0.18); pointer-events: none;
@@ -421,7 +435,7 @@
     .boundary-sheet {
       position: absolute; bottom: 0; left: 0; right: 0; z-index: 1000;
       background: #ffffff; border-top: 1px solid var(--border);
-      border-radius: 22px 22px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      border-radius: 22px 22px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px;
       box-shadow: 0 -6px 24px rgba(0,0,0,0.1);
     }
     .tab-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
@@ -462,6 +476,17 @@
 
   <div id="redBlinkOverlay"></div>
 
+  <!-- FULL RED SCREEN BANNER FOR JOIN / PING PREP / HIDE OVER / CATCH -->
+  <div id="fullRedEventBanner">
+    <div id="fullRedEventIcon" style="font-size:64px; margin-bottom:12px;">🚨</div>
+    <div id="fullRedEventTitle" style="font-size:34px; font-weight:900; letter-spacing:1px; line-height:1.15;">
+      ALERT
+    </div>
+    <div id="fullRedEventSub" style="font-size:16px; font-weight:800; margin-top:10px; color:#fee2e2;">
+      Synchronized Room Alert
+    </div>
+  </div>
+
   <!-- 1. HOME SCREEN -->
   <div id="homeScreen" class="screen active">
     <div class="scroll-area">
@@ -470,7 +495,7 @@
           <span style="font-size:22px;">📲</span>
           <div>
             <div style="font-size:13px; font-weight:900;">Download as an App</div>
-            <div style="font-size:11px; color:#fee2e2;">Full Screen & Home Screen Support</div>
+            <div style="font-size:11px; color:#fee2e2;">iOS & Android Full Screen Support</div>
           </div>
         </div>
         <button class="install-btn" onclick="triggerInstallApp()">Download App</button>
@@ -493,14 +518,14 @@
       <div class="panel">
         <div class="row-between" style="margin-bottom:8px;">
           <span style="font-size:11px; font-weight:800; color:var(--red-dark); letter-spacing:0.6px;">UNIQUE CALLSIGN & 4-DIGIT CODE</span>
-          <span id="nameLockStatus" style="font-size:11px; font-weight:800; color:var(--muted);">Unique Name Required</span>
+          <span id="nameLockStatus" style="font-size:11px; font-weight:800; color:var(--muted);">Custom Name Required</span>
         </div>
         <div style="display:flex; gap:8px;">
-          <input type="text" id="nicknameInput" class="clean-input" placeholder="Enter unique callsign..." maxlength="15" oninput="handleNameInputChange()" />
+          <input type="text" id="nicknameInput" class="clean-input" placeholder="Rename yourself (e.g. Ali)..." maxlength="15" oninput="handleNameInputChange()" />
           <input type="tel" inputmode="numeric" id="accountCodeInput" class="clean-input" style="max-width:105px; text-align:center; letter-spacing:3px;" placeholder="0000" maxlength="4" oninput="handleAccountCodeLogin()" />
         </div>
         <div id="nameValidationMsg" style="font-size:11.5px; font-weight:700; color:var(--muted); margin-top:6px;">
-          Enter your name or type your 4-digit code to sign in automatically.
+          Choose a real name (no random auto-generated names) or enter your 4-digit code.
         </div>
         <button class="btn-first-time" onclick="openFirstTimeModal()">
           ✨ First Time Using the App (Create Name + 4-Digit Code)
@@ -523,7 +548,7 @@
           <div class="card-icon">↪</div>
           <div>
             <div style="font-size:17px; font-weight:800;">Enter 4-Digit Room PIN</div>
-            <div style="font-size:13px; color:var(--muted);">Join or rejoin a live room by PIN</div>
+            <div style="font-size:13px; color:var(--muted);">Owner auto-rejoins or enter room PIN</div>
           </div>
         </div>
         <span style="color:var(--red); font-size:22px;">›</span>
@@ -549,14 +574,14 @@
       <button class="back-btn" onclick="leaveLobby()">←</button>
       <div style="text-align:center;">
         <div style="font-weight:900; font-size:16px;">Room PIN: <span id="lobbyCodeText" style="color:var(--red-dark);">----</span></div>
-        <div style="font-size:11px; color:var(--muted);">Tap a player role to switch</div>
+        <div style="font-size:11px; color:var(--muted);">Pick Hunter / Runner manually</div>
       </div>
       <button onclick="copyRoomCode()" style="background:#fef2f2; border:1px solid var(--border); color:var(--red-dark); padding:7px 11px; border-radius:10px; font-size:12px; font-weight:800;">Copy</button>
     </div>
 
     <div class="scroll-area" style="padding-bottom:105px;">
       <div class="row-between">
-        <span class="sec-title">Players in Room (Unique Names)</span>
+        <span class="sec-title">Players in Room (Manual Role Picker)</span>
         <span id="lobbyCountText" style="font-size:12px; color:var(--muted); font-weight:700;">1 / 50</span>
       </div>
       <div class="panel" id="lobbyPlayersBox" style="padding:10px 14px;"></div>
@@ -568,7 +593,7 @@
         <div class="mode-card" id="modeClassic" onclick="hostSetMode('Classic')">🎮 Classic</div>
       </div>
       <div class="mode-rules-box" id="modeRulesDisplay">
-        <strong>Manhunt Rules:</strong> Runners get a head start to hide while Hunters track pings and catch Runners within 15m. Caught Runners join as Hunters or Spectators. Unique names are strictly enforced—no duplicate names allowed.
+        <strong>Manhunt Rules:</strong> Runners get a head start to hide while Hunters track synchronized pings and catch Runners within 15m. Caught Runners see a full red screen with who caught them and can request a role from the Host.
       </div>
 
       <span class="sec-title">Area Type (Public vs Residential)</span>
@@ -599,7 +624,7 @@
         </div>
       </div>
 
-      <span class="sec-title">Hide Time & Ping Interval (Up to 5 Minutes)</span>
+      <span class="sec-title">Hide Time & Synchronized Ping (Up to 5 Minutes)</span>
       <div class="panel">
         <div class="setting-item">
           <div class="row-between">
@@ -615,6 +640,14 @@
             <span class="val-badge" id="lblReveal">60s (1m)</span>
           </div>
           <input type="range" id="rngReveal" min="10" max="300" step="10" value="60" oninput="hostUpdateSettings()" />
+        </div>
+
+        <div class="setting-item">
+          <div class="row-between">
+            <span style="font-weight:700; font-size:14px;">⚠️ "Get Ready For The Ping" Warning</span>
+            <span class="val-badge" id="lblPingPrep">10s before</span>
+          </div>
+          <input type="range" id="rngPingPrep" min="5" max="15" step="5" value="10" oninput="hostUpdateSettings()" />
         </div>
 
         <div class="setting-item">
@@ -769,11 +802,13 @@
         <div class="dock-row" id="activePlayerDockRow">
           <button class="dock-btn" id="savedCodesBtn" onclick="openSavedCodesModal()">🎒 Codes (0)</button>
           <button class="dock-btn" id="hunterAutoCatchBtn" style="background:linear-gradient(90deg,#dc2626,#991b1b); color:#fff; border-color:#fca5a5; display:none;" onclick="autoCatchNearbyRunners()">⚡ Auto Catch (15m)</button>
+          <button class="dock-btn" id="startNewGameBtn" style="background:#fef2f2; color:var(--red-dark); border-color:var(--red); display:none;" onclick="hostStartNewGameInSameRoom()">🔄 Start New Game</button>
         </div>
 
         <div class="dock-row" id="spectatorJoinDock" style="display:none;">
           <button class="dock-btn" style="background:#dc2626; color:#fff;" onclick="spectatorJoinAsRole('HUNTER')">👹 Join as Hunter</button>
           <button class="dock-btn" style="background:#059669; color:#fff;" onclick="spectatorJoinAsRole('RUNNER')">🏃 Ask to Join (Runner)</button>
+          <button class="dock-btn" id="specStartNewGameBtn" style="background:#18181b; color:#fff; display:none;" onclick="hostStartNewGameInSameRoom()">🔄 Start New Game</button>
         </div>
       </div>
 
@@ -787,7 +822,7 @@
           <div style="color:var(--muted); text-align:center;">Room chat & radio log...</div>
         </div>
         <div class="chat-input-row">
-          <input type="text" id="roomChatInput" class="clean-input" style="padding:8px 10px; font-size:12px;" placeholder="Send message to room..." maxlength="120" />
+          <input type="text" id="roomChatInput" class="clean-input" style="padding:8px 10px; font-size:12px;" placeholder="Send message in room..." maxlength="120" />
           <button class="btn-secondary-red" onclick="sendRoomChatMessage()">Send</button>
         </div>
       </div>
@@ -805,27 +840,30 @@
     <button id="bottomLeftSpyTrigger" onclick="openSpyCodePrompt()" aria-label="Hidden"></button>
   </div>
 
-  <!-- 5A. RED CAUGHT SCREEN -->
+  <!-- 5A. FULL RED CAUGHT SCREEN FOR CAUGHT PLAYER -->
   <div id="caughtRedScreen">
-    <div style="font-size:60px; margin-bottom:10px;">🚨</div>
-    <div style="font-size:32px; font-weight:900; color:#fff; letter-spacing:1px; text-shadow:0 4px 20px rgba(0,0,0,0.35);">
-      GOT CAUGHT
+    <div style="font-size:62px; margin-bottom:10px;">🚨</div>
+    <div id="youGotCaughtByTitle" style="font-size:32px; font-weight:900; color:#fff; letter-spacing:1px; line-height:1.15; text-shadow:0 4px 20px rgba(0,0,0,0.35);">
+      YOU GOT CAUGHT BY HUNTER
     </div>
-    <div id="caughtTargetBanner" style="margin:12px 0; padding:12px 18px; border-radius:16px; background:rgba(255,255,255,0.18); border:2px solid #ffffff; color:#ffffff; font-size:26px; font-weight:900; letter-spacing:1px;">
-      TARGET: RUNNER
+    <div id="caughtTargetBanner" style="margin:12px 0; padding:10px 18px; border-radius:16px; background:rgba(255,255,255,0.2); border:2px solid #ffffff; color:#ffffff; font-size:20px; font-weight:900; letter-spacing:1px;">
+      PLAYER CAUGHT
     </div>
-    <p id="caughtByText" style="font-size:14px; color:#ffffff; margin:4px 0 24px; font-weight:700;">
-      A Hunter caught you! Choose how you want to continue:
+    <p id="caughtByText" style="font-size:14px; color:#ffffff; margin:4px 0 22px; font-weight:700;">
+      Ask the Host to join as Hunter, Spectator, or Runner:
     </p>
 
-    <div style="width:100%; max-width:320px; display:flex; flex-direction:column; gap:12px;">
-      <button onclick="chooseAfterCaught('HUNTER')" style="padding:15px; border-radius:16px; border:2px solid #ffffff; background:#991b1b; color:#fff; font-size:16px; font-weight:900; cursor:pointer;">
-        👹 Join as a Hunter
+    <div style="width:100%; max-width:320px; display:flex; flex-direction:column; gap:10px;">
+      <button onclick="requestHostRoleChange('HUNTER')" style="padding:14px; border-radius:16px; border:2px solid #ffffff; background:#7f1d1d; color:#fff; font-size:15px; font-weight:900; cursor:pointer;">
+        👹 Ask Host: Join as Hunter
       </button>
-      <button onclick="chooseAfterCaught('SPECTATOR')" style="padding:15px; border-radius:16px; border:1px solid #ffffff; background:#ffffff; color:#991b1b; font-size:16px; font-weight:900; cursor:pointer;">
-        👁️ Join as a Spectator
+      <button onclick="requestHostRoleChange('RUNNER')" style="padding:14px; border-radius:16px; border:2px solid #ffffff; background:#059669; color:#fff; font-size:15px; font-weight:900; cursor:pointer;">
+        🏃 Ask Host: Join as Runner
       </button>
-      <button onclick="chooseAfterCaught('LEAVE')" style="padding:13px; border-radius:16px; border:1px solid rgba(255,255,255,0.65); background:rgba(0,0,0,0.18); color:#ffffff; font-size:14px; font-weight:800; cursor:pointer;">
+      <button onclick="requestHostRoleChange('SPECTATOR')" style="padding:14px; border-radius:16px; border:1px solid #ffffff; background:#ffffff; color:#991b1b; font-size:15px; font-weight:900; cursor:pointer;">
+        👁️ Ask Host: Join as Spectator
+      </button>
+      <button onclick="chooseAfterCaught('LEAVE')" style="padding:12px; border-radius:16px; border:1px solid rgba(255,255,255,0.65); background:rgba(0,0,0,0.18); color:#ffffff; font-size:13px; font-weight:800; cursor:pointer;">
         🚪 Leave Match
       </button>
     </div>
@@ -860,7 +898,10 @@
     <p id="winnerAnnouncementText" style="font-size:15px; color:var(--text); margin:10px 0 26px; font-weight:700;">
       A Runner reached all 3 Green Checkpoints!
     </p>
-    <button onclick="leaveLobby()" class="btn-main" style="max-width:260px;">Back to Home</button>
+    <div style="display:flex; flex-direction:column; gap:10px; width:100%; max-width:270px;">
+      <button id="winnerStartNewGameBtn" onclick="hostStartNewGameInSameRoom()" class="btn-main" style="display:none;">🔄 Start New Game (Same Room)</button>
+      <button onclick="leaveLobby()" class="dock-btn" style="padding:13px;">Back to Home</button>
+    </div>
   </div>
 
   <!-- 7. SPY SCREEN -->
@@ -910,16 +951,17 @@
     </div>
   </div>
 
-  <!-- HOST APPROVAL MODAL -->
+  <!-- HOST APPROVAL / ROLE REQUEST MODAL -->
   <div id="hostApprovalModal" class="modal">
     <div class="modal-box">
-      <h3>🚪 Join Request</h3>
+      <h3 id="hostApprovalHeader">🚪 Join Request</h3>
       <p id="hostApprovalText" style="font-size:13px; color:var(--muted); margin:10px 0;">Player is waiting for approval.</p>
       <div style="margin-bottom:12px; text-align:left;">
         <div style="font-size:11px; color:var(--red-dark); font-weight:800; margin-bottom:4px;">ASSIGN ROLE</div>
         <select id="approvalRoleSelect" class="clean-input" style="padding:10px; font-size:14px;">
           <option value="RUNNER">Runner</option>
           <option value="HUNTER">Hunter</option>
+          <option value="SPECTATOR">Spectator</option>
         </select>
       </div>
       <div style="display:flex; gap:8px;">
@@ -933,9 +975,9 @@
   <div id="iosInstallModal" class="modal">
     <div class="modal-box">
       <h3>Install Run For Ur Life</h3>
-      <p style="font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5;">Install this web app on your phone's Home Screen:</p>
+      <p style="font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5;">Install this web app on your phone's Home Screen for full-screen iOS & Android mode:</p>
       <div style="background:#fff5f5; border:1px solid var(--border); border-radius:14px; padding:12px; margin:12px 0; text-align:left; font-size:13px; line-height:1.7;">
-        <div><b>• iPhone (Safari):</b> Tap <b>Share (⬆️)</b> → <b>"Add to Home Screen"</b>.</div>
+        <div><b>• iPhone (Safari):</b> Tap <b>Share (⬆️)</b> → <b>"Add to Home Screen"</b>, then launch from Home Screen.</div>
         <div><b>• Android (Chrome):</b> Tap <b>Menu (⋮)</b> → <b>"Install app"</b>.</div>
       </div>
       <button class="btn-main" style="padding:12px;" onclick="closeModal('iosInstallModal')">Got It</button>
@@ -985,7 +1027,7 @@
   <div id="joinModal" class="modal">
     <div class="modal-box">
       <h3>Enter 4-Digit Room PIN</h3>
-      <p style="font-size:13px; color:var(--muted); margin-top:4px;">Join a room or re-enter your current room PIN if you exited by mistake.</p>
+      <p style="font-size:13px; color:var(--muted); margin-top:4px;">Room owners enter automatically; rejoin your room anytime by PIN.</p>
       <input type="tel" inputmode="numeric" id="joinCodeInput" placeholder="1234" maxlength="4" />
       <div style="display:flex; gap:8px;">
         <button class="dock-btn" style="padding:12px;" onclick="closeModal('joinModal')">Cancel</button>
@@ -1031,17 +1073,22 @@
       navigator.serviceWorker.register(swUrl).catch(() => {});
     }
 
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
     function requestFullScreenMode() {
       const el = document.documentElement;
+      if (isIOS && !window.navigator.standalone) {
+        window.scrollTo(0, 1);
+      }
       if (!document.fullscreenElement && el.requestFullscreen) {
         el.requestFullscreen().catch(() => {});
+      } else if (!document.webkitFullscreenElement && el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
       }
     }
 
     document.addEventListener('pointerdown', () => {
-      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      }
+      requestFullScreenMode();
     }, { once: false });
 
     document.addEventListener('fullscreenchange', () => {
@@ -1096,6 +1143,20 @@
         }
       }
     });
+
+    let redEventTimer = null;
+    function showFullRedEventBanner(icon, title, sub, durationMs = 2400) {
+      const banner = document.getElementById('fullRedEventBanner');
+      document.getElementById('fullRedEventIcon').innerText = icon;
+      document.getElementById('fullRedEventTitle').innerText = title;
+      document.getElementById('fullRedEventSub').innerText = sub;
+      banner.classList.add('active');
+      if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
+      if (redEventTimer) clearTimeout(redEventTimer);
+      redEventTimer = setTimeout(() => {
+        banner.classList.remove('active');
+      }, durationMs);
+    }
 
     function triggerDeniedShakeAndRedBlink(screenId, message) {
       if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
@@ -1182,7 +1243,7 @@
     async function confirmFirstTimeAccount() {
       const chosenName = document.getElementById('firstTimeNameInput').value.trim();
       if (chosenName.length < 2) {
-        alert("Please enter a callsign with at least 2 characters.");
+        alert("Please enter your callsign (minimum 2 characters).");
         return;
       }
 
@@ -1272,11 +1333,11 @@
               updatedAt: Date.now()
             });
           }
-          document.getElementById('nameValidationMsg').innerText = `✅ Callsign "${myName}" is available.`;
+          document.getElementById('nameValidationMsg').innerText = `✅ Callsign "${myName}" is set.`;
           document.getElementById('nameValidationMsg').style.color = 'var(--green)';
           if (roomCode) pushMyPlayer();
         }
-      }, 300);
+      }, 250);
     }
 
     function renderHomeAvatar() {
@@ -1344,6 +1405,8 @@
     let chestRespawnInterval = null;
     let hideOpponentsTimeout = null;
     let lastBeepSecond = -1;
+    let lastPrepAlertSecond = -1;
+    let hideTimeOverTriggered = false;
     let isLiveMapLaunched = false;
     let guestTransitionTimer = null;
     let activeRoomListeners = [];
@@ -1352,7 +1415,9 @@
     let isHeadstartPhase = false;
     let lastVoiceId = null;
     let lastSirenId = null;
-    let lastChatId = null;
+    let lastJoinedAlertId = null;
+    let lastCaughtAlertId = null;
+    let lastPingCycleNum = 0;
     let isLocallyInvisible = false;
     let isShieldProtected = false;
     let mySavedCodes = [];
@@ -1366,6 +1431,7 @@
       noIndoorHide: true,
       mode: "Manhunt",
       revealInterval: 60,
+      pingPrepSeconds: 10,
       pingStaySeconds: 10,
       headstart: 30,
       chestTime: 45,
@@ -1388,7 +1454,8 @@
 
     let selectedSpyTargetId = null;
     let pendingApprovalList = {};
-    let activeApprovalReqId = null;
+    let pendingRoleRequests = {};
+    let activePromptItem = null;
     let deviceHeading = 0;
 
     window.addEventListener('deviceorientation', (e) => {
@@ -1586,10 +1653,23 @@
     function showScreen(id) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
+      requestFullScreenMode();
+    }
+
+    function requireRenamedCallsign() {
+      const typed = document.getElementById('nicknameInput').value.trim();
+      const chosen = typed || myName.trim();
+      if (!chosen || chosen.length < 2) {
+        triggerDeniedShakeAndRedBlink('homeScreen', "❌ Please rename yourself first (e.g. Ali) — no random names allowed.");
+        return null;
+      }
+      myName = chosen;
+      localStorage.setItem('rfyl_name', myName);
+      return myName;
     }
 
     function getDisplayName() {
-      return myName || ("Player_" + Math.floor(100 + Math.random() * 899));
+      return (document.getElementById('nicknameInput')?.value.trim() || myName || "").trim();
     }
 
     function cleanupRoomListeners() {
@@ -1608,10 +1688,14 @@
       activeRoomListeners.push({ ref, eventType, cb });
     }
 
-    function onGuestApprovedWithRole(roleValue) {
+    function onGuestApprovedWithRole(roleValue, statusValue = 'ALIVE') {
       if (!roleValue || roleValue === 'PENDING') return;
       myRole = roleValue;
-      myStatus = allPlayers[playerId]?.status || 'ALIVE';
+      myStatus = statusValue;
+
+      if (myStatus !== 'CAUGHT') {
+        document.getElementById('caughtRedScreen').classList.remove('active');
+      }
 
       document.getElementById('guestStatusIcon').innerText = "✅";
       document.getElementById('guestStatusTitle').innerText = "Approved!";
@@ -1625,25 +1709,19 @@
         guestTransitionTimer = setTimeout(() => {
           guestTransitionTimer = null;
           launchLiveMap();
-        }, 400);
+        }, 350);
       }
     }
 
     async function openHostLobby() {
       enableBackgroundKeepAlive();
-      const typedName = document.getElementById('nicknameInput').value.trim();
-      if (!typedName) {
-        triggerDeniedShakeAndRedBlink('homeScreen', "❌ Enter your callsign or use First Time Using the App first.");
+      const cleanName = requireRenamedCallsign();
+      if (!cleanName) return;
+
+      const taken = await isNameAlreadyTakenOrActive(cleanName);
+      if (taken) {
+        triggerDeniedShakeAndRedBlink('homeScreen', "❌ That name is already taken or active! Use your 4-digit code or rename yourself.");
         return;
-      }
-      if (typedName !== myName) {
-        const taken = await isNameAlreadyTakenOrActive(typedName);
-        if (taken) {
-          triggerDeniedShakeAndRedBlink('homeScreen', "❌ That name is already taken! Use your 4-digit code or pick another name.");
-          return;
-        }
-        myName = typedName;
-        localStorage.setItem('rfyl_name', myName);
       }
 
       startGpsTracking(false);
@@ -1653,7 +1731,16 @@
       myRole = "HUNTER";
       myStatus = "ALIVE";
       roomCode = Math.floor(1000 + Math.random() * 9000).toString();
+      localStorage.setItem('rfyl_last_owned_room', roomCode);
       document.getElementById('lobbyCodeText').innerText = roomCode;
+
+      await db.ref(`rooms/${roomCode}/ownerId`).set(playerId);
+      await db.ref(`rooms/${roomCode}/ownerCode`).set(myAccountCode || "");
+      await db.ref(`rooms/${roomCode}/joinedAlert`).set({
+        id: Date.now() + "_" + playerId,
+        name: cleanName
+      });
+
       connectRoom(roomCode);
       hostUpdateSettings();
       showScreen('lobbyScreen');
@@ -1661,19 +1748,11 @@
 
     async function joinRoomByCode() {
       enableBackgroundKeepAlive();
+      const cleanName = requireRenamedCallsign();
+      if (!cleanName) return;
+
       const code = document.getElementById('joinCodeInput').value.trim();
       if (!/^\d{4}$/.test(code)) return alert("Please enter the 4-digit numeric Room PIN!");
-
-      const typedName = document.getElementById('nicknameInput').value.trim();
-      if (typedName && typedName !== myName) {
-        const taken = await isNameAlreadyTakenOrActive(typedName);
-        if (taken) {
-          alert("❌ This name is already taken or active in a room! Enter your 4-digit account code if it's your name.");
-          return;
-        }
-        myName = typedName;
-        localStorage.setItem('rfyl_name', myName);
-      }
 
       closeModal('joinModal');
       cleanupRoomListeners();
@@ -1690,11 +1769,40 @@
       const roomData = roomSnap.val() || {};
       if (roomData.settings) settings = { ...settings, ...roomData.settings };
 
+      const isRoomOwner = (roomData.ownerId === playerId) ||
+        (myAccountCode && roomData.ownerCode && roomData.ownerCode === myAccountCode) ||
+        (localStorage.getItem('rfyl_last_owned_room') === code && !roomData.ownerId);
+
       const existingPlayer = roomData.players && roomData.players[playerId];
+
+      if (isRoomOwner) {
+        isHost = true;
+        myRole = (existingPlayer && existingPlayer.role && existingPlayer.role !== 'PENDING') ? existingPlayer.role : "HUNTER";
+        myStatus = (existingPlayer && existingPlayer.status) ? existingPlayer.status : "ALIVE";
+        await db.ref(`rooms/${code}/ownerId`).set(playerId);
+        await db.ref(`rooms/${code}/joinedAlert`).set({
+          id: Date.now() + "_" + playerId,
+          name: cleanName
+        });
+        connectRoom(code);
+        if (roomData.startedAt) {
+          matchStartTime = roomData.startedAt;
+          launchLiveMap();
+        } else {
+          document.getElementById('lobbyCodeText').innerText = code;
+          showScreen('lobbyScreen');
+        }
+        return;
+      }
+
       if (existingPlayer && existingPlayer.role && existingPlayer.role !== 'PENDING') {
         isHost = !!existingPlayer.isHost;
         myRole = existingPlayer.role;
         myStatus = existingPlayer.status || 'ALIVE';
+        await db.ref(`rooms/${code}/joinedAlert`).set({
+          id: Date.now() + "_" + playerId,
+          name: cleanName
+        });
         connectRoom(code);
         launchLiveMap();
         return;
@@ -1729,14 +1837,39 @@
         ref.child(`players/${playerId}`).onDisconnect().remove();
       }
 
+      const joinedAlertRef = ref.child('joinedAlert');
+      attachRoomListener(joinedAlertRef, 'value', (snap) => {
+        const j = snap.val();
+        if (!j || !j.id || j.id === lastJoinedAlertId) return;
+        lastJoinedAlertId = j.id;
+        showFullRedEventBanner("🚪", `${j.name} has been joined`, `Room PIN: ${code}`, 2000);
+        document.getElementById('feedPill').innerText = `🚪 ${j.name} has been joined`;
+      });
+
+      const caughtAlertRef = ref.child('caughtAlert');
+      attachRoomListener(caughtAlertRef, 'value', (snap) => {
+        const c = snap.val();
+        if (!c || !c.id || c.id === lastCaughtAlertId) return;
+        lastCaughtAlertId = c.id;
+        showFullRedEventBanner("🚨", `${c.victimName} GOT CAUGHT`, `Caught by ${c.catcherName}`, 2400);
+      });
+
       const playersRef = ref.child('players');
       attachRoomListener(playersRef, 'value', (snap) => {
         allPlayers = snap.val() || {};
 
         if (!isHost && allPlayers[playerId] && allPlayers[playerId].role && allPlayers[playerId].role !== 'PENDING') {
-          onGuestApprovedWithRole(allPlayers[playerId].role);
-        } else if (myRole !== 'PENDING' && allPlayers[playerId]?.role && allPlayers[playerId].role !== myRole) {
-          myRole = allPlayers[playerId].role;
+          onGuestApprovedWithRole(allPlayers[playerId].role, allPlayers[playerId].status || 'ALIVE');
+        } else if (myRole !== 'PENDING' && allPlayers[playerId]) {
+          if (allPlayers[playerId].role && allPlayers[playerId].role !== myRole) {
+            myRole = allPlayers[playerId].role;
+          }
+          if (allPlayers[playerId].status && allPlayers[playerId].status !== myStatus) {
+            myStatus = allPlayers[playerId].status;
+            if (myStatus === 'ALIVE') {
+              document.getElementById('caughtRedScreen').classList.remove('active');
+            }
+          }
         }
 
         if (isHost) renderHostRoster();
@@ -1757,7 +1890,7 @@
         const myRoleRef = ref.child(`players/${playerId}/role`);
         attachRoomListener(myRoleRef, 'value', (snap) => {
           const r = snap.val();
-          if (r && r !== 'PENDING') onGuestApprovedWithRole(r);
+          if (r && r !== 'PENDING') onGuestApprovedWithRole(r, allPlayers[playerId]?.status || 'ALIVE');
         });
       }
 
@@ -1765,13 +1898,13 @@
         const reqRef = ref.child('pendingRequests');
         attachRoomListener(reqRef, 'value', (snap) => {
           pendingApprovalList = snap.val() || {};
-          const keys = Object.keys(pendingApprovalList);
-          if (keys.length > 0 && !activeApprovalReqId) {
-            activeApprovalReqId = keys[0];
-            const req = pendingApprovalList[activeApprovalReqId];
-            document.getElementById('hostApprovalText').innerText = `${req.name} is waiting for your approval.`;
-            openModal('hostApprovalModal');
-          }
+          processNextHostPrompt();
+        });
+
+        const roleReqRef = ref.child('roleRequests');
+        attachRoomListener(roleReqRef, 'value', (snap) => {
+          pendingRoleRequests = snap.val() || {};
+          processNextHostPrompt();
         });
       }
 
@@ -1799,6 +1932,7 @@
         const winData = snap.val();
         if (winData && winData.winnerName) {
           document.getElementById('winnerAnnouncementText').innerText = `${winData.winnerName} reached all 3 Green Checkpoints and escaped!`;
+          document.getElementById('winnerStartNewGameBtn').style.display = isHost ? 'block' : 'none';
           document.getElementById('winnerScreen').classList.add('active');
         }
       });
@@ -1808,6 +1942,8 @@
         const ts = snap.val();
         if (ts) {
           matchStartTime = ts;
+          hideTimeOverTriggered = false;
+          lastPingCycleNum = 0;
           if (myRole !== 'PENDING' && !isLiveMapLaunched) launchLiveMap();
         }
       });
@@ -1847,6 +1983,114 @@
           new Audio(v.audioData).play().catch(() => {});
         }
       });
+    }
+
+    function processNextHostPrompt() {
+      if (!isHost || activePromptItem) return;
+
+      const joinKeys = Object.keys(pendingApprovalList);
+      if (joinKeys.length > 0) {
+        const id = joinKeys[0];
+        const req = pendingApprovalList[id];
+        activePromptItem = { kind: 'JOIN', id, req };
+        document.getElementById('hostApprovalHeader').innerText = "🚪 Join Request";
+        document.getElementById('hostApprovalText').innerText = `${req.name} wants to enter the room.`;
+        document.getElementById('approvalRoleSelect').value = "RUNNER";
+        openModal('hostApprovalModal');
+        return;
+      }
+
+      const roleKeys = Object.keys(pendingRoleRequests);
+      if (roleKeys.length > 0) {
+        const id = roleKeys[0];
+        const req = pendingRoleRequests[id];
+        activePromptItem = { kind: 'ROLE', id, req };
+        document.getElementById('hostApprovalHeader').innerText = "🔄 Role Change Request";
+        document.getElementById('hostApprovalText').innerText = `${req.name} asked to join as ${req.requestedRole}.`;
+        document.getElementById('approvalRoleSelect').value = req.requestedRole || "HUNTER";
+        openModal('hostApprovalModal');
+      }
+    }
+
+    function answerHostApproval(approved) {
+      if (!isHost || !activePromptItem) return;
+      const item = activePromptItem;
+      closeModal('hostApprovalModal');
+      activePromptItem = null;
+
+      if (item.kind === 'JOIN') {
+        const req = item.req;
+        if (approved && req) {
+          const chosenRole = document.getElementById('approvalRoleSelect').value;
+          db.ref(`rooms/${roomCode}/players/${item.id}`).set({
+            name: req.name,
+            avatarType: req.avatarType || 'emoji',
+            avatarData: req.avatarData || '🤡',
+            role: chosenRole,
+            status: 'ALIVE',
+            lat: myCoords ? myCoords[0] : null,
+            lng: myCoords ? myCoords[1] : null,
+            isHost: false,
+            approvedAt: Date.now()
+          });
+          db.ref(`rooms/${roomCode}/joinedAlert`).set({
+            id: Date.now() + "_" + item.id,
+            name: req.name
+          });
+          db.ref(`rooms/${roomCode}/feed`).set(`👋 ${req.name} has been joined as ${chosenRole}!`);
+        }
+        db.ref(`rooms/${roomCode}/pendingRequests/${item.id}`).remove();
+      } else if (item.kind === 'ROLE') {
+        const req = item.req;
+        if (approved && req) {
+          const chosenRole = document.getElementById('approvalRoleSelect').value;
+          db.ref(`rooms/${roomCode}/players/${item.id}`).update({
+            role: chosenRole,
+            status: 'ALIVE',
+            caughtBy: null
+          });
+          db.ref(`rooms/${roomCode}/feed`).set(`✅ Host approved ${req.name} as ${chosenRole}!`);
+        }
+        db.ref(`rooms/${roomCode}/roleRequests/${item.id}`).remove();
+      }
+
+      setTimeout(() => processNextHostPrompt(), 150);
+    }
+
+    function requestHostRoleChange(requestedRole) {
+      document.getElementById('caughtRedScreen').classList.remove('active');
+      if (isHost) {
+        myRole = requestedRole;
+        myStatus = 'ALIVE';
+        pushMyPlayer();
+        updateGameRoleUI();
+        return;
+      }
+      db.ref(`rooms/${roomCode}/roleRequests/${playerId}`).set({
+        name: getDisplayName(),
+        requestedRole,
+        requestedAt: Date.now()
+      });
+      document.getElementById('feedPill').innerText = `📩 Requested Host to join as ${requestedRole}...`;
+    }
+
+    function hostStartNewGameInSameRoom() {
+      if (!isHost || !roomCode) return;
+      document.getElementById('winnerScreen').classList.remove('active');
+      document.getElementById('caughtRedScreen').classList.remove('active');
+      document.getElementById('hunterGotGreenScreen').classList.remove('active');
+      db.ref(`rooms/${roomCode}/winner`).remove();
+      db.ref(`rooms/${roomCode}/startedAt`).remove();
+      Object.keys(allPlayers).forEach(pid => {
+        db.ref(`rooms/${roomCode}/players/${pid}`).update({
+          status: 'ALIVE',
+          caughtBy: null
+        });
+      });
+      isLiveMapLaunched = false;
+      document.getElementById('lobbyCodeText').innerText = roomCode;
+      showScreen('lobbyScreen');
+      renderHostRoster();
     }
 
     function switchGameSection(sec) {
@@ -1903,42 +2147,6 @@
       }).join('');
     }
 
-    function answerHostApproval(approved) {
-      if (!isHost || !activeApprovalReqId) return;
-      const reqId = activeApprovalReqId;
-      const req = pendingApprovalList[reqId];
-      closeModal('hostApprovalModal');
-
-      if (approved && req) {
-        const chosenRole = document.getElementById('approvalRoleSelect').value;
-        db.ref(`rooms/${roomCode}/players/${reqId}`).set({
-          name: req.name,
-          avatarType: req.avatarType || 'emoji',
-          avatarData: req.avatarData || '🤡',
-          role: chosenRole,
-          status: 'ALIVE',
-          lat: myCoords ? myCoords[0] : null,
-          lng: myCoords ? myCoords[1] : null,
-          isHost: false,
-          approvedAt: Date.now()
-        });
-        db.ref(`rooms/${roomCode}/feed`).set(`👋 ${req.name} joined the arena as ${chosenRole}!`);
-      }
-
-      db.ref(`rooms/${roomCode}/pendingRequests/${reqId}`).remove();
-      activeApprovalReqId = null;
-
-      const remainingKeys = Object.keys(pendingApprovalList).filter(k => k !== reqId);
-      if (remainingKeys.length > 0) {
-        activeApprovalReqId = remainingKeys[0];
-        const nextReq = pendingApprovalList[activeApprovalReqId];
-        if (nextReq) {
-          document.getElementById('hostApprovalText').innerText = `${nextReq.name} is waiting for your approval.`;
-          openModal('hostApprovalModal');
-        }
-      }
-    }
-
     function pushMyPlayer() {
       if (!roomCode || myRole === 'PENDING') return;
       db.ref(`rooms/${roomCode}/players/${playerId}`).set({
@@ -1977,7 +2185,7 @@
             </div>
             <div>
               <div style="font-weight:800; font-size:14px;">${p.name} ${id === playerId ? '(You)' : ''} ${gpsBadge}</div>
-              <div style="font-size:11px; color:var(--muted);">${p.isHost ? '👑 Host' : 'Player'}</div>
+              <div style="font-size:11px; color:var(--muted);">${p.isHost ? '👑 Owner' : 'Player'}</div>
             </div>
           </div>
           <button onclick="hostTogglePlayerRole('${id}', '${p.role}')" style="background:#fff5f5; border:1px solid ${color}; color:${color}; padding:6px 12px; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">
@@ -2027,11 +2235,11 @@
       const rulesBox = document.getElementById('modeRulesDisplay');
       if (!rulesBox) return;
       if (m === 'Infection') {
-        rulesBox.innerHTML = `<strong>Infection Rules:</strong> Every Runner caught immediately turns into a Hunter to hunt the remaining Runners. Pings reveal positions on the chosen interval, and unique names cannot be duplicated.`;
+        rulesBox.innerHTML = `<strong>Infection Rules:</strong> Every Runner caught immediately turns into a Hunter to hunt the remaining Runners. Pings run synchronously at the exact same moment for everyone.`;
       } else if (m === 'Classic') {
-        rulesBox.innerHTML = `<strong>Classic Rules:</strong> Classic hide-and-seek inside the zone. Runners aim to survive or reach checkpoints while Hunters use pings and 15m auto-catch. Caught players become Spectators or Hunters.`;
+        rulesBox.innerHTML = `<strong>Classic Rules:</strong> Classic hide-and-seek inside the zone. Runners aim to survive or reach checkpoints while Hunters use synchronized pings and 15m auto-catch.`;
       } else {
-        rulesBox.innerHTML = `<strong>Manhunt Rules:</strong> Runners get a head start to hide while Hunters track pings and catch Runners within 15m. Caught Runners join as Hunters or Spectators. Unique names are strictly enforced.`;
+        rulesBox.innerHTML = `<strong>Manhunt Rules:</strong> Runners get a head start to hide while Hunters track synchronized pings and catch Runners within 15m. Caught players see a red screen with who caught them.`;
       }
     }
 
@@ -2060,6 +2268,7 @@
       if (!isHost) return;
       settings.headstart = parseInt(document.getElementById('rngHeadstart').value);
       settings.revealInterval = parseInt(document.getElementById('rngReveal').value);
+      settings.pingPrepSeconds = parseInt(document.getElementById('rngPingPrep').value);
       settings.pingStaySeconds = parseInt(document.getElementById('rngPingStay').value);
       settings.chestTime = parseInt(document.getElementById('rngChestTime').value);
       settings.walkie = document.getElementById('chkWalkie').checked;
@@ -2070,6 +2279,7 @@
 
       document.getElementById('lblHeadstart').innerText = formatDurationLabel(settings.headstart);
       document.getElementById('lblReveal').innerText = formatDurationLabel(settings.revealInterval);
+      document.getElementById('lblPingPrep').innerText = `${settings.pingPrepSeconds}s before`;
       document.getElementById('lblPingStay').innerText = `${settings.pingStaySeconds}s`;
       document.getElementById('lblChestTime').innerText = `${settings.chestTime}s`;
       db.ref(`rooms/${roomCode}/settings`).set(settings);
@@ -2327,6 +2537,8 @@
     async function hostStartMatch() {
       const now = Date.now();
       matchStartTime = now;
+      hideTimeOverTriggered = false;
+      lastPingCycleNum = 0;
 
       const basePt = settings.circleCenter || myCoords;
       if (basePt) {
@@ -2401,7 +2613,9 @@
 
       if (pingTimerInterval) clearInterval(pingTimerInterval);
       pingTimerInterval = setInterval(() => {
-        const elapsedSec = Math.floor((Date.now() - (matchStartTime || Date.now())) / 1000);
+        const nowTs = Date.now();
+        const startTs = matchStartTime || nowTs;
+        const elapsedSec = Math.floor((nowTs - startTs) / 1000);
         const headstartSec = settings.headstart || 0;
 
         if (elapsedSec < headstartSec) {
@@ -2411,10 +2625,14 @@
           document.getElementById('headstartCountdown').innerText = hideLeft;
           document.getElementById('hudPingClock').innerText = `Hide: ${hideLeft}s`;
           return;
-        } else if (isHeadstartPhase) {
-          isHeadstartPhase = false;
-          document.getElementById('headstartBanner').style.display = 'none';
-          document.getElementById('feedPill').innerText = "🔥 Hide time over! Hunters unleashed!";
+        } else {
+          if (isHeadstartPhase || !hideTimeOverTriggered) {
+            isHeadstartPhase = false;
+            hideTimeOverTriggered = true;
+            document.getElementById('headstartBanner').style.display = 'none';
+            showFullRedEventBanner("🔥", "HIDE TIME IS OVER", "RUNNERS START TO HUNT", 2500);
+            document.getElementById('feedPill').innerText = "🔥 HIDE TIME IS OVER — RUNNERS START TO HUNT!";
+          }
         }
 
         if (settings.storm && settings.boundaryType === 'Circle') {
@@ -2425,19 +2643,24 @@
 
         const interval = settings.revealInterval || 60;
         const huntSec = Math.max(0, elapsedSec - headstartSec);
+        const currentCycle = Math.floor(huntSec / interval);
         const rem = interval - (huntSec % interval);
         document.getElementById('hudPingClock').innerText = `Next Ping: ${formatDurationLabel(rem)}`;
 
-        if (rem <= 3 && rem > 0 && lastBeepSecond !== rem) {
-          lastBeepSecond = rem;
-          playCountdownTick(rem === 1 ? 880 : 520);
+        const prepSec = settings.pingPrepSeconds || 10;
+        if (rem <= prepSec && rem > 0 && lastPrepAlertSecond !== rem) {
+          lastPrepAlertSecond = rem;
+          showFullRedEventBanner("📡", "GET READY FOR THE PING", `${rem}s until Ping`, 1100);
+          playCountdownTick(rem <= 3 ? 880 : 560);
         }
 
-        if (rem === interval && huntSec > 0) {
+        if (currentCycle > lastPingCycleNum && huntSec > 0) {
+          lastPingCycleNum = currentCycle;
           lastBeepSecond = -1;
+          lastPrepAlertSecond = -1;
           triggerPingRevealCycle(settings.pingStaySeconds || 10);
         }
-      }, 1000);
+      }, 500);
     }
 
     let currentEffectiveRadius = 250;
@@ -2490,7 +2713,7 @@
     }
 
     function triggerPingRevealCycle(staySeconds = 10) {
-      document.getElementById('feedPill').innerText = `📡 PING! Locations revealed for ${staySeconds}s!`;
+      document.getElementById('feedPill').innerText = `📡 SYNCHRONIZED PING! Locations revealed for ${staySeconds}s!`;
       renderGameMarkers(true);
 
       if (hideOpponentsTimeout) clearTimeout(hideOpponentsTimeout);
@@ -2533,6 +2756,7 @@
         document.getElementById('walkieContainer').style.display = 'flex';
         document.getElementById('activePlayerDockRow').style.display = 'none';
         document.getElementById('spectatorJoinDock').style.display = 'flex';
+        document.getElementById('specStartNewGameBtn').style.display = isHost ? 'block' : 'none';
       } else {
         tag.innerText = myStatus === 'CAUGHT' ? 'CAUGHT' : myRole;
         tag.className = 'role-tag ' + (myStatus === 'CAUGHT' ? 'tag-caught' : myRole === 'HUNTER' ? 'tag-hunter' : 'tag-runner');
@@ -2540,6 +2764,7 @@
         document.getElementById('walkieContainer').style.display = settings.walkie ? 'flex' : 'none';
         document.getElementById('activePlayerDockRow').style.display = 'flex';
         document.getElementById('spectatorJoinDock').style.display = 'none';
+        document.getElementById('startNewGameBtn').style.display = isHost ? 'block' : 'none';
       }
 
       document.getElementById('pttTeamBtn').innerText = `🎙️ Hold: ${myRole}S`;
@@ -2547,26 +2772,41 @@
     }
 
     function spectatorJoinAsRole(targetRole) {
-      myRole = targetRole;
-      myStatus = 'ALIVE';
-      pushMyPlayer();
-      updateGameRoleUI();
-      if (myRole === 'RUNNER' && runnerCheckpoints.length === 0) initRunnerThreeCheckpoints();
-      renderGameMarkers(false);
-      document.getElementById('feedPill').innerText = `🎮 You joined as a ${targetRole}!`;
+      if (isHost) {
+        myRole = targetRole;
+        myStatus = 'ALIVE';
+        pushMyPlayer();
+        updateGameRoleUI();
+        if (myRole === 'RUNNER' && runnerCheckpoints.length === 0) initRunnerThreeCheckpoints();
+        renderGameMarkers(false);
+        document.getElementById('feedPill').innerText = `🎮 Switched to ${targetRole}!`;
+      } else {
+        db.ref(`rooms/${roomCode}/roleRequests/${playerId}`).set({
+          name: getDisplayName(),
+          requestedRole: targetRole,
+          requestedAt: Date.now()
+        });
+        document.getElementById('feedPill').innerText = `📩 Asked Host to join as ${targetRole}...`;
+      }
     }
 
     function renderGameMarkers(allowOpponentReveal = false) {
       if (!gameMap) return;
 
-      if (allPlayers[playerId]?.status === 'CAUGHT' && myStatus !== 'CAUGHT') {
+      const meServer = allPlayers[playerId];
+      if (meServer && meServer.status === 'CAUGHT') {
         myStatus = 'CAUGHT';
         if (checkpointMarker) { gameMap.removeLayer(checkpointMarker); checkpointMarker = null; }
-        const catcherName = allPlayers[playerId]?.caughtBy || "a Hunter";
-        document.getElementById('caughtTargetBanner').innerText = `TARGET: ${getDisplayName().toUpperCase()}`;
-        document.getElementById('caughtByText').innerText = `${catcherName} caught you! Choose your next move:`;
+        const catcherName = meServer.caughtBy || "HUNTER";
+        document.getElementById('youGotCaughtByTitle').innerText = `YOU GOT CAUGHT BY ${catcherName.toUpperCase()}`;
+        document.getElementById('caughtTargetBanner').innerText = `CAUGHT PLAYER: ${getDisplayName().toUpperCase()}`;
+        document.getElementById('caughtByText').innerText = `${catcherName} caught you! Choose a role to request from the Host:`;
         document.getElementById('caughtRedScreen').classList.add('active');
         if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
+        updateGameRoleUI();
+      } else if (meServer && meServer.status === 'ALIVE' && myStatus === 'CAUGHT') {
+        myStatus = 'ALIVE';
+        document.getElementById('caughtRedScreen').classList.remove('active');
         updateGameRoleUI();
       }
 
@@ -2610,21 +2850,7 @@
 
     function chooseAfterCaught(choice) {
       document.getElementById('caughtRedScreen').classList.remove('active');
-      if (choice === 'HUNTER') {
-        myRole = 'HUNTER';
-        myStatus = 'ALIVE';
-        pushMyPlayer();
-        updateGameRoleUI();
-        removeOpponentMarkers();
-        document.getElementById('feedPill').innerText = `👹 ${getDisplayName()} joined the Hunters!`;
-      } else if (choice === 'SPECTATOR') {
-        myRole = 'SPECTATOR';
-        myStatus = 'ALIVE';
-        pushMyPlayer();
-        updateGameRoleUI();
-        renderGameMarkers(true);
-        document.getElementById('feedPill').innerText = `👁️ Spectating live match (Map + Players + Walkie-Talkie)`;
-      } else {
+      if (choice === 'LEAVE') {
         leaveLobby();
       }
     }
@@ -2633,7 +2859,6 @@
       document.getElementById('hunterGotGreenScreen').classList.remove('active');
     }
 
-    // Automatic 15m Catch on button press (no manual map tap needed)
     function autoCatchNearbyRunners() {
       if (myRole !== 'HUNTER' || myStatus !== 'ALIVE') return;
       if (isHeadstartPhase) {
@@ -2660,6 +2885,11 @@
               updates.role = 'HUNTER';
             }
             db.ref(`rooms/${roomCode}/players/${pid}`).update(updates);
+            db.ref(`rooms/${roomCode}/caughtAlert`).set({
+              id: Date.now() + "_" + pid,
+              victimName: p.name,
+              catcherName: getDisplayName()
+            });
             db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${p.name} caught automatically by ${getDisplayName()} (${Math.round(dist)}m)!`);
           }
         }
