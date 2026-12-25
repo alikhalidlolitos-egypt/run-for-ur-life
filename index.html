@@ -435,8 +435,15 @@
     #winnerScreen.active { display: flex; }
 
     #bottomLeftSpyTrigger {
-      position: fixed; bottom: 2px; left: 2px; width: 32px; height: 32px;
+      position: fixed; bottom: 2px; left: 2px; width: 34px; height: 34px;
       background: transparent; border: none; opacity: 0; z-index: 2900; cursor: pointer;
+    }
+    #adminMoveBoxBtn {
+      position: fixed; top: 84px; right: 14px; z-index: 2950;
+      display: none; padding: 8px 12px; border-radius: 12px;
+      border: 2px solid #ffffff; background: #18181b; color: #ffffff;
+      font-size: 11px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
     }
 
     #spyScreen { z-index: 2800; }
@@ -544,7 +551,6 @@
         <button class="btn-secondary-red" onclick="requestFullScreenMode()">⛶ Full Screen</button>
       </div>
 
-      <!-- ENTER 4-DIGIT PIN BUTTON ABOVE FIRST TIME -->
       <div class="center-first-time-wrap">
         <button class="btn-top-enter-pin" onclick="openExistingPinModal()">
           🔑 Enter 4-Digit PIN
@@ -857,6 +863,7 @@
     </div>
 
     <button id="bottomLeftSpyTrigger" onclick="openSpyCodePrompt()" aria-label="Hidden"></button>
+    <button id="adminMoveBoxBtn" onclick="relocateHiddenBox()">📦 Move / Hide Box</button>
   </div>
 
   <!-- 5A. FULL RED CAUGHT SCREEN FOR CAUGHT PLAYER -->
@@ -1127,16 +1134,6 @@
       }
     }
 
-    document.addEventListener('pointerdown', () => {
-      requestFullScreenMode();
-    }, { once: false });
-
-    document.addEventListener('fullscreenchange', () => {
-      if (!document.fullscreenElement && roomCode && document.getElementById('mapScreen').classList.contains('active')) {
-        setTimeout(() => requestFullScreenMode(), 300);
-      }
-    });
-
     let deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -1163,35 +1160,23 @@
       try {
         if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
       } catch {}
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        gain.gain.value = 0.0001;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-      } catch {}
     }
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        startGpsTracking(true);
-        if (roomCode) {
-          enableBackgroundKeepAlive();
-          if (myCoords) pushMyPlayer();
-        }
+        startGpsTracking(false);
+        if (roomCode && myCoords && myRole !== 'PENDING') pushMyPlayer();
       }
     });
 
     let redEventTimer = null;
-    function showFullRedEventBanner(icon, title, sub, durationMs = 2200) {
+    function showFullRedEventBanner(icon, title, sub, durationMs = 1700) {
       const banner = document.getElementById('fullRedEventBanner');
       document.getElementById('fullRedEventIcon').innerText = icon;
       document.getElementById('fullRedEventTitle').innerText = title;
       document.getElementById('fullRedEventSub').innerText = sub;
       banner.classList.add('active');
-      if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
+      if (navigator.vibrate) navigator.vibrate([140, 60, 140]);
       if (redEventTimer) clearTimeout(redEventTimer);
       redEventTimer = setTimeout(() => {
         banner.classList.remove('active');
@@ -1219,14 +1204,6 @@
       projectId: "jnoirmf"
     });
     const db = firebase.database();
-
-    // One-time cleanup of old registered users so codes start fresh
-    if (!localStorage.getItem('rfyl_clean_start_done')) {
-      localStorage.setItem('rfyl_clean_start_done', '1');
-      localStorage.removeItem('rfyl_name');
-      localStorage.removeItem('rfyl_account_code');
-      db.ref('registeredCallsigns').remove().catch(() => {});
-    }
 
     const playerId = "u_" + Math.random().toString(36).substring(2, 9);
 
@@ -1402,7 +1379,6 @@
     let pingTimerInterval = null;
     let chestRespawnInterval = null;
     let hideOpponentsTimeout = null;
-    let lastBeepSecond = -1;
     let lastPrepAlertSecond = -1;
     let hideTimeOverShownOnce = false;
     let isLiveMapLaunched = false;
@@ -1411,6 +1387,7 @@
 
     let radarActive = false;
     let isHeadstartPhase = false;
+    let admin6767Active = false;
     let lastVoiceId = null;
     let lastSirenId = null;
     let lastJoinedAlertId = null;
@@ -1423,6 +1400,7 @@
     let runnerCheckpoints = [];
     let currentCheckpointIdx = 0;
     let checkpointMarker = null;
+    let hunterCheckpointMarkers = [];
 
     let settings = {
       areaType: "PUBLIC",
@@ -1477,7 +1455,7 @@
       lastOsmFetchKey = key;
 
       const r = Math.min(Math.max(radiusMeters, 150), 700);
-      const query = `[out:json][timeout:10];(way["highway"~"footway|path|pedestrian|residential|tertiary|secondary|service|living_street"](around:${r},${centerLat},${centerLng});way["building"](around:${r},${centerLat},${centerLng}););out body geom;`;
+      const query = `[out:json][timeout:8];(way["highway"~"footway|path|pedestrian|residential|tertiary|secondary|service|living_street"](around:${r},${centerLat},${centerLng});way["building"](around:${r},${centerLat},${centerLng}););out body geom;`;
       try {
         const res = await fetch("https://overpass-api.de/api/interpreter", {
           method: "POST",
@@ -1546,7 +1524,6 @@
 
       if (!settings.circleCenter) settings.circleCenter = [...myCoords];
 
-      fetchOpenStreetMapAreaData(myCoords[0], myCoords[1], Math.max(settings.circleRadius || 250, 250));
       evaluateIndoorStatus();
 
       if (gameMap) {
@@ -1602,7 +1579,7 @@
         navigator.geolocation.getCurrentPosition(
           handleNewGpsFix,
           () => {},
-          { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 4000 }
         );
         gpsWatchId = navigator.geolocation.watchPosition(
           handleNewGpsFix,
@@ -1631,12 +1608,12 @@
     startGpsTracking(false);
 
     setInterval(() => {
-      if (!myCoords) startGpsTracking(true);
+      if (!myCoords) startGpsTracking(false);
       else if (roomCode && myRole !== 'PENDING') pushMyPlayer();
-    }, 2500);
+    }, 3500);
 
     function recenterToMyGps() {
-      startGpsTracking(true);
+      startGpsTracking(false);
       if (!myCoords) {
         document.getElementById('feedPill').innerText = "🛰️ Searching for GPS signal...";
         return;
@@ -1651,7 +1628,6 @@
     function showScreen(id) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-      requestFullScreenMode();
     }
 
     function getDisplayName() {
@@ -1695,7 +1671,7 @@
         guestTransitionTimer = setTimeout(() => {
           guestTransitionTimer = null;
           launchLiveMap();
-        }, 350);
+        }, 300);
       }
     }
 
@@ -1816,7 +1792,7 @@
         const j = snap.val();
         if (!j || !j.id || j.id === lastJoinedAlertId) return;
         lastJoinedAlertId = j.id;
-        showFullRedEventBanner("🚪", `${j.name} has been joined`, `Room PIN: ${code}`, 2000);
+        showFullRedEventBanner("🚪", `${j.name} has been joined`, `Room PIN: ${code}`, 1600);
         document.getElementById('feedPill').innerText = `🚪 ${j.name} has been joined`;
       });
 
@@ -1825,7 +1801,7 @@
         const c = snap.val();
         if (!c || !c.id || c.id === lastCaughtAlertId) return;
         lastCaughtAlertId = c.id;
-        showFullRedEventBanner("🚨", `${c.victimName} GOT CAUGHT`, `Caught by ${c.catcherName}`, 2400);
+        showFullRedEventBanner("🚨", `${c.victimName} GOT CAUGHT`, `Caught by ${c.catcherName}`, 1800);
       });
 
       const playersRef = ref.child('players');
@@ -1892,6 +1868,15 @@
             drawActiveZoneOnGameMap(1);
             evaluateIndoorStatus();
           }
+        }
+      });
+
+      const checkpointsRef = ref.child('checkpoints');
+      attachRoomListener(checkpointsRef, 'value', (snap) => {
+        const cpList = snap.val();
+        if (Array.isArray(cpList) && cpList.length >= 3) {
+          runnerCheckpoints = cpList;
+          renderHunterCheckpointsOnMap();
         }
       });
 
@@ -2028,7 +2013,7 @@
         db.ref(`rooms/${roomCode}/roleRequests/${item.id}`).remove();
       }
 
-      setTimeout(() => processNextHostPrompt(), 150);
+      setTimeout(() => processNextHostPrompt(), 120);
     }
 
     function requestHostRoleChange(requestedRole) {
@@ -2053,14 +2038,24 @@
       document.getElementById('winnerScreen').classList.remove('active');
       document.getElementById('caughtRedScreen').classList.remove('active');
       document.getElementById('hunterGotGreenScreen').classList.remove('active');
+      if (pingTimerInterval) clearInterval(pingTimerInterval);
+      if (chestRespawnInterval) clearInterval(chestRespawnInterval);
+      runnerCheckpoints = [];
+      currentCheckpointIdx = 0;
+
       db.ref(`rooms/${roomCode}/winner`).remove();
       db.ref(`rooms/${roomCode}/startedAt`).remove();
+      db.ref(`rooms/${roomCode}/checkpoints`).remove();
+
+      const updates = {};
       Object.keys(allPlayers).forEach(pid => {
-        db.ref(`rooms/${roomCode}/players/${pid}`).update({
-          status: 'ALIVE',
-          caughtBy: null
-        });
+        updates[`players/${pid}/status`] = 'ALIVE';
+        updates[`players/${pid}/caughtBy`] = null;
       });
+      if (Object.keys(updates).length > 0) {
+        db.ref(`rooms/${roomCode}`).update(updates);
+      }
+
       isLiveMapLaunched = false;
       document.getElementById('lobbyCodeText').innerText = roomCode;
       showScreen('lobbyScreen');
@@ -2300,7 +2295,7 @@
         const viewCenter = settings.circleCenter || myCoords || [30.0444, 31.2357];
         boundaryMap.setView(viewCenter, 17);
         drawEditorItems();
-      }, 150);
+      }, 120);
     }
 
     function setEditorTool(tool) {
@@ -2447,12 +2442,20 @@
 
     function initRunnerThreeCheckpoints() {
       if (myRole !== 'RUNNER' || myStatus !== 'ALIVE') return;
+      if (runnerCheckpoints.length >= 3) {
+        currentCheckpointIdx = 0;
+        renderCurrentCheckpointOnMap();
+        return;
+      }
       const cp1 = generateRandomPointInZone(50, 100);
       const cp2 = generateRandomPointInZone(110, 180);
       const cp3 = generateRandomPointInZone(190, 280);
       if (cp1 && cp2 && cp3) {
         runnerCheckpoints = [cp1, cp2, cp3];
         currentCheckpointIdx = 0;
+        if (isHost && roomCode) {
+          db.ref(`rooms/${roomCode}/checkpoints`).set(runnerCheckpoints);
+        }
         renderCurrentCheckpointOnMap();
       }
     }
@@ -2477,6 +2480,28 @@
       }).addTo(gameMap).bindPopup(`<b>Green Checkpoint ${numLabel}/3</b>`);
 
       updateCheckpointDistanceLabel();
+    }
+
+    function renderHunterCheckpointsOnMap() {
+      if (!gameMap) return;
+      hunterCheckpointMarkers.forEach(m => gameMap.removeLayer(m));
+      hunterCheckpointMarkers = [];
+
+      if (!admin6767Active || myRole !== 'HUNTER' || !Array.isArray(runnerCheckpoints) || runnerCheckpoints.length < 3) {
+        return;
+      }
+
+      runnerCheckpoints.forEach((pt, idx) => {
+        const m = L.marker([pt.lat, pt.lng], {
+          icon: L.divIcon({
+            html: `<div class="checkpoint-pin">${idx + 1}</div>`,
+            className: '',
+            iconSize: [34, 34],
+            iconAnchor: [17, 17]
+          })
+        }).addTo(gameMap).bindPopup(`<b>Runner Checkpoint ${idx + 1}/3</b>`);
+        hunterCheckpointMarkers.push(m);
+      });
     }
 
     function updateCheckpointDistanceLabel() {
@@ -2516,7 +2541,7 @@
 
       const basePt = settings.circleCenter || myCoords;
       if (basePt) {
-        await fetchOpenStreetMapAreaData(basePt[0], basePt[1], Math.max(settings.circleRadius || 250, 250));
+        fetchOpenStreetMapAreaData(basePt[0], basePt[1], Math.max(settings.circleRadius || 250, 250));
       }
 
       if (settings.randomChest) {
@@ -2534,7 +2559,6 @@
     function launchLiveMap() {
       if (myRole === 'PENDING') return;
       isLiveMapLaunched = true;
-      requestFullScreenMode();
       startGpsTracking(false);
       showScreen('mapScreen');
       switchGameSection('map');
@@ -2567,15 +2591,14 @@
 
         drawActiveZoneOnGameMap(1);
         renderVisibleChestOnMap();
+        renderHunterCheckpointsOnMap();
         renderGameMarkers(false);
       }, 100);
 
       if (chestRespawnInterval) clearInterval(chestRespawnInterval);
       if (isHost && settings.randomChest) {
-        chestRespawnInterval = setInterval(async () => {
+        chestRespawnInterval = setInterval(() => {
           if (!activeChest || activeChest.openedBy) {
-            const basePt = settings.circleCenter || myCoords;
-            if (basePt) await fetchOpenStreetMapAreaData(basePt[0], basePt[1], Math.max(settings.circleRadius || 250, 250));
             const nextChest = generateRandomChestInZone();
             if (nextChest) {
               db.ref(`rooms/${roomCode}/chest`).set(nextChest);
@@ -2604,7 +2627,7 @@
           document.getElementById('headstartBanner').style.display = 'none';
           if (headstartSec > 0 && !hideTimeOverShownOnce) {
             hideTimeOverShownOnce = true;
-            showFullRedEventBanner("🔥", "HIDE TIME IS OVER", "RUNNERS START TO HUNT", 2200);
+            showFullRedEventBanner("🔥", "HIDE TIME IS OVER", "RUNNERS START TO HUNT", 1700);
             document.getElementById('feedPill').innerText = "🔥 HIDE TIME IS OVER — RUNNERS START TO HUNT!";
           }
         }
@@ -2624,23 +2647,21 @@
         const prepSec = settings.pingPrepSeconds || 10;
         if (rem <= prepSec && rem > 0 && lastPrepAlertSecond !== rem) {
           lastPrepAlertSecond = rem;
-          showFullRedEventBanner("📡", "GET READY FOR THE PING", `${rem}s until Ping`, 1100);
+          showFullRedEventBanner("📡", "GET READY FOR THE PING", `${rem}s until Ping`, 900);
           playCountdownTick(rem <= 3 ? 880 : 560);
         }
 
         if (currentCycle > lastPingCycleNum && huntSec > 0) {
           lastPingCycleNum = currentCycle;
-          lastBeepSecond = -1;
           lastPrepAlertSecond = -1;
           triggerPingRevealCycle(settings.pingStaySeconds || 10);
         }
-      }, 500);
+      }, 1000);
     }
 
     let currentEffectiveRadius = 250;
     function drawActiveZoneOnGameMap(shrinkFactor) {
       if (!gameMap) return;
-      setTimeout(() => { gameMap.invalidateSize(); }, 100);
       if (boundaryShape) { gameMap.removeLayer(boundaryShape); boundaryShape = null; }
 
       if (settings.boundaryType === 'Circle' && settings.circleCenter) {
@@ -2682,7 +2703,7 @@
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        setTimeout(() => osc.stop(), 120);
+        setTimeout(() => osc.stop(), 110);
       } catch {}
     }
 
@@ -2743,6 +2764,7 @@
 
       document.getElementById('pttTeamBtn').innerText = `🎙️ Hold: ${myRole}S`;
       document.getElementById('hunterAutoCatchBtn').style.display = (myRole === 'HUNTER' && myStatus === 'ALIVE') ? 'block' : 'none';
+      renderHunterCheckpointsOnMap();
     }
 
     function spectatorJoinAsRole(targetRole) {
@@ -2776,7 +2798,7 @@
         document.getElementById('caughtTargetBanner').innerText = `CAUGHT PLAYER: ${getDisplayName().toUpperCase()}`;
         document.getElementById('caughtByText').innerText = `${catcherName} caught you! Choose a role to request from the Host:`;
         document.getElementById('caughtRedScreen').classList.add('active');
-        if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
+        if (navigator.vibrate) navigator.vibrate([300, 120, 300]);
         updateGameRoleUI();
       } else if (meServer && meServer.status === 'ALIVE' && myStatus === 'CAUGHT') {
         myStatus = 'ALIVE';
@@ -2845,11 +2867,14 @@
         return;
       }
 
+      const catchRadius = Math.max(15, Math.min(22, 15 + (currentGpsAccuracy > 12 ? 4 : 0)));
       let caughtNames = [];
+
       Object.entries(allPlayers).forEach(([pid, p]) => {
-        if (pid !== playerId && p.role === 'RUNNER' && p.status === 'ALIVE' && p.lat && p.lng) {
-          const dist = getDist(myCoords[0], myCoords[1], p.lat, p.lng);
-          if (dist <= 15) {
+        if (pid !== playerId && p.role === 'RUNNER' && p.status === 'ALIVE') {
+          const hasCoords = (typeof p.lat === 'number' && typeof p.lng === 'number');
+          const dist = hasCoords ? getDist(myCoords[0], myCoords[1], p.lat, p.lng) : Infinity;
+          if (dist <= catchRadius) {
             caughtNames.push(p.name);
             const updates = {
               status: 'CAUGHT',
@@ -2858,22 +2883,24 @@
             if (settings.mode === 'Infection') {
               updates.role = 'HUNTER';
             }
+            allPlayers[pid] = { ...p, ...updates };
             db.ref(`rooms/${roomCode}/players/${pid}`).update(updates);
-            db.ref(`rooms/${roomCode}/caughtAlert`).set({
-              id: Date.now() + "_" + pid,
-              victimName: p.name,
-              catcherName: getDisplayName()
-            });
-            db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${p.name} caught automatically by ${getDisplayName()} (${Math.round(dist)}m)!`);
           }
         }
       });
 
       if (caughtNames.length > 0) {
-        if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
+        db.ref(`rooms/${roomCode}/caughtAlert`).set({
+          id: Date.now() + "_" + playerId,
+          victimName: caughtNames.join(' & '),
+          catcherName: getDisplayName()
+        });
+        db.ref(`rooms/${roomCode}/feed`).set(`🚨 ${caughtNames.join(' & ')} caught by ${getDisplayName()}!`);
+        if (navigator.vibrate) navigator.vibrate([220, 80, 220]);
         document.getElementById('hunterGotTargetSub').innerText = `TARGET: ${caughtNames.join(' & ').toUpperCase()}`;
         document.getElementById('hunterGotTitle').innerText = "YOU CAUGHT";
         document.getElementById('hunterGotGreenScreen').classList.add('active');
+        renderGameMarkers(false);
       } else {
         triggerDeniedShakeAndRedBlink('mapScreen');
         document.getElementById('feedPill').innerText = "❌ No active Runner within 15m right now!";
@@ -3108,7 +3135,49 @@
     function checkSpyPasscode() {
       const code = document.getElementById('spyPassInput').value.trim();
       closeModal('spyPasscodeModal');
-      if (code === '524524') openDedicatedSpyScreen();
+      if (code === '524524') {
+        openDedicatedSpyScreen();
+      } else if (code === '6767') {
+        admin6767Active = true;
+        const moveBtn = document.getElementById('adminMoveBoxBtn');
+        moveBtn.style.display = 'block';
+        renderHunterCheckpointsOnMap();
+        document.getElementById('feedPill').innerText = "🔓 Admin 6767 Active: Move/Hide Box enabled & Runner Checkpoints revealed to Hunters!";
+      } else {
+        triggerDeniedShakeAndRedBlink('mapScreen');
+      }
+    }
+
+    let boxMoveStep = 0;
+    function relocateHiddenBox() {
+      const trigger = document.getElementById('bottomLeftSpyTrigger');
+      const moveBtn = document.getElementById('adminMoveBoxBtn');
+      boxMoveStep = (boxMoveStep + 1) % 4;
+
+      if (boxMoveStep === 1) {
+        trigger.style.display = 'block';
+        trigger.style.bottom = 'auto';
+        trigger.style.left = 'auto';
+        trigger.style.top = '110px';
+        trigger.style.right = '14px';
+        moveBtn.innerText = '📦 Move Box (2/4)';
+      } else if (boxMoveStep === 2) {
+        trigger.style.top = 'auto';
+        trigger.style.right = 'auto';
+        trigger.style.bottom = '210px';
+        trigger.style.left = '14px';
+        moveBtn.innerText = '📦 Move Box (3/4)';
+      } else if (boxMoveStep === 3) {
+        trigger.style.display = 'none';
+        moveBtn.innerText = '👁️ Show Box';
+      } else {
+        trigger.style.display = 'block';
+        trigger.style.top = 'auto';
+        trigger.style.right = 'auto';
+        trigger.style.bottom = '2px';
+        trigger.style.left = '2px';
+        moveBtn.innerText = '📦 Move / Hide Box';
+      }
     }
 
     function openDedicatedSpyScreen() {
@@ -3123,7 +3192,7 @@
         spyMap.invalidateSize();
         if (myCoords) spyMap.setView(myCoords, 18);
         renderSpyScreenData();
-      }, 150);
+      }, 120);
     }
 
     function selectSpyTarget(targetId) {
@@ -3154,7 +3223,7 @@
 
       const finalAngle = brng - deviceHeading;
       document.getElementById('spyCompassArrow').style.transform = `rotate(${finalAngle}deg)`;
-    }, 300);
+    }, 500);
 
     function renderSpyScreenData() {
       if (!spyMap) return;
